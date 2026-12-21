@@ -1,0 +1,1 @@
+{"name":"community-bot-foundation","private":true,"workspaces":["apps/*","packages/*"],"scripts":{"build":"npm run build --workspaces --if-present","test":"node --test tests/*.test.mjs","check:env":"node packages/shared-config/check.js","start:api":"node apps/api/dist/main.js","dev:web":"npm run dev -w @community-bot/web"}}
