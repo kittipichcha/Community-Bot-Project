@@ -1,0 +1,19 @@
+version = 1
+revision = 3
+requires-python = "==3.12.*"
+
+[manifest]
+members = [
+    "agent-worker",
+    "community-bot-foundation",
+]
+
+[[package]]
+name = "agent-worker"
+version = "0.1.0"
+source = { editable = "services/agent-worker" }
+
+[[package]]
+name = "community-bot-foundation"
+version = "0.1.0"
+source = { virtual = "." }

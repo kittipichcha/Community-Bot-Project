@@ -1,0 +1,22 @@
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: infra/docker/api.Dockerfile
+    environment:
+      API_BIND_HOST: 0.0.0.0
+      API_PORT: 3000
+      DISCORD_ENABLED: "false"
+    ports:
+      - "127.0.0.1:3000:3000"
+  web:
+    build:
+      context: ../..
+      dockerfile: infra/docker/web.Dockerfile
+    ports:
+      - "127.0.0.1:5173:5173"
+  worker:
+    profiles: [smoke]
+    build:
+      context: ../..
+      dockerfile: infra/docker/worker.Dockerfile
