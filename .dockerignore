@@ -1,0 +1,16 @@
+.git
+.env*
+**/.env*
+**/node_modules
+**/__pycache__
+**/.venv
+**/.uv-cache
+**/.npm-cache
+**/.pytest_cache
+**/dist
+.worktrees
+repomix-recap.md
+content.md
+**/credentials*
+**/*.pem
+**/*.key
