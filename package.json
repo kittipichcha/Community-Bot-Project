@@ -1,1 +1,17 @@
-{"name":"community-bot-foundation","private":true,"workspaces":["apps/*","packages/*"],"scripts":{"build":"npm run build --workspaces --if-present","test":"node --test tests/*.test.mjs","check:env":"node packages/shared-config/check.js","start:api":"node apps/api/dist/main.js","dev:web":"npm run dev -w @community-bot/web"}}
+{
+  "name": "community-bot-foundation",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "node --test tests/*.test.mjs",
+    "check:env": "node packages/shared-config/check.js",
+    "contracts:generate": "node packages/contracts/codegen/generate.mjs",
+    "contracts:check": "node packages/contracts/codegen/validate.mjs --check-drift",
+    "start:api": "node apps/api/dist/main.js",
+    "dev:web": "npm run dev -w @community-bot/web"
+  }
+}
