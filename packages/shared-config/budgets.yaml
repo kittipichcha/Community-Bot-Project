@@ -1,0 +1,22 @@
+{
+  "version": "1.0.0",
+  "fx_thb_per_usd": 36,
+  "monthly_total_hard_cap_thb": 400,
+  "operating_target_thb": 300,
+  "hosting_max_thb": 180,
+  "inference_pool_thb": 120,
+  "paid_upgrades_thb": 0,
+  "emergency_reserve_thb": 100,
+  "default_provider": "openrouter",
+  "default_model_id": "google/gemini-2.5-flash-lite",
+  "max_model_calls_per_request": 4,
+  "user_caps": {
+    "runs_per_day": 5,
+    "runs_per_month": 100,
+    "inference_thb_per_month": 15,
+    "input_tokens_per_run": 20000,
+    "output_tokens_per_run": 3000
+  },
+  "warning_threshold_ratio": 0.8,
+  "byok_durable_actual_usage": false
+}
