@@ -1,0 +1,6370 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Community Bot Project P0 API",
+    "version": "1.0.0-p0",
+    "x-contract-release": "P0"
+  },
+  "paths": {
+    "/api/v1/auth/me": {
+      "get": {
+        "x-api-id": "API-001",
+        "operationId": "getAuthenticatedUser",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Get current authenticated user identity",
+        "responses": {
+          "200": {
+            "description": "Authenticated user profile",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthMeResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "x-api-id": "API-002",
+        "operationId": "logout",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Invalidate current web session and dependent form sessions",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "$ref": "#/components/responses/NoContent204"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/bots": {
+      "get": {
+        "x-api-id": "API-003",
+        "operationId": "listAuthorizedBots",
+        "tags": [
+          "Bots"
+        ],
+        "summary": "List bots visible to the current verified member",
+        "responses": {
+          "200": {
+            "description": "Paginated authorized bots",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BotListPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/bots/{botId}/overview": {
+      "get": {
+        "x-api-id": "API-004",
+        "operationId": "getBotOverview",
+        "tags": [
+          "Bots"
+        ],
+        "summary": "Get scoped bot overview including capabilities and runtime summaries",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/BotIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bot overview",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BotOverviewResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/bots/{botId}": {
+      "patch": {
+        "x-api-id": "API-005",
+        "operationId": "updateBotConfig",
+        "tags": [
+          "Bots"
+        ],
+        "summary": "Update bot name and trigger idempotent command sync",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/BotIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BotUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated bot summary",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BotUpdateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict409"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity422"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/bots/{botId}/agents": {
+      "get": {
+        "x-api-id": "API-006",
+        "operationId": "getModelSettings",
+        "tags": [
+          "Models"
+        ],
+        "summary": "Get P0 agent model configuration",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/BotIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Agent model configuration list",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/platforms": {
+      "get": {
+        "x-api-id": "API-007",
+        "operationId": "getAvailablePlatforms",
+        "tags": [
+          "Platforms"
+        ],
+        "summary": "List developer-owned platform catalog and release gates",
+        "responses": {
+          "200": {
+            "description": "Platform catalog",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformCatalogResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/bots/{botId}/connected-accounts": {
+      "get": {
+        "x-api-id": "API-008",
+        "operationId": "listConnectedAccounts",
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "List connected accounts scoped to a bot",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/BotIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated connected accounts",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectedAccountListPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/bots/{botId}/requests": {
+      "get": {
+        "x-api-id": "API-013",
+        "operationId": "listBotRequests",
+        "tags": [
+          "Requests"
+        ],
+        "summary": "List requests scoped to a bot",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/BotIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated bot requests",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestListPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/bots/{botId}/storage": {
+      "get": {
+        "x-api-id": "API-014",
+        "operationId": "getStorageProfiles",
+        "tags": [
+          "Storage"
+        ],
+        "summary": "Get bot app-data and checkpoint storage profiles",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/BotIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Storage profile details",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageDetailResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      },
+      "put": {
+        "x-api-id": "API-049",
+        "operationId": "updateStorageProfiles",
+        "tags": [
+          "Storage"
+        ],
+        "summary": "Update managed storage and optional checkpoint profiles",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/BotIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StorageUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated storage profile",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageUpdateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict409"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity422"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/deletions/{jobId}": {
+      "get": {
+        "x-api-id": "API-015",
+        "operationId": "getDeletionStatus",
+        "tags": [
+          "Deletions"
+        ],
+        "summary": "Get deletion job status",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/JobIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deletion job detail",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionJobDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/health/live": {
+      "get": {
+        "x-api-id": "API-016",
+        "operationId": "getLiveness",
+        "tags": [
+          "Health"
+        ],
+        "summary": "Process liveness probe",
+        "responses": {
+          "200": {
+            "description": "Process live",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LivenessResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Process unhealthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LivenessUnavailableResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "x-api-id": "API-017",
+        "operationId": "getReadiness",
+        "tags": [
+          "Health"
+        ],
+        "summary": "Service readiness probe",
+        "responses": {
+          "200": {
+            "description": "Dependencies ready",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependencies not ready",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessUnavailableResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bots/{botId}/tracing": {
+      "get": {
+        "x-api-id": "API-018",
+        "operationId": "getTracingConfig",
+        "tags": [
+          "Tracing"
+        ],
+        "summary": "Get sanitized LangSmith tracing configuration",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/BotIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tracing configuration",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TracingConfigResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      },
+      "put": {
+        "x-api-id": "API-019",
+        "operationId": "updateTracingConfig",
+        "tags": [
+          "Tracing"
+        ],
+        "summary": "Update LangSmith tracing configuration",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/BotIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TracingConfigUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated tracing configuration",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TracingConfigResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict409"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity422"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/requests": {
+      "post": {
+        "x-api-id": "API-032",
+        "operationId": "admitRequest",
+        "tags": [
+          "Requests"
+        ],
+        "summary": "Admit verified Gateway or bound workflow request",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestAdmissionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Request admitted",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestAdmissionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict409"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity422"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/requests/{requestId}": {
+      "get": {
+        "x-api-id": "API-033",
+        "operationId": "getRequestStatus",
+        "tags": [
+          "Requests"
+        ],
+        "summary": "Get scoped request status",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request status",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestStatusResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/requests/{requestId}/pause": {
+      "post": {
+        "x-api-id": "API-034",
+        "operationId": "requestPause",
+        "tags": [
+          "Requests"
+        ],
+        "summary": "Request pause for an active request",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Pause already committed",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestControlResponse"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Pause pending",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestControlResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict409"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity422"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/requests/{requestId}/resume": {
+      "post": {
+        "x-api-id": "API-035",
+        "operationId": "requestResume",
+        "tags": [
+          "Requests"
+        ],
+        "summary": "Request resume for a paused request",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resume already committed",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestControlResponse"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Resume pending",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestControlResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict409"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity422"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/requests/{requestId}/cancel": {
+      "post": {
+        "x-api-id": "API-036",
+        "operationId": "requestCancel",
+        "tags": [
+          "Requests"
+        ],
+        "summary": "Request cancel for an active or paused request",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cancel already committed",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestControlResponse"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Cancel pending",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestControlResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict409"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity422"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/bots/{botId}/stop": {
+      "post": {
+        "x-api-id": "API-037",
+        "operationId": "stopBot",
+        "tags": [
+          "Bots"
+        ],
+        "summary": "Emergency stop bot and fence active runs",
+        "x-handler": "setBotStopped",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/BotIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Bot stopped",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BotLifecycleResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict409"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/bots/{botId}/resume": {
+      "post": {
+        "x-api-id": "API-038",
+        "operationId": "resumeBot",
+        "tags": [
+          "Bots"
+        ],
+        "summary": "Resume a stopped bot",
+        "x-handler": "setBotStopped",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/BotIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Bot resumed",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BotLifecycleResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict409"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/session-consents": {
+      "post": {
+        "x-api-id": "API-043",
+        "operationId": "updateHistoryConsent",
+        "tags": [
+          "Consents"
+        ],
+        "summary": "Submit participant history consent decision",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HistoryConsentDecisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Consent recorded",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionConsentResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict409"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone410"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity422"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/session-consents/invitations": {
+      "post": {
+        "x-api-id": "API-043",
+        "operationId": "createHistoryConsentInvitation",
+        "tags": [
+          "Consents"
+        ],
+        "summary": "Create bounded history consent invitation receipt (internal service)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HistoryConsentInvitationCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Invitation issued",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryInvitationReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict409"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity422"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/invitations/history-consent/{token}": {
+      "get": {
+        "x-api-id": "API-043",
+        "operationId": "openHistoryConsentInvitation",
+        "tags": [
+          "Consents"
+        ],
+        "summary": "Public safe landing redirect for history consent invitation",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TokenPath"
+          }
+        ],
+        "responses": {
+          "303": {
+            "$ref": "#/components/responses/Redirect303"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest400"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone410"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/session-consents/invitations/redeem": {
+      "post": {
+        "x-api-id": "API-043",
+        "operationId": "redeemHistoryConsentInvitation",
+        "tags": [
+          "Consents"
+        ],
+        "summary": "Redeem history consent invitation into an actor-bound form session",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HistoryConsentInvitationRedeemRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Invitation redeemed",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionRedeemResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict409"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone410"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity422"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/bots/{botId}/health": {
+      "get": {
+        "x-api-id": "API-044",
+        "operationId": "getBotHealth",
+        "tags": [
+          "Health"
+        ],
+        "summary": "Get scoped bot health and sanitized cache usage summary",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/BotIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bot health summary",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthSummary"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/bots/{botId}/setup-permissions": {
+      "get": {
+        "x-api-id": "API-047",
+        "operationId": "listSetupPermissions",
+        "tags": [
+          "Permissions"
+        ],
+        "summary": "List eligible installation members and setup grant statuses",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/BotIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/CursorQuery"
+          },
+          {
+            "$ref": "#/components/parameters/LimitQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated setup permissions",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupPermissionListPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity422"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      },
+      "post": {
+        "x-api-id": "API-047",
+        "operationId": "manageSetupGrant",
+        "tags": [
+          "Permissions"
+        ],
+        "summary": "Grant or revoke community_bot.setup permission",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/BotIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetupPermissionMutationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Grant mutation result",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GrantMutationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict409"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity422"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/setup/storage/validate": {
+      "post": {
+        "x-api-id": "API-048",
+        "operationId": "validateManagedStores",
+        "tags": [
+          "Storage"
+        ],
+        "summary": "Validate managed PostgreSQL app-data and optional checkpoint store",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StorageValidateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Storage validation result",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResultResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict409"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity422"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/setup/model-capabilities": {
+      "get": {
+        "x-api-id": "API-050",
+        "operationId": "getModelCapabilities",
+        "tags": [
+          "Models"
+        ],
+        "summary": "List allowed P0 models, parameters, and funding sources",
+        "responses": {
+          "200": {
+            "description": "Model capabilities",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelCapabilitiesResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/setup/models/test": {
+      "post": {
+        "x-api-id": "API-051",
+        "operationId": "testModelConnection",
+        "tags": [
+          "Models"
+        ],
+        "summary": "Test model connection with explicit cost consent and idempotency",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelConnectionTestRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Model test result",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResultResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict409"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity422"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/bots/{botId}/agents/{agentRole}": {
+      "put": {
+        "x-api-id": "API-052",
+        "operationId": "updateModelSettings",
+        "tags": [
+          "Models"
+        ],
+        "summary": "Update model settings for an agent role",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/BotIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/AgentRolePath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelSettingsUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated model settings",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelRevisionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict409"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity422"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/{platform}/authorize": {
+      "post": {
+        "x-api-id": "API-053",
+        "operationId": "startAccountOAuth",
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Initiate account OAuth flow for a supported platform",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PlatformPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountOAuthStartRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Browser authorization URL",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationUrlResponse"
+                }
+              }
+            }
+          },
+          "303": {
+            "$ref": "#/components/responses/Redirect303"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict409"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity422"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/{platform}/callback": {
+      "get": {
+        "x-api-id": "API-054",
+        "operationId": "completeAccountOAuth",
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Complete platform account OAuth callback",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PlatformPath"
+          },
+          {
+            "$ref": "#/components/parameters/OAuthCodeQuery"
+          },
+          {
+            "$ref": "#/components/parameters/OAuthStateQuery"
+          },
+          {
+            "$ref": "#/components/parameters/OAuthErrorQuery"
+          },
+          {
+            "$ref": "#/components/parameters/OAuthErrorDescriptionQuery"
+          },
+          {
+            "$ref": "#/components/parameters/OAuthIssuerQuery"
+          }
+        ],
+        "responses": {
+          "303": {
+            "$ref": "#/components/responses/Redirect303"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict409"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity422"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/connected-accounts/{accountId}": {
+      "get": {
+        "x-api-id": "API-055",
+        "operationId": "getConnectedAccount",
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Get safe connected account details",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AccountIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Account detail",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDetailResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      },
+      "delete": {
+        "x-api-id": "API-056",
+        "operationId": "revokeConnectedAccount",
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Revoke a connected account",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AccountIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "$ref": "#/components/responses/NoContent204"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict409"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/deletions": {
+      "post": {
+        "x-api-id": "API-057",
+        "operationId": "requestDeletion",
+        "tags": [
+          "Deletions"
+        ],
+        "summary": "Request bot or tenant data deletion",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeletionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Deletion job admitted",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionJobAdmissionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict409"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity422"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/form-sessions/{formId}": {
+      "get": {
+        "x-api-id": "API-061",
+        "operationId": "getFormSession",
+        "tags": [
+          "Forms"
+        ],
+        "summary": "Get actor-bound form session details",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/FormIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Form session detail",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormSessionDetailResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone410"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/form-sessions/{formId}/submit": {
+      "post": {
+        "x-api-id": "API-062",
+        "operationId": "submitForm",
+        "tags": [
+          "Forms"
+        ],
+        "summary": "Submit an actor-bound form session",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/FormIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FormSubmitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Form submitted synchronously",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormSubmitResponse"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Form submission accepted asynchronously",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormSubmitResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict409"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone410"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity422"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/form-sessions/{formId}/cancel": {
+      "post": {
+        "x-api-id": "API-063",
+        "operationId": "cancelForm",
+        "tags": [
+          "Forms"
+        ],
+        "summary": "Cancel an actor-bound form session",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/FormIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "$ref": "#/components/responses/NoContent204"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict409"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone410"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/discord/start": {
+      "post": {
+        "x-api-id": "API-064",
+        "operationId": "startDiscordLogin",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Initiate Discord OAuth2 PKCE browser login",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiscordLoginStartRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "303": {
+            "$ref": "#/components/responses/Redirect303"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest400"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity422"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/discord/callback": {
+      "get": {
+        "x-api-id": "API-065",
+        "operationId": "completeDiscordLogin",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Complete Discord OAuth2 login callback and rotate session cookie",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OAuthCodeQuery"
+          },
+          {
+            "$ref": "#/components/parameters/OAuthStateQuery"
+          },
+          {
+            "$ref": "#/components/parameters/OAuthErrorQuery"
+          },
+          {
+            "$ref": "#/components/parameters/OAuthErrorDescriptionQuery"
+          },
+          {
+            "$ref": "#/components/parameters/OAuthIssuerQuery"
+          }
+        ],
+        "responses": {
+          "303": {
+            "$ref": "#/components/responses/Redirect303"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict409"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity422"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/error-reports": {
+      "post": {
+        "x-api-id": "API-105",
+        "operationId": "submitErrorReport",
+        "tags": [
+          "Health"
+        ],
+        "summary": "Submit consented sanitized error report",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ErrorReportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Error report receipt",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReportReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest400"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict409"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity422"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    },
+    "/api/v1/bots/{botId}/form-sessions": {
+      "post": {
+        "x-api-id": "API-106",
+        "operationId": "createAuthorizedFormSession",
+        "tags": [
+          "Forms"
+        ],
+        "summary": "Create an actor-bound setup/config form session",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/BotIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFormSessionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Form session created",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormSessionCreatedResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden403"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict409"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity422"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests429"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable503"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Uuid": {
+        "type": "string",
+        "format": "uuid",
+        "x-exposure": "public"
+      },
+      "DateTimeUtc": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?Z$",
+        "x-exposure": "public"
+      },
+      "OpaqueRef": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "x-exposure": "public"
+      },
+      "OpaqueToken": {
+        "type": "string",
+        "minLength": 16,
+        "maxLength": 256,
+        "x-exposure": "public"
+      },
+      "Revision": {
+        "type": "integer",
+        "minimum": 0,
+        "x-exposure": "public"
+      },
+      "PositiveRevision": {
+        "type": "integer",
+        "minimum": 1,
+        "x-exposure": "public"
+      },
+      "PageCursor": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512,
+        "x-exposure": "public"
+      },
+      "TraceId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "x-exposure": "public"
+      },
+      "BotName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+        "x-exposure": "public"
+      },
+      "IdempotencyKey": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "x-exposure": "public"
+      },
+      "Platform": {
+        "type": "string",
+        "enum": [
+          "DISCORD",
+          "LINE",
+          "GMAIL",
+          "GOOGLE_CALENDAR",
+          "GITHUB"
+        ],
+        "x-exposure": "public"
+      },
+      "P0Platform": {
+        "type": "string",
+        "enum": [
+          "DISCORD"
+        ],
+        "x-exposure": "public"
+      },
+      "ReleaseGate": {
+        "type": "string",
+        "enum": [
+          "P0",
+          "P1",
+          "P2",
+          "P3A",
+          "P3B",
+          "P3C",
+          "P4",
+          "ICEBOX",
+          "RETIRED"
+        ],
+        "x-exposure": "public"
+      },
+      "AppRole": {
+        "type": "string",
+        "enum": [
+          "ADMIN",
+          "MEMBER"
+        ],
+        "x-exposure": "public"
+      },
+      "BotStatus": {
+        "type": "string",
+        "enum": [
+          "UNCONFIGURED",
+          "PENDING_STORAGE",
+          "READY",
+          "STOPPED",
+          "DELETING",
+          "REMOVED",
+          "SETUP_DISABLED"
+        ],
+        "x-exposure": "public"
+      },
+      "RequestStatus": {
+        "type": "string",
+        "enum": [
+          "QUEUED",
+          "RUNNING",
+          "PAUSE_REQUESTED",
+          "PAUSED",
+          "CANCEL_REQUESTED",
+          "CANCELLED",
+          "COMPLETED",
+          "FAILED",
+          "EXPIRED",
+          "REJECTED",
+          "RECOVERY_REQUIRED"
+        ],
+        "x-exposure": "public"
+      },
+      "AllReleaseRequestStatus": {
+        "type": "string",
+        "enum": [
+          "QUEUED",
+          "RUNNING",
+          "PAUSE_REQUESTED",
+          "PAUSED",
+          "CANCEL_REQUESTED",
+          "CANCELLED",
+          "COMPLETED",
+          "FAILED",
+          "EXPIRED",
+          "REJECTED",
+          "RECOVERY_REQUIRED",
+          "WAITING_APPROVAL"
+        ],
+        "x-exposure": "public"
+      },
+      "ExecutionMode": {
+        "type": "string",
+        "enum": [
+          "SIMPLE",
+          "EXTERNAL_AGENT",
+          "HYBRID",
+          "MULTI_AGENT"
+        ],
+        "x-exposure": "public"
+      },
+      "P0ExecutionMode": {
+        "type": "string",
+        "enum": [
+          "SIMPLE"
+        ],
+        "x-exposure": "public"
+      },
+      "AgentRole": {
+        "type": "string",
+        "enum": [
+          "SIMPLE",
+          "ORCHESTRATOR",
+          "REVIEWER",
+          "DISCORD",
+          "LINE",
+          "GMAIL",
+          "GOOGLE_CALENDAR",
+          "GITHUB"
+        ],
+        "x-exposure": "public"
+      },
+      "P0AgentRole": {
+        "type": "string",
+        "enum": [
+          "SIMPLE"
+        ],
+        "x-exposure": "public"
+      },
+      "FundingSource": {
+        "type": "string",
+        "enum": [
+          "PROJECT_FUNDED",
+          "BYOK"
+        ],
+        "x-exposure": "public"
+      },
+      "AllReleaseFundingSource": {
+        "type": "string",
+        "enum": [
+          "PROJECT_FUNDED",
+          "BYOK",
+          "CHATGPT_PLAN",
+          "CLAUDE_SUBSCRIPTION"
+        ],
+        "x-exposure": "public"
+      },
+      "Audience": {
+        "type": "string",
+        "enum": [
+          "PRIVATE",
+          "GROUP"
+        ],
+        "x-exposure": "public"
+      },
+      "ConnectedAccountStatus": {
+        "type": "string",
+        "enum": [
+          "ACTIVE",
+          "REVOKED",
+          "AUTH_REQUIRED",
+          "UNAVAILABLE"
+        ],
+        "x-exposure": "public"
+      },
+      "StorageLocation": {
+        "type": "string",
+        "enum": [
+          "HOSTED",
+          "USER_CLOUD",
+          "USER_LOCAL"
+        ],
+        "x-exposure": "public"
+      },
+      "StorageStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "READY",
+          "UNAVAILABLE"
+        ],
+        "x-exposure": "public"
+      },
+      "CheckpointMode": {
+        "type": "string",
+        "enum": [
+          "OFF",
+          "METADATA_ONLY",
+          "FULL_CONTENT"
+        ],
+        "x-exposure": "public"
+      },
+      "P0CheckpointMode": {
+        "type": "string",
+        "enum": [
+          "OFF",
+          "METADATA_ONLY"
+        ],
+        "x-exposure": "public"
+      },
+      "CheckpointBackend": {
+        "type": "string",
+        "enum": [
+          "POSTGRESQL"
+        ],
+        "x-exposure": "public"
+      },
+      "CheckpointPlacement": {
+        "type": "string",
+        "enum": [
+          "SHARED_APP_SCHEMA",
+          "DEDICATED"
+        ],
+        "x-exposure": "public"
+      },
+      "CheckpointStatus": {
+        "type": "string",
+        "enum": [
+          "OFF",
+          "PENDING",
+          "READY",
+          "UNAVAILABLE"
+        ],
+        "x-exposure": "public"
+      },
+      "TracingExportMode": {
+        "type": "string",
+        "enum": [
+          "OFF",
+          "METADATA_ONLY"
+        ],
+        "x-exposure": "public"
+      },
+      "CommandSyncStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "SYNCED",
+          "FALLBACK"
+        ],
+        "x-exposure": "public"
+      },
+      "SetupGrantStatus": {
+        "type": "string",
+        "enum": [
+          "ACTIVE",
+          "REVOKED",
+          "NONE",
+          "EXPIRED"
+        ],
+        "x-exposure": "public"
+      },
+      "SetupGrantOperation": {
+        "type": "string",
+        "enum": [
+          "GRANT",
+          "REVOKE"
+        ],
+        "x-exposure": "public"
+      },
+      "HistoryConsentDecisionAction": {
+        "type": "string",
+        "enum": [
+          "ALLOW",
+          "DECLINE",
+          "WITHDRAW"
+        ],
+        "x-exposure": "public"
+      },
+      "HistoryConsentDecisionState": {
+        "type": "string",
+        "enum": [
+          "ALLOW",
+          "DECLINE",
+          "WITHDRAWN"
+        ],
+        "x-exposure": "public"
+      },
+      "HistoryConsentEffectiveState": {
+        "type": "string",
+        "enum": [
+          "DISABLED",
+          "PENDING",
+          "ENABLED"
+        ],
+        "x-exposure": "public"
+      },
+      "InvitationStatus": {
+        "type": "string",
+        "enum": [
+          "ISSUED",
+          "ACTIVE",
+          "CONSUMED",
+          "EXPIRED",
+          "REVOKED"
+        ],
+        "x-exposure": "internal"
+      },
+      "FormAction": {
+        "type": "string",
+        "enum": [
+          "SETUP",
+          "GUILD_BOOTSTRAP",
+          "DM_ENROLLMENT",
+          "MODEL_CONFIG",
+          "STORAGE_CONFIG",
+          "HISTORY_CONSENT",
+          "APPROVAL",
+          "ACCOUNT_CONSENT",
+          "BOT_CONNECTION",
+          "PEOPLE_EDIT",
+          "TRIGGER_POLICY",
+          "DELETION",
+          "TOOL_GRANT"
+        ],
+        "x-exposure": "public"
+      },
+      "P0CreateFormAction": {
+        "type": "string",
+        "enum": [
+          "SETUP",
+          "MODEL_CONFIG",
+          "STORAGE_CONFIG"
+        ],
+        "x-exposure": "public"
+      },
+      "P0FormAction": {
+        "type": "string",
+        "enum": [
+          "SETUP",
+          "GUILD_BOOTSTRAP",
+          "DM_ENROLLMENT",
+          "MODEL_CONFIG",
+          "STORAGE_CONFIG",
+          "HISTORY_CONSENT"
+        ],
+        "x-exposure": "public"
+      },
+      "ErrorReportCategory": {
+        "type": "string",
+        "enum": [
+          "CONNECTION",
+          "BEHAVIOR",
+          "RESPONSE",
+          "PERMISSION",
+          "OTHER"
+        ],
+        "x-exposure": "public"
+      },
+      "ProviderOutcome": {
+        "type": "string",
+        "enum": [
+          "ACCEPTED",
+          "COMPLETED",
+          "RETRYABLE_FAILURE",
+          "PERMANENT_FAILURE",
+          "UNKNOWN"
+        ],
+        "x-exposure": "internal"
+      },
+      "ActionLedgerState": {
+        "type": "string",
+        "enum": [
+          "QUEUED",
+          "CLAIMED",
+          "EXECUTING",
+          "SUCCEEDED",
+          "FAILED",
+          "UNCERTAIN",
+          "CANCELLED"
+        ],
+        "x-exposure": "internal"
+      },
+      "CacheStatus": {
+        "type": "string",
+        "enum": [
+          "HIT",
+          "MISS",
+          "UNSUPPORTED",
+          "UNKNOWN"
+        ],
+        "x-exposure": "public"
+      },
+      "CacheCapabilityStatus": {
+        "type": "string",
+        "enum": [
+          "supported",
+          "unsupported",
+          "unknown"
+        ],
+        "x-exposure": "public"
+      },
+      "NotificationSeverity": {
+        "type": "string",
+        "enum": [
+          "INFO",
+          "WARNING",
+          "ERROR",
+          "RECOVERY"
+        ],
+        "x-exposure": "public"
+      },
+      "NotificationDeliveryStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "DELIVERED",
+          "UNKNOWN",
+          "FAILED"
+        ],
+        "x-exposure": "public"
+      },
+      "AuthorizationSource": {
+        "type": "string",
+        "enum": [
+          "SYSTEM_AUTHORIZED",
+          "EXPLICIT_APPROVAL",
+          "TRIGGER_POLICY"
+        ],
+        "x-exposure": "internal"
+      },
+      "OriginPrincipalType": {
+        "type": "string",
+        "enum": [
+          "USER",
+          "BOT",
+          "SERVICE"
+        ],
+        "x-exposure": "internal"
+      },
+      "ExposureScope": {
+        "type": "string",
+        "enum": [
+          "public",
+          "internal",
+          "model_visible"
+        ],
+        "x-exposure": "public"
+      },
+      "EmptyRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "properties": {}
+      },
+      "FieldError": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "field",
+          "message"
+        ],
+        "properties": {
+          "field": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "code",
+          "message",
+          "field_errors",
+          "trace_id",
+          "retryable"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "field_errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            }
+          },
+          "trace_id": {
+            "$ref": "#/components/schemas/TraceId"
+          },
+          "retryable": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RedirectLocationHeader": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "Location"
+        ],
+        "properties": {
+          "Location": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "UserInfo": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "user_ref",
+          "display_name"
+        ],
+        "properties": {
+          "user_ref": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "display_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "AuthMeResponse": {
+        "type": "object",
+        "x-exposure": "public",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/UserInfo"
+          },
+          {
+            "type": "object",
+            "required": [
+              "platform",
+              "expires_at"
+            ],
+            "properties": {
+              "platform": {
+                "type": "string",
+                "const": "DISCORD"
+              },
+              "expires_at": {
+                "$ref": "#/components/schemas/DateTimeUtc"
+              }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "PageMeta": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "next_cursor"
+        ],
+        "properties": {
+          "next_cursor": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PageCursor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "ModelCacheCapability": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "status",
+          "policy_controls",
+          "retention_support"
+        ],
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/CacheCapabilityStatus"
+          },
+          "policy_controls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "retention_support": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ModelSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "provider",
+          "model_id",
+          "model_name",
+          "role",
+          "credential_configured"
+        ],
+        "properties": {
+          "provider": {
+            "type": "string",
+            "minLength": 1
+          },
+          "model_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "model_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1
+          },
+          "credential_configured": {
+            "type": "boolean"
+          },
+          "cache_capability": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ModelCacheCapability"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "BotSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "bot_id",
+          "name",
+          "platform",
+          "conversation_label",
+          "status"
+        ],
+        "properties": {
+          "bot_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "$ref": "#/components/schemas/BotName"
+          },
+          "platform": {
+            "$ref": "#/components/schemas/Platform"
+          },
+          "conversation_label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "$ref": "#/components/schemas/BotStatus"
+          }
+        }
+      },
+      "BotCapabilities": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "can_setup",
+          "can_manage_setup_permissions"
+        ],
+        "properties": {
+          "can_setup": {
+            "type": "boolean"
+          },
+          "can_manage_setup_permissions": {
+            "type": "boolean"
+          }
+        }
+      },
+      "BotListItem": {
+        "type": "object",
+        "x-exposure": "public",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BotSummary"
+          },
+          {
+            "$ref": "#/components/schemas/BotCapabilities"
+          },
+          {
+            "type": "object",
+            "required": [
+              "model"
+            ],
+            "properties": {
+              "model": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/ModelSummary"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "BotListPage": {
+        "type": "object",
+        "x-exposure": "public",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PageMeta"
+          },
+          {
+            "type": "object",
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/BotListItem"
+                }
+              }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "RequestCounts": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "queued",
+          "running",
+          "waiting_approval"
+        ],
+        "properties": {
+          "queued": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "running": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "waiting_approval": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "ApprovalCounts": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "pending"
+        ],
+        "properties": {
+          "pending": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "FeatureSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "enabled",
+          "release",
+          "count",
+          "reason_code"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "release": {
+            "$ref": "#/components/schemas/ReleaseGate"
+          },
+          "count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "reason_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "SafeScope": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "platforms",
+          "tool_ids",
+          "operations",
+          "resource_labels",
+          "audience",
+          "expires_at"
+        ],
+        "properties": {
+          "platforms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tool_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "operations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "resource_labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "audience": {
+            "$ref": "#/components/schemas/Audience"
+          },
+          "expires_at": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DateTimeUtc"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "SafePreviewChange": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "field",
+          "value_masked"
+        ],
+        "properties": {
+          "field": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value_masked": {
+            "type": "string"
+          }
+        }
+      },
+      "SafePreview": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "action_label",
+          "target_label",
+          "changes"
+        ],
+        "properties": {
+          "action_label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target_label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SafePreviewChange"
+            }
+          }
+        }
+      },
+      "SafeLogEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "timestamp",
+          "level",
+          "service",
+          "event_type",
+          "trace_id",
+          "reason_code",
+          "safe_metadata"
+        ],
+        "properties": {
+          "timestamp": {
+            "$ref": "#/components/schemas/DateTimeUtc"
+          },
+          "level": {
+            "type": "string",
+            "minLength": 1
+          },
+          "service": {
+            "type": "string",
+            "minLength": 1
+          },
+          "event_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "trace_id": {
+            "$ref": "#/components/schemas/TraceId"
+          },
+          "reason_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "safe_metadata": {
+            "type": "object"
+          }
+        }
+      },
+      "ConnectionSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "connection_id",
+          "bot_label",
+          "status",
+          "scope",
+          "expires_at"
+        ],
+        "properties": {
+          "connection_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "bot_label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scope": {
+            "$ref": "#/components/schemas/SafeScope"
+          },
+          "expires_at": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DateTimeUtc"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "ConnectionAggregateSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "enabled",
+          "incoming",
+          "outgoing",
+          "pending_count"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "incoming": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConnectionSummary"
+            }
+          },
+          "outgoing": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConnectionSummary"
+            }
+          },
+          "pending_count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        }
+      },
+      "CommandSyncSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "status",
+          "reason_code"
+        ],
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/CommandSyncStatus"
+          },
+          "reason_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "CacheUsageMetrics": {
+        "type": "object",
+        "x-exposure": "public",
+        "properties": {
+          "cache_status": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CacheStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "input_tokens": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "cached_input_tokens": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "cache_write_tokens": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "cache_write_cost": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "estimated_cache_savings": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "ttft_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "policy_revision": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          }
+        }
+      },
+      "HealthComponent": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "name",
+          "status"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "HealthSummary": {
+        "type": "object",
+        "x-exposure": "public",
+        "allOf": [
+          {
+            "type": "object",
+            "required": [
+              "status",
+              "components"
+            ],
+            "properties": {
+              "status": {
+                "type": "string",
+                "minLength": 1
+              },
+              "components": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/HealthComponent"
+                }
+              }
+            }
+          },
+          {
+            "$ref": "#/components/schemas/CacheUsageMetrics"
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "QuotaSummaryProjectFunded": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "funding_source",
+          "runs_today",
+          "runs_day_limit",
+          "runs_month",
+          "runs_month_limit",
+          "spend_thb_month",
+          "spend_thb_limit",
+          "warning_threshold_reached",
+          "reset_at"
+        ],
+        "properties": {
+          "funding_source": {
+            "type": "string",
+            "const": "PROJECT_FUNDED"
+          },
+          "runs_today": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "runs_day_limit": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "runs_month": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "runs_month_limit": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "spend_thb_month": {
+            "type": "number",
+            "minimum": 0
+          },
+          "spend_thb_limit": {
+            "type": "number",
+            "minimum": 0
+          },
+          "warning_threshold_reached": {
+            "type": "boolean"
+          },
+          "reset_at": {
+            "$ref": "#/components/schemas/DateTimeUtc"
+          }
+        }
+      },
+      "QuotaSummaryByok": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "funding_source",
+          "selected_model",
+          "predicted_request_cost_thb",
+          "provider_status"
+        ],
+        "properties": {
+          "funding_source": {
+            "type": "string",
+            "const": "BYOK"
+          },
+          "selected_model": {
+            "type": "string",
+            "minLength": 1
+          },
+          "predicted_request_cost_thb": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "provider_status": {
+            "type": "string",
+            "enum": [
+              "AVAILABLE",
+              "EXHAUSTED",
+              "STALE",
+              "UNKNOWN"
+            ]
+          }
+        }
+      },
+      "QuotaSummary": {
+        "x-exposure": "public",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/QuotaSummaryProjectFunded"
+          },
+          {
+            "$ref": "#/components/schemas/QuotaSummaryByok"
+          }
+        ]
+      },
+      "HistoryConsentOverview": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "own_decision",
+          "effective_state",
+          "effective_at",
+          "policy_version",
+          "revision"
+        ],
+        "properties": {
+          "own_decision": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/HistoryConsentDecisionState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "effective_state": {
+            "$ref": "#/components/schemas/HistoryConsentEffectiveState"
+          },
+          "effective_at": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DateTimeUtc"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        }
+      },
+      "NotificationSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "severity",
+          "source",
+          "status",
+          "safe_code",
+          "occurred_at",
+          "delivery_status"
+        ],
+        "properties": {
+          "severity": {
+            "$ref": "#/components/schemas/NotificationSeverity"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "safe_code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "occurred_at": {
+            "$ref": "#/components/schemas/DateTimeUtc"
+          },
+          "delivery_status": {
+            "$ref": "#/components/schemas/NotificationDeliveryStatus"
+          }
+        }
+      },
+      "SessionProjection": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "session_ref",
+          "execution_mode"
+        ],
+        "properties": {
+          "session_ref": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "execution_mode": {
+            "$ref": "#/components/schemas/P0ExecutionMode"
+          }
+        }
+      },
+      "BotOverviewResponse": {
+        "type": "object",
+        "x-exposure": "public",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BotCapabilities"
+          },
+          {
+            "type": "object",
+            "required": [
+              "bot",
+              "revision",
+              "models",
+              "sessions",
+              "storage",
+              "health",
+              "requests",
+              "approvals",
+              "triggers",
+              "connections",
+              "command_sync",
+              "history_consent",
+              "notifications",
+              "quota_summary"
+            ],
+            "properties": {
+              "bot": {
+                "$ref": "#/components/schemas/BotSummary"
+              },
+              "revision": {
+                "$ref": "#/components/schemas/Revision"
+              },
+              "models": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ModelSummary"
+                }
+              },
+              "sessions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SessionProjection"
+                }
+              },
+              "storage": {
+                "$ref": "#/components/schemas/StorageSummary"
+              },
+              "health": {
+                "$ref": "#/components/schemas/HealthSummary"
+              },
+              "requests": {
+                "$ref": "#/components/schemas/RequestCounts"
+              },
+              "approvals": {
+                "$ref": "#/components/schemas/ApprovalCounts"
+              },
+              "triggers": {
+                "$ref": "#/components/schemas/FeatureSummary"
+              },
+              "connections": {
+                "$ref": "#/components/schemas/ConnectionAggregateSummary"
+              },
+              "command_sync": {
+                "$ref": "#/components/schemas/CommandSyncSummary"
+              },
+              "history_consent": {
+                "$ref": "#/components/schemas/HistoryConsentOverview"
+              },
+              "notifications": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/NotificationSummary"
+                }
+              },
+              "quota_summary": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/QuotaSummary"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "BotUpdateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "name",
+          "revision"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/BotName"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        }
+      },
+      "BotUpdateResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "bot",
+          "revision",
+          "command_sync"
+        ],
+        "properties": {
+          "bot": {
+            "$ref": "#/components/schemas/BotSummary"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "command_sync": {
+            "$ref": "#/components/schemas/CommandSyncSummary"
+          }
+        }
+      },
+      "BotLifecycleResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "bot_id",
+          "status",
+          "trace_id"
+        ],
+        "properties": {
+          "bot_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BotStatus"
+          },
+          "trace_id": {
+            "$ref": "#/components/schemas/TraceId"
+          }
+        }
+      },
+      "PlatformCatalogItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "platform",
+          "label",
+          "release",
+          "enabled",
+          "setup_available",
+          "reason_code"
+        ],
+        "properties": {
+          "platform": {
+            "$ref": "#/components/schemas/Platform"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "release": {
+            "$ref": "#/components/schemas/ReleaseGate"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "setup_available": {
+            "type": "boolean"
+          },
+          "reason_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "PlatformCatalogResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "platforms"
+        ],
+        "properties": {
+          "platforms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlatformCatalogItem"
+            }
+          }
+        }
+      },
+      "AccountListItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "account_ref",
+          "platform",
+          "label",
+          "status",
+          "visible_scopes",
+          "audience",
+          "can_revoke"
+        ],
+        "properties": {
+          "account_ref": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "platform": {
+            "$ref": "#/components/schemas/Platform"
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/ConnectedAccountStatus"
+          },
+          "visible_scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "audience": {
+            "$ref": "#/components/schemas/Audience"
+          },
+          "can_revoke": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AccountDetailResponse": {
+        "type": "object",
+        "x-exposure": "public",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/AccountListItem"
+          },
+          {
+            "type": "object",
+            "required": [
+              "connected_at"
+            ],
+            "properties": {
+              "connected_at": {
+                "$ref": "#/components/schemas/DateTimeUtc"
+              }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "ConnectedAccountListPage": {
+        "type": "object",
+        "x-exposure": "public",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PageMeta"
+          },
+          {
+            "type": "object",
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AccountListItem"
+                }
+              }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "AccountOAuthStartRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "requested_scopes",
+          "form_ref"
+        ],
+        "properties": {
+          "requested_scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "form_ref": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        }
+      },
+      "AuthorizationUrlResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "authorization_url"
+        ],
+        "properties": {
+          "authorization_url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          }
+        }
+      },
+      "WriteOnlyCredentialInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "api_key"
+        ],
+        "properties": {
+          "api_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512,
+            "writeOnly": true
+          }
+        }
+      },
+      "AgentConfigItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "role",
+          "model",
+          "parameters",
+          "credential_configured",
+          "revision",
+          "funding_source",
+          "policy_retry_limit"
+        ],
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/P0AgentRole"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelSummary"
+          },
+          "parameters": {
+            "type": "object"
+          },
+          "credential_configured": {
+            "type": "boolean"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "funding_source": {
+            "$ref": "#/components/schemas/FundingSource"
+          },
+          "policy_retry_limit": {
+            "type": "integer",
+            "const": 1
+          }
+        }
+      },
+      "AgentListResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "agents",
+          "supported_modes"
+        ],
+        "properties": {
+          "agents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentConfigItem"
+            }
+          },
+          "supported_modes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/P0ExecutionMode"
+            }
+          }
+        }
+      },
+      "ModelCapabilitiesResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "models",
+          "supported_params",
+          "tool_constraints",
+          "funding_sources",
+          "default_provider",
+          "default_model_id",
+          "policy_retry_limit"
+        ],
+        "properties": {
+          "models": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModelSummary"
+            }
+          },
+          "supported_params": {
+            "type": "object"
+          },
+          "tool_constraints": {
+            "type": "object"
+          },
+          "funding_sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FundingSource"
+            }
+          },
+          "default_provider": {
+            "type": "string",
+            "minLength": 1
+          },
+          "default_model_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "policy_retry_limit": {
+            "type": "integer",
+            "const": 1
+          }
+        }
+      },
+      "ModelConnectionTestRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "funding_source",
+          "provider",
+          "model_id",
+          "parameters",
+          "confirm_cost",
+          "form_session_ref",
+          "expected_revision",
+          "consent_ref",
+          "idempotency_key"
+        ],
+        "properties": {
+          "funding_source": {
+            "$ref": "#/components/schemas/FundingSource"
+          },
+          "provider": {
+            "type": "string",
+            "minLength": 1
+          },
+          "model_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "parameters": {
+            "type": "object"
+          },
+          "credential": {
+            "$ref": "#/components/schemas/WriteOnlyCredentialInput"
+          },
+          "confirm_cost": {
+            "type": "boolean"
+          },
+          "form_session_ref": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "expected_revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "consent_ref": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "idempotency_key": {
+            "$ref": "#/components/schemas/IdempotencyKey"
+          }
+        },
+        "if": {
+          "properties": {
+            "funding_source": {
+              "const": "PROJECT_FUNDED"
+            }
+          }
+        },
+        "then": {
+          "not": {
+            "required": [
+              "credential"
+            ]
+          }
+        }
+      },
+      "ModelSettingsUpdateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "funding_source",
+          "model_catalog_ref",
+          "parameters",
+          "revision"
+        ],
+        "properties": {
+          "funding_source": {
+            "$ref": "#/components/schemas/FundingSource"
+          },
+          "model_catalog_ref": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "parameters": {
+            "type": "object"
+          },
+          "credential": {
+            "$ref": "#/components/schemas/WriteOnlyCredentialInput"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        },
+        "if": {
+          "properties": {
+            "funding_source": {
+              "const": "PROJECT_FUNDED"
+            }
+          }
+        },
+        "then": {
+          "not": {
+            "required": [
+              "credential"
+            ]
+          }
+        }
+      },
+      "ModelRevisionResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "model",
+          "revision",
+          "auth_status",
+          "funding_source",
+          "policy_retry_limit"
+        ],
+        "properties": {
+          "model": {
+            "$ref": "#/components/schemas/ModelSummary"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "auth_status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "funding_source": {
+            "$ref": "#/components/schemas/FundingSource"
+          },
+          "policy_retry_limit": {
+            "type": "integer",
+            "const": 1
+          }
+        }
+      },
+      "AppDataStorageSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "location",
+          "status"
+        ],
+        "properties": {
+          "location": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StorageLocation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/StorageStatus"
+          }
+        }
+      },
+      "CheckpointStorageSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "enabled",
+          "mode",
+          "backend",
+          "placement",
+          "location",
+          "retention_seconds",
+          "status",
+          "consent_revision"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/CheckpointMode"
+          },
+          "backend": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CheckpointBackend"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "placement": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CheckpointPlacement"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "location": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StorageLocation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retention_seconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "status": {
+            "$ref": "#/components/schemas/CheckpointStatus"
+          },
+          "consent_revision": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        }
+      },
+      "StorageSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "managed_selected",
+          "app_data",
+          "checkpoint"
+        ],
+        "properties": {
+          "managed_selected": {
+            "type": "boolean"
+          },
+          "app_data": {
+            "$ref": "#/components/schemas/AppDataStorageSummary"
+          },
+          "checkpoint": {
+            "$ref": "#/components/schemas/CheckpointStorageSummary"
+          }
+        }
+      },
+      "StorageDetailResponse": {
+        "type": "object",
+        "x-exposure": "public",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/StorageSummary"
+          },
+          {
+            "type": "object",
+            "required": [
+              "revision"
+            ],
+            "properties": {
+              "revision": {
+                "$ref": "#/components/schemas/Revision"
+              }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "StorageUpdateResponse": {
+        "type": "object",
+        "x-exposure": "public",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/StorageSummary"
+          },
+          {
+            "type": "object",
+            "required": [
+              "revision"
+            ],
+            "properties": {
+              "revision": {
+                "$ref": "#/components/schemas/Revision"
+              }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "StorageValidateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "managed_selected"
+        ],
+        "properties": {
+          "managed_selected": {
+            "type": "boolean"
+          },
+          "checkpoint_enabled": {
+            "type": "boolean"
+          },
+          "checkpoint_consent": {
+            "type": "boolean"
+          },
+          "checkpoint_mode": {
+            "$ref": "#/components/schemas/P0CheckpointMode"
+          },
+          "checkpoint_backend": {
+            "$ref": "#/components/schemas/CheckpointBackend"
+          },
+          "checkpoint_placement": {
+            "$ref": "#/components/schemas/CheckpointPlacement"
+          },
+          "checkpoint_retention_seconds": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "checkpoint_storage_ref": {
+            "$ref": "#/components/schemas/OpaqueRef"
+          }
+        }
+      },
+      "StorageUpdateRequest": {
+        "type": "object",
+        "x-exposure": "public",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/StorageValidateRequest"
+          },
+          {
+            "type": "object",
+            "required": [
+              "revision"
+            ],
+            "properties": {
+              "revision": {
+                "$ref": "#/components/schemas/Revision"
+              }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "ValidationCheckItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "name",
+          "passed",
+          "reason_code",
+          "message"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "reason_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "ValidationResultResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "valid",
+          "checks",
+          "warnings"
+        ],
+        "properties": {
+          "valid": {
+            "type": "boolean"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheckItem"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "TracingConfigResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "enabled",
+          "export_mode",
+          "key_configured",
+          "workspace",
+          "project",
+          "destination_label",
+          "retention_notice",
+          "revision"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "export_mode": {
+            "$ref": "#/components/schemas/TracingExportMode"
+          },
+          "key_configured": {
+            "type": "boolean"
+          },
+          "workspace": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "project": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "destination_label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "retention_notice": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        }
+      },
+      "TracingConfigUpdateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "enabled",
+          "export_mode",
+          "revision"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "export_mode": {
+            "$ref": "#/components/schemas/TracingExportMode"
+          },
+          "workspace": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "project": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "endpoint": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "pattern": "^https://"
+          },
+          "api_key": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 512,
+            "writeOnly": true
+          },
+          "remove_key": {
+            "type": "boolean"
+          },
+          "consent_confirmed": {
+            "type": "boolean"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        }
+      },
+      "RequestSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "request_id",
+          "status",
+          "execution_mode"
+        ],
+        "properties": {
+          "request_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RequestStatus"
+          },
+          "execution_mode": {
+            "$ref": "#/components/schemas/P0ExecutionMode"
+          }
+        }
+      },
+      "RequestAdmissionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "session_ref",
+          "message",
+          "client_event_ref"
+        ],
+        "properties": {
+          "session_ref": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16000
+          },
+          "client_event_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        }
+      },
+      "RequestAdmissionResponse": {
+        "type": "object",
+        "x-exposure": "public",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/RequestSummary"
+          },
+          {
+            "type": "object",
+            "required": [
+              "trace_id"
+            ],
+            "properties": {
+              "trace_id": {
+                "$ref": "#/components/schemas/TraceId"
+              }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "RequestListItem": {
+        "type": "object",
+        "x-exposure": "public",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/RequestSummary"
+          },
+          {
+            "type": "object",
+            "required": [
+              "queue_position",
+              "created_at",
+              "error_code",
+              "can_control"
+            ],
+            "properties": {
+              "queue_position": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1
+              },
+              "created_at": {
+                "$ref": "#/components/schemas/DateTimeUtc"
+              },
+              "error_code": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "can_control": {
+                "type": "boolean"
+              }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "RequestListPage": {
+        "type": "object",
+        "x-exposure": "public",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PageMeta"
+          },
+          {
+            "type": "object",
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/RequestListItem"
+                }
+              }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "RequestStatusResponse": {
+        "type": "object",
+        "x-exposure": "public",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/RequestSummary"
+          },
+          {
+            "type": "object",
+            "required": [
+              "queue_position",
+              "error_code",
+              "can_control",
+              "trace_id"
+            ],
+            "properties": {
+              "queue_position": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1
+              },
+              "error_code": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "can_control": {
+                "type": "boolean"
+              },
+              "trace_id": {
+                "$ref": "#/components/schemas/TraceId"
+              }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "RequestControlResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "request_id",
+          "status",
+          "can_control",
+          "trace_id"
+        ],
+        "properties": {
+          "request_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RequestStatus"
+          },
+          "can_control": {
+            "type": "boolean"
+          },
+          "trace_id": {
+            "$ref": "#/components/schemas/TraceId"
+          }
+        }
+      },
+      "HistoryConsentDecisionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "kind",
+          "session_ref",
+          "decision",
+          "policy_version",
+          "revision",
+          "idempotency_key"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "HISTORY"
+          },
+          "session_ref": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/HistoryConsentDecisionAction"
+          },
+          "policy_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "idempotency_key": {
+            "$ref": "#/components/schemas/IdempotencyKey"
+          }
+        }
+      },
+      "SensitiveToolConsentRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "kind",
+          "session_ref",
+          "resource_ref",
+          "allowed_read_operations",
+          "audience",
+          "expires_at"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "SENSITIVE_TOOL"
+          },
+          "session_ref": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "resource_ref": {
+            "$ref": "#/components/schemas/OpaqueRef"
+          },
+          "allowed_read_operations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "audience": {
+            "$ref": "#/components/schemas/Audience"
+          },
+          "expires_at": {
+            "$ref": "#/components/schemas/DateTimeUtc"
+          }
+        }
+      },
+      "SessionConsentRequest": {
+        "x-exposure": "public",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/HistoryConsentDecisionRequest"
+          },
+          {
+            "$ref": "#/components/schemas/SensitiveToolConsentRequest"
+          }
+        ]
+      },
+      "SessionConsentResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "consent_id",
+          "status"
+        ],
+        "properties": {
+          "consent_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "own_decision": {
+            "$ref": "#/components/schemas/HistoryConsentDecisionState"
+          },
+          "effective_state": {
+            "$ref": "#/components/schemas/HistoryConsentEffectiveState"
+          },
+          "effective_at": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DateTimeUtc"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "policy_version": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "HistoryConsentInvitationCreateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "internal",
+        "required": [
+          "session_ref",
+          "policy_version",
+          "revision"
+        ],
+        "properties": {
+          "session_ref": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "policy_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60
+          }
+        }
+      },
+      "HistoryInvitationReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "internal",
+        "required": [
+          "invitation_ref",
+          "private_delivery_ref",
+          "expires_at",
+          "status",
+          "policy_version"
+        ],
+        "properties": {
+          "invitation_ref": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "private_delivery_ref": {
+            "$ref": "#/components/schemas/OpaqueRef"
+          },
+          "expires_at": {
+            "$ref": "#/components/schemas/DateTimeUtc"
+          },
+          "status": {
+            "$ref": "#/components/schemas/InvitationStatus"
+          },
+          "policy_version": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "HistoryConsentInvitationRedeemRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "properties": {}
+      },
+      "TransactionRedeemResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "form_session_ref",
+          "expires_at"
+        ],
+        "properties": {
+          "form_session_ref": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "expires_at": {
+            "$ref": "#/components/schemas/DateTimeUtc"
+          }
+        }
+      },
+      "SetupPermissionItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "member_ref",
+          "display_label",
+          "native_role",
+          "grant_status",
+          "revision"
+        ],
+        "properties": {
+          "member_ref": {
+            "$ref": "#/components/schemas/OpaqueRef"
+          },
+          "display_label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "native_role": {
+            "$ref": "#/components/schemas/AppRole"
+          },
+          "grant_status": {
+            "$ref": "#/components/schemas/SetupGrantStatus"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        }
+      },
+      "SetupPermissionListPage": {
+        "type": "object",
+        "x-exposure": "public",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PageMeta"
+          },
+          {
+            "type": "object",
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SetupPermissionItem"
+                }
+              }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "SetupPermissionMutationRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "operation",
+          "grantee_ref",
+          "expected_revision"
+        ],
+        "properties": {
+          "operation": {
+            "$ref": "#/components/schemas/SetupGrantOperation"
+          },
+          "grantee_ref": {
+            "$ref": "#/components/schemas/OpaqueRef"
+          },
+          "expected_revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        }
+      },
+      "GrantMutationResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "grant_id",
+          "status",
+          "revision"
+        ],
+        "properties": {
+          "grant_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "REVOKED"
+            ]
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        }
+      },
+      "CreateFormSessionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "action",
+          "expected_revision"
+        ],
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/P0CreateFormAction"
+          },
+          "expected_revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        }
+      },
+      "FormSessionCreatedResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "form_session_ref",
+          "expires_at",
+          "revision"
+        ],
+        "properties": {
+          "form_session_ref": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "expires_at": {
+            "$ref": "#/components/schemas/DateTimeUtc"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        }
+      },
+      "FormFieldDescriptor": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "name",
+          "kind",
+          "label",
+          "required",
+          "sensitive"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "select",
+              "boolean",
+              "secret",
+              "readonly"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "sensitive": {
+            "type": "boolean"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "FormSessionDetailResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "action",
+          "fields",
+          "expires_at",
+          "revision"
+        ],
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/P0FormAction"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormFieldDescriptor"
+            }
+          },
+          "expires_at": {
+            "$ref": "#/components/schemas/DateTimeUtc"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        }
+      },
+      "FormSubmitRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "values",
+          "revision"
+        ],
+        "properties": {
+          "values": {
+            "type": "object"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "confirmation": {
+            "type": "boolean"
+          }
+        }
+      },
+      "FormSubmitResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "status",
+          "revision"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "job_ref": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "DiscordLoginStartRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "properties": {
+          "installation_ref": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "continuation_ref": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OpaqueRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "DeletionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "target_ref",
+          "confirmation",
+          "revision"
+        ],
+        "properties": {
+          "target_ref": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "confirmation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        }
+      },
+      "DeletionJobAdmissionResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "job_id",
+          "status"
+        ],
+        "properties": {
+          "job_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "DeletionJobDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "job_id",
+          "status",
+          "completed_classes",
+          "pending_classes",
+          "error_code",
+          "updated_at"
+        ],
+        "properties": {
+          "job_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "completed_classes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "pending_classes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "error_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updated_at": {
+            "$ref": "#/components/schemas/DateTimeUtc"
+          }
+        }
+      },
+      "LivenessResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "UP"
+          }
+        }
+      },
+      "LivenessUnavailableResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "DOWN"
+          }
+        }
+      },
+      "ReadinessResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "READY"
+          }
+        }
+      },
+      "ReadinessUnavailableResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "NOT_READY"
+          }
+        }
+      },
+      "ErrorReportRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "category",
+          "consent",
+          "idempotency_key"
+        ],
+        "properties": {
+          "diagnostic_ref": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bot_ref": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "category": {
+            "$ref": "#/components/schemas/ErrorReportCategory"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000
+          },
+          "consent": {
+            "type": "boolean",
+            "const": true
+          },
+          "idempotency_key": {
+            "$ref": "#/components/schemas/IdempotencyKey"
+          }
+        }
+      },
+      "ErrorReportReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "report_id",
+          "status",
+          "created_at"
+        ],
+        "properties": {
+          "report_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "INVESTIGATING",
+              "RESOLVED",
+              "DISMISSED"
+            ]
+          },
+          "created_at": {
+            "$ref": "#/components/schemas/DateTimeUtc"
+          }
+        }
+      },
+      "ModelContextHistoryTurn": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "model_visible",
+        "required": [
+          "role",
+          "text"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 16000
+          }
+        }
+      },
+      "ModelContext": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "model_visible",
+        "required": [
+          "bot_display_name",
+          "permitted_capabilities",
+          "consented_history",
+          "locale"
+        ],
+        "properties": {
+          "bot_display_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "permitted_capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "consented_history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModelContextHistoryTurn"
+            }
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "th"
+            ]
+          }
+        }
+      },
+      "ApprovalSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "x-release": "P1",
+        "required": [
+          "approval_id",
+          "approval_type",
+          "status",
+          "preview",
+          "expires_at",
+          "revision"
+        ],
+        "properties": {
+          "approval_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "approval_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "APPROVED",
+              "REJECTED",
+              "EXPIRED"
+            ]
+          },
+          "preview": {
+            "$ref": "#/components/schemas/SafePreview"
+          },
+          "expires_at": {
+            "$ref": "#/components/schemas/DateTimeUtc"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        }
+      },
+      "ToolSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "x-release": "P1",
+        "required": [
+          "tool_id",
+          "platform",
+          "display_name",
+          "operations",
+          "read_only"
+        ],
+        "properties": {
+          "tool_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "platform": {
+            "$ref": "#/components/schemas/Platform"
+          },
+          "display_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "operations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "read_only": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TriggerSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "x-release": "P1",
+        "required": [
+          "trigger_id",
+          "platform",
+          "slug",
+          "status",
+          "revision"
+        ],
+        "properties": {
+          "trigger_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "platform": {
+            "$ref": "#/components/schemas/Platform"
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "PAUSED",
+              "REVOKED"
+            ]
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        }
+      },
+      "SessionSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "internal",
+        "required": [
+          "session_id",
+          "bot_id",
+          "session_type",
+          "platform"
+        ],
+        "properties": {
+          "session_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "bot_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "session_type": {
+            "$ref": "#/components/schemas/Audience"
+          },
+          "platform": {
+            "$ref": "#/components/schemas/Platform"
+          }
+        }
+      },
+      "PrincipalRef": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "internal",
+        "required": [
+          "principal_type",
+          "principal_id"
+        ],
+        "properties": {
+          "principal_type": {
+            "$ref": "#/components/schemas/OriginPrincipalType"
+          },
+          "principal_id": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        }
+      },
+      "DestinationRef": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "internal",
+        "x-release": "P2",
+        "required": [
+          "bot_id",
+          "chat_ref",
+          "platform"
+        ],
+        "properties": {
+          "bot_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "chat_ref": {
+            "$ref": "#/components/schemas/OpaqueRef"
+          },
+          "platform": {
+            "$ref": "#/components/schemas/Platform"
+          }
+        }
+      },
+      "PresetSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "x-release": "P3A",
+        "required": [
+          "preset_id",
+          "content",
+          "revision",
+          "updated_at"
+        ],
+        "properties": {
+          "preset_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "content": {
+            "type": "string"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "updated_at": {
+            "$ref": "#/components/schemas/DateTimeUtc"
+          }
+        }
+      },
+      "AgentSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "internal",
+        "x-release": "P3B",
+        "required": [
+          "agent_id",
+          "agent_role",
+          "skills",
+          "availability"
+        ],
+        "properties": {
+          "agent_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "agent_role": {
+            "$ref": "#/components/schemas/AgentRole"
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "availability": {
+            "type": "string",
+            "enum": [
+              "READY",
+              "UNAVAILABLE",
+              "INCOMPATIBLE"
+            ]
+          }
+        }
+      }
+    },
+    "headers": {
+      "Location": {
+        "description": "Target redirect URI",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "CacheControlNoStore": {
+        "description": "Disallow caching of private or callback responses",
+        "schema": {
+          "type": "string",
+          "const": "no-store"
+        }
+      },
+      "ReferrerPolicyNoReferrer": {
+        "description": "Prevent referrer leakage on landings and callbacks",
+        "schema": {
+          "type": "string",
+          "const": "no-referrer"
+        }
+      }
+    },
+    "responses": {
+      "NoContent204": {
+        "description": "No content",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControlNoStore"
+          }
+        }
+      },
+      "Redirect303": {
+        "description": "See Other redirect",
+        "headers": {
+          "Location": {
+            "$ref": "#/components/headers/Location"
+          },
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControlNoStore"
+          },
+          "Referrer-Policy": {
+            "$ref": "#/components/headers/ReferrerPolicyNoReferrer"
+          }
+        }
+      },
+      "BadRequest400": {
+        "description": "Bad Request",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "Unauthorized401": {
+        "description": "Unauthorized",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "Forbidden403": {
+        "description": "Forbidden",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "NotFound404": {
+        "description": "Not Found",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "Conflict409": {
+        "description": "Conflict or stale revision",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "Gone410": {
+        "description": "Expired or revoked resource",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "UnprocessableEntity422": {
+        "description": "Validation error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "TooManyRequests429": {
+        "description": "Rate limit exceeded",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "ServiceUnavailable503": {
+        "description": "Service unavailable",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
+    },
+    "parameters": {
+      "BotIdPath": {
+        "name": "botId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        }
+      },
+      "AgentRolePath": {
+        "name": "agentRole",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/P0AgentRole"
+        }
+      },
+      "PlatformPath": {
+        "name": "platform",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Platform"
+        }
+      },
+      "AccountIdPath": {
+        "name": "accountId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        }
+      },
+      "RequestIdPath": {
+        "name": "requestId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        }
+      },
+      "JobIdPath": {
+        "name": "jobId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        }
+      },
+      "FormIdPath": {
+        "name": "formId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        }
+      },
+      "TokenPath": {
+        "name": "token",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/OpaqueToken"
+        }
+      },
+      "CursorQuery": {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/PageCursor"
+        }
+      },
+      "LimitQuery": {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 50
+        }
+      },
+      "OAuthCodeQuery": {
+        "name": "code",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "OAuthStateQuery": {
+        "name": "state",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "OAuthErrorQuery": {
+        "name": "error",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "OAuthErrorDescriptionQuery": {
+        "name": "error_description",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "OAuthIssuerQuery": {
+        "name": "iss",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    }
+  }
+}
