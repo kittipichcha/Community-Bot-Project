@@ -1,0 +1,254 @@
+{
+  "version": "1.0.0-p0",
+  "dto": [
+    {
+      "id": "auth-me-valid",
+      "schema": "AuthMeResponse",
+      "direction": "response",
+      "release": "P0",
+      "expected_ok": true,
+      "value": {
+        "user_ref": "55555555-5555-4555-8555-555555555555",
+        "display_name": "Alice",
+        "platform": "DISCORD",
+        "expires_at": "2026-12-22T11:00:00Z"
+      }
+    },
+    {
+      "id": "auth-me-null-display-name",
+      "schema": "AuthMeResponse",
+      "direction": "response",
+      "release": "P0",
+      "expected_ok": true,
+      "value": {
+        "user_ref": "55555555-5555-4555-8555-555555555555",
+        "display_name": null,
+        "platform": "DISCORD",
+        "expires_at": "2026-12-22T11:00:00Z"
+      }
+    },
+    {
+      "id": "bot-update-valid",
+      "schema": "BotUpdateRequest",
+      "direction": "request",
+      "release": "P0",
+      "expected_ok": true,
+      "value": {
+        "name": "Community Bot",
+        "revision": 2
+      }
+    },
+    {
+      "id": "bot-update-control-char-rejected",
+      "schema": "BotUpdateRequest",
+      "direction": "request",
+      "release": "P0",
+      "expected_ok": false,
+      "value": {
+        "name": "Bad\nName",
+        "revision": 2
+      }
+    },
+    {
+      "id": "admission-request-valid",
+      "schema": "RequestAdmissionRequest",
+      "direction": "request",
+      "release": "P0",
+      "expected_ok": true,
+      "value": {
+        "session_ref": "44444444-4444-4444-8444-444444444444",
+        "message": "Hello bot",
+        "client_event_ref": "evt-001"
+      }
+    },
+    {
+      "id": "admission-request-mass-assignment-rejected",
+      "schema": "RequestAdmissionRequest",
+      "direction": "request",
+      "release": "P0",
+      "expected_ok": false,
+      "value": {
+        "session_ref": "44444444-4444-4444-8444-444444444444",
+        "message": "Hello bot",
+        "client_event_ref": "evt-001",
+        "tenant_id": "11111111-1111-4111-8111-111111111111"
+      }
+    },
+    {
+      "id": "model-test-project-funded-credential-rejected",
+      "schema": "ModelConnectionTestRequest",
+      "direction": "request",
+      "release": "P0",
+      "expected_ok": false,
+      "value": {
+        "funding_source": "PROJECT_FUNDED",
+        "provider": "openrouter",
+        "model_id": "google/gemini-2.5-flash-lite",
+        "parameters": { "temperature": 0 },
+        "credential": { "api_key": "sk-forbidden-in-project-funded" },
+        "confirm_cost": true,
+        "form_session_ref": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+        "expected_revision": 1,
+        "consent_ref": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+        "idempotency_key": "idem-1"
+      }
+    },
+    {
+      "id": "model-test-byok-valid",
+      "schema": "ModelConnectionTestRequest",
+      "direction": "request",
+      "release": "P0",
+      "expected_ok": true,
+      "value": {
+        "funding_source": "BYOK",
+        "provider": "openrouter",
+        "model_id": "google/gemini-2.5-flash-lite",
+        "parameters": { "temperature": 0 },
+        "credential": { "api_key": "sk-byok-valid-test-key" },
+        "confirm_cost": true,
+        "form_session_ref": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+        "expected_revision": 1,
+        "consent_ref": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+        "idempotency_key": "idem-2"
+      }
+    },
+    {
+      "id": "quota-byok-actual-cost-rejected",
+      "schema": "QuotaSummary",
+      "direction": "response",
+      "release": "P0",
+      "expected_ok": false,
+      "value": {
+        "funding_source": "BYOK",
+        "selected_model": "google/gemini-2.5-flash-lite",
+        "predicted_request_cost_thb": 0.05,
+        "provider_status": "AVAILABLE",
+        "actual_cost": 0.05
+      }
+    },
+    {
+      "id": "model-context-valid",
+      "schema": "ModelContext",
+      "direction": "internal",
+      "release": "P0",
+      "expected_ok": true,
+      "value": {
+        "bot_display_name": "Community Bot",
+        "permitted_capabilities": ["chat"],
+        "consented_history": [{ "role": "user", "text": "สวัสดี" }],
+        "locale": "th"
+      }
+    },
+    {
+      "id": "model-context-bot-id-rejected",
+      "schema": "ModelContext",
+      "direction": "internal",
+      "release": "P0",
+      "expected_ok": false,
+      "value": {
+        "bot_display_name": "Community Bot",
+        "permitted_capabilities": ["chat"],
+        "consented_history": [],
+        "locale": "en",
+        "bot_id": "33333333-3333-4333-8333-333333333333"
+      }
+    },
+    {
+      "id": "error-report-valid",
+      "schema": "ErrorReportRequest",
+      "direction": "request",
+      "release": "P0",
+      "expected_ok": true,
+      "value": {
+        "bot_ref": "33333333-3333-4333-8333-333333333333",
+        "category": "CONNECTION",
+        "description": "Timeout",
+        "consent": true,
+        "idempotency_key": "idem-err-001"
+      }
+    },
+    {
+      "id": "error-report-consent-false-rejected",
+      "schema": "ErrorReportRequest",
+      "direction": "request",
+      "release": "P0",
+      "expected_ok": false,
+      "value": {
+        "bot_ref": "33333333-3333-4333-8333-333333333333",
+        "category": "CONNECTION",
+        "description": "Timeout",
+        "consent": false,
+        "idempotency_key": "idem-err-002"
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "normalized-message-valid",
+      "event": "NormalizedMessage",
+      "expected_ok": true,
+      "value": {
+        "event_id": "discord-evt-001",
+        "platform": "DISCORD",
+        "installation_ref": "22222222-2222-4222-8222-222222222222",
+        "provider_scope_kind": "GUILD",
+        "provider_scope_ref": "100000000000000001",
+        "provider_actor_ref": "200000000000000002",
+        "conversation_ref": "300000000000000003",
+        "message_text": "สวัสดีครับ",
+        "occurred_at": "2026-12-22T10:00:00Z",
+        "is_bot_authored": false,
+        "verified_source": "DISCORD_GATEWAY"
+      }
+    },
+    {
+      "id": "queue-job-valid",
+      "event": "QueueJob",
+      "expected_ok": true,
+      "value": {
+        "job_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "request_ref": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "session_ref": "44444444-4444-4444-8444-444444444444",
+        "attempt": 0,
+        "available_at": "2026-12-22T10:00:00Z",
+        "trace_id": "trace-001"
+      }
+    },
+    {
+      "id": "queue-job-raw-message-rejected",
+      "event": "QueueJob",
+      "expected_ok": false,
+      "value": {
+        "job_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "request_ref": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "session_ref": "44444444-4444-4444-8444-444444444444",
+        "attempt": 0,
+        "available_at": "2026-12-22T10:00:00Z",
+        "trace_id": "trace-001",
+        "message_text": "raw secret chat"
+      }
+    },
+    {
+      "id": "notification-event-valid",
+      "event": "NotificationEvent",
+      "expected_ok": true,
+      "value": {
+        "event_id": "12121212-1212-4121-8121-121212121212",
+        "source": "worker",
+        "event_type": "REQUEST_FAILED",
+        "tenant_id": "11111111-1111-4111-8111-111111111111",
+        "bot_id": "33333333-3333-4333-8333-333333333333",
+        "session_id": null,
+        "audience": "PRIVATE",
+        "severity": "ERROR",
+        "revision": 1,
+        "dedupe_key": "notif-req-001-failed",
+        "safe_code": "PROVIDER_UNAVAILABLE",
+        "delivery_status": "PENDING",
+        "action_ref": null,
+        "recovery_of_event_id": null,
+        "occurred_at": "2026-12-22T10:00:00Z"
+      }
+    }
+  ]
+}

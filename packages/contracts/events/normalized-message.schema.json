@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://community-bot.local/contracts/events/normalized-message.schema.json",
+  "title": "NormalizedMessage",
+  "type": "object",
+  "additionalProperties": false,
+  "x-exposure": "internal",
+  "required": [
+    "event_id",
+    "platform",
+    "installation_ref",
+    "provider_scope_kind",
+    "provider_scope_ref",
+    "provider_actor_ref",
+    "conversation_ref",
+    "message_text",
+    "occurred_at",
+    "is_bot_authored",
+    "verified_source"
+  ],
+  "properties": {
+    "event_id": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "platform": { "type": "string", "enum": ["DISCORD", "LINE", "GMAIL", "GOOGLE_CALENDAR", "GITHUB"] },
+    "installation_ref": { "type": "string", "format": "uuid" },
+    "provider_scope_kind": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "provider_scope_ref": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "provider_actor_ref": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "conversation_ref": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "message_text": { "type": "string", "maxLength": 16000 },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?Z$"
+    },
+    "is_bot_authored": { "type": "boolean" },
+    "verified_source": { "type": "string", "enum": ["DISCORD_GATEWAY", "LINE_WEBHOOK"] }
+  }
+}

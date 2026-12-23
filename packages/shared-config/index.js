@@ -1,4 +1,14 @@
-class ConfigurationError extends Error {}
+'use strict';
+
+const {
+  ConfigurationError,
+  loadPlatformRegistry,
+  resolvePlatformAdapters,
+  loadBudgetConfig,
+  loadReliabilityConfig,
+  loadSharedConfig,
+} = require('./registry');
+
 function validate(env) {
   const mode = env.DEPLOYMENT_MODE || 'managed', network = env.NETWORK_MODE || 'outbound_only';
   const checkpoint = env.CHECKPOINT_MODE || 'off', discord = env.DISCORD_ENABLED || 'false', tracing = env.TRACING_ENABLED || 'false';
@@ -15,4 +25,13 @@ function validate(env) {
   }
   if (fields.length) throw new ConfigurationError(`Invalid configuration: ${fields.join(', ')}`);
 }
-module.exports = { validate, ConfigurationError };
+
+module.exports = {
+  validate,
+  ConfigurationError,
+  loadPlatformRegistry,
+  resolvePlatformAdapters,
+  loadBudgetConfig,
+  loadReliabilityConfig,
+  loadSharedConfig,
+};

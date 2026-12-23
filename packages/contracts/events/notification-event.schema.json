@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://community-bot.local/contracts/events/notification-event.schema.json",
+  "title": "NotificationEvent",
+  "type": "object",
+  "additionalProperties": false,
+  "x-exposure": "internal",
+  "required": [
+    "event_id",
+    "source",
+    "event_type",
+    "tenant_id",
+    "bot_id",
+    "session_id",
+    "audience",
+    "severity",
+    "revision",
+    "dedupe_key",
+    "safe_code",
+    "delivery_status",
+    "action_ref",
+    "recovery_of_event_id",
+    "occurred_at"
+  ],
+  "properties": {
+    "event_id": { "type": "string", "format": "uuid" },
+    "source": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "event_type": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "tenant_id": { "type": "string", "format": "uuid" },
+    "bot_id": { "type": "string", "format": "uuid" },
+    "session_id": { "type": ["string", "null"], "format": "uuid" },
+    "audience": { "type": "string", "enum": ["PRIVATE", "GROUP"] },
+    "severity": { "type": "string", "enum": ["INFO", "WARNING", "ERROR", "RECOVERY"] },
+    "revision": { "type": "integer", "minimum": 0 },
+    "dedupe_key": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "safe_code": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "delivery_status": { "type": "string", "enum": ["PENDING", "DELIVERED", "UNKNOWN", "FAILED"] },
+    "action_ref": { "type": ["string", "null"], "format": "uuid" },
+    "recovery_of_event_id": { "type": ["string", "null"], "format": "uuid" },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?Z$"
+    }
+  }
+}

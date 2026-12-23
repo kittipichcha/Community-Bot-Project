@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://community-bot.local/contracts/platform.schema.json",
+  "title": "PlatformRegistryConfig",
+  "type": "object",
+  "additionalProperties": false,
+  "x-exposure": "internal",
+  "required": ["version", "adapter_allowlist", "policies", "platforms"],
+  "properties": {
+    "version": { "type": "string", "minLength": 1 },
+    "adapter_allowlist": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["setup", "invoke", "connection", "tool", "trigger", "response"],
+      "properties": {
+        "setup": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "invoke": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "connection": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "tool": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "trigger": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "response": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "policies": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_cross_bot_hops",
+        "ignore_own_messages",
+        "default_personal_watches",
+        "trigger_requires_approval"
+      ],
+      "properties": {
+        "max_cross_bot_hops": { "type": "integer", "const": 1 },
+        "ignore_own_messages": { "type": "boolean", "const": true },
+        "default_personal_watches": { "type": "boolean", "const": false },
+        "trigger_requires_approval": { "type": "boolean", "const": true }
+      }
+    },
+    "platforms": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/PlatformSpec" }
+    }
+  },
+  "$defs": {
+    "PlatformSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "platform_key",
+        "display_name",
+        "release",
+        "enabled",
+        "setup_available",
+        "setup_status",
+        "capabilities",
+        "setup_flow",
+        "invoke_adapter",
+        "connection_adapter",
+        "tool_adapter",
+        "trigger_adapter",
+        "response_adapter",
+        "scheduler_support",
+        "supported_response_components",
+        "tool_registry",
+        "oauth_required",
+        "event_source_type",
+        "default_event_policy"
+      ],
+      "properties": {
+        "platform_key": { "type": "string", "minLength": 1, "pattern": "^[a-z][a-z0-9_]*$" },
+        "display_name": { "type": "string", "minLength": 1 },
+        "release": {
+          "type": "string",
+          "enum": ["P0", "P1", "P2", "P3A", "P3B", "P3C", "P4", "ICEBOX", "RETIRED"]
+        },
+        "enabled": { "type": "boolean" },
+        "setup_available": { "type": "boolean" },
+        "setup_status": { "type": ["string", "null"] },
+        "capabilities": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "setup_flow": { "type": "string", "minLength": 1 },
+        "invoke_adapter": { "type": "string", "minLength": 1 },
+        "connection_adapter": { "type": "string", "minLength": 1 },
+        "tool_adapter": { "type": "string", "minLength": 1 },
+        "trigger_adapter": { "type": "string", "minLength": 1 },
+        "response_adapter": { "type": "string", "minLength": 1 },
+        "scheduler_support": { "type": "boolean" },
+        "supported_response_components": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "tool_registry": { "type": ["string", "null"] },
+        "oauth_required": { "type": "boolean" },
+        "event_source_type": { "type": "string", "minLength": 1 },
+        "default_event_policy": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    }
+  }
+}

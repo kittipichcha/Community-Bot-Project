@@ -1,0 +1,14 @@
+{
+  "version": "1.0.0",
+  "model_retries_after_initial": 1,
+  "safe_op_retries_after_initial": 3,
+  "initial_delay_ms": 1000,
+  "multiplier": 2,
+  "max_backoff_ms": 10000,
+  "jitter": true,
+  "notify_after_ms": 10000,
+  "max_total_model_calls_per_request": 4,
+  "form_idle_ttl_seconds": 600,
+  "form_absolute_ttl_seconds": 1800,
+  "history_invitation_ttl_seconds": 86400
+}

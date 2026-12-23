@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://community-bot.local/contracts/config/reliability.schema.json",
+  "title": "ReliabilityConfig",
+  "type": "object",
+  "additionalProperties": false,
+  "x-exposure": "internal",
+  "required": [
+    "version",
+    "model_retries_after_initial",
+    "safe_op_retries_after_initial",
+    "initial_delay_ms",
+    "multiplier",
+    "max_backoff_ms",
+    "jitter",
+    "notify_after_ms",
+    "max_total_model_calls_per_request",
+    "form_idle_ttl_seconds",
+    "form_absolute_ttl_seconds",
+    "history_invitation_ttl_seconds"
+  ],
+  "properties": {
+    "version": { "type": "string", "minLength": 1 },
+    "model_retries_after_initial": { "type": "integer", "minimum": 0, "maximum": 5 },
+    "safe_op_retries_after_initial": { "type": "integer", "minimum": 0, "maximum": 10 },
+    "initial_delay_ms": { "type": "integer", "minimum": 50 },
+    "multiplier": { "type": "number", "minimum": 1 },
+    "max_backoff_ms": { "type": "integer", "minimum": 100 },
+    "jitter": { "type": "boolean" },
+    "notify_after_ms": { "type": "integer", "minimum": 100 },
+    "max_total_model_calls_per_request": { "type": "integer", "minimum": 1, "maximum": 10 },
+    "form_idle_ttl_seconds": { "type": "integer", "minimum": 60 },
+    "form_absolute_ttl_seconds": { "type": "integer", "minimum": 60 },
+    "history_invitation_ttl_seconds": { "type": "integer", "minimum": 60 }
+  }
+}

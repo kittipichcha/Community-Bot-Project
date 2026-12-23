@@ -1,0 +1,5229 @@
+{
+  "contract_version": "1.0.0-p0",
+  "limits": {
+    "admissionMessageMaxLength": 16000,
+    "botNameMaxLength": 80,
+    "botNameMinLength": 1,
+    "clientEventRefMaxLength": 256,
+    "defaultPageLimit": 50,
+    "discordMaxExtraComponents": 5,
+    "errorReportDescriptionMaxLength": 1000,
+    "idempotencyKeyMaxLength": 256,
+    "maxJsonBytes": 1048576,
+    "maxJsonDepth": 32,
+    "maxPageLimit": 100,
+    "opaqueTokenMaxLength": 256,
+    "opaqueTokenMinLength": 16
+  },
+  "p0_route_inventory": [
+    {
+      "apiId": "API-001",
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "operationId": "getAuthenticatedUser",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-002",
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "operationId": "logout",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-003",
+      "method": "GET",
+      "path": "/api/v1/bots",
+      "operationId": "listAuthorizedBots",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-004",
+      "method": "GET",
+      "path": "/api/v1/bots/{botId}/overview",
+      "operationId": "getBotOverview",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-005",
+      "method": "PATCH",
+      "path": "/api/v1/bots/{botId}",
+      "operationId": "updateBotConfig",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-006",
+      "method": "GET",
+      "path": "/api/v1/bots/{botId}/agents",
+      "operationId": "getModelSettings",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-007",
+      "method": "GET",
+      "path": "/api/v1/platforms",
+      "operationId": "getAvailablePlatforms",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-008",
+      "method": "GET",
+      "path": "/api/v1/bots/{botId}/connected-accounts",
+      "operationId": "listConnectedAccounts",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-013",
+      "method": "GET",
+      "path": "/api/v1/bots/{botId}/requests",
+      "operationId": "listBotRequests",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-014",
+      "method": "GET",
+      "path": "/api/v1/bots/{botId}/storage",
+      "operationId": "getStorageProfiles",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-015",
+      "method": "GET",
+      "path": "/api/v1/deletions/{jobId}",
+      "operationId": "getDeletionStatus",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-016",
+      "method": "GET",
+      "path": "/health/live",
+      "operationId": "getLiveness",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-017",
+      "method": "GET",
+      "path": "/health/ready",
+      "operationId": "getReadiness",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-018",
+      "method": "GET",
+      "path": "/api/v1/bots/{botId}/tracing",
+      "operationId": "getTracingConfig",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-019",
+      "method": "PUT",
+      "path": "/api/v1/bots/{botId}/tracing",
+      "operationId": "updateTracingConfig",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-032",
+      "method": "POST",
+      "path": "/api/v1/requests",
+      "operationId": "admitRequest",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-033",
+      "method": "GET",
+      "path": "/api/v1/requests/{requestId}",
+      "operationId": "getRequestStatus",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-034",
+      "method": "POST",
+      "path": "/api/v1/requests/{requestId}/pause",
+      "operationId": "requestPause",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-035",
+      "method": "POST",
+      "path": "/api/v1/requests/{requestId}/resume",
+      "operationId": "requestResume",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-036",
+      "method": "POST",
+      "path": "/api/v1/requests/{requestId}/cancel",
+      "operationId": "requestCancel",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-037",
+      "method": "POST",
+      "path": "/api/v1/bots/{botId}/stop",
+      "operationId": "stopBot",
+      "xHandler": "setBotStopped",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-038",
+      "method": "POST",
+      "path": "/api/v1/bots/{botId}/resume",
+      "operationId": "resumeBot",
+      "xHandler": "setBotStopped",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-043",
+      "method": "POST",
+      "path": "/api/v1/session-consents",
+      "operationId": "updateHistoryConsent",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-043",
+      "method": "POST",
+      "path": "/api/v1/session-consents/invitations",
+      "operationId": "createHistoryConsentInvitation",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-043",
+      "method": "GET",
+      "path": "/invitations/history-consent/{token}",
+      "operationId": "openHistoryConsentInvitation",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-043",
+      "method": "POST",
+      "path": "/api/v1/session-consents/invitations/redeem",
+      "operationId": "redeemHistoryConsentInvitation",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-044",
+      "method": "GET",
+      "path": "/api/v1/bots/{botId}/health",
+      "operationId": "getBotHealth",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-047",
+      "method": "GET",
+      "path": "/api/v1/bots/{botId}/setup-permissions",
+      "operationId": "listSetupPermissions",
+      "queryRule": "pagination_cursor_limit"
+    },
+    {
+      "apiId": "API-047",
+      "method": "POST",
+      "path": "/api/v1/bots/{botId}/setup-permissions",
+      "operationId": "manageSetupGrant",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-048",
+      "method": "POST",
+      "path": "/api/v1/setup/storage/validate",
+      "operationId": "validateManagedStores",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-049",
+      "method": "PUT",
+      "path": "/api/v1/bots/{botId}/storage",
+      "operationId": "updateStorageProfiles",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-050",
+      "method": "GET",
+      "path": "/api/v1/setup/model-capabilities",
+      "operationId": "getModelCapabilities",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-051",
+      "method": "POST",
+      "path": "/api/v1/setup/models/test",
+      "operationId": "testModelConnection",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-052",
+      "method": "PUT",
+      "path": "/api/v1/bots/{botId}/agents/{agentRole}",
+      "operationId": "updateModelSettings",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-053",
+      "method": "POST",
+      "path": "/api/v1/integrations/{platform}/authorize",
+      "operationId": "startAccountOAuth",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-054",
+      "method": "GET",
+      "path": "/api/v1/integrations/{platform}/callback",
+      "operationId": "completeAccountOAuth",
+      "queryRule": "oauth_callback"
+    },
+    {
+      "apiId": "API-055",
+      "method": "GET",
+      "path": "/api/v1/connected-accounts/{accountId}",
+      "operationId": "getConnectedAccount",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-056",
+      "method": "DELETE",
+      "path": "/api/v1/connected-accounts/{accountId}",
+      "operationId": "revokeConnectedAccount",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-057",
+      "method": "POST",
+      "path": "/api/v1/deletions",
+      "operationId": "requestDeletion",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-061",
+      "method": "GET",
+      "path": "/api/v1/form-sessions/{formId}",
+      "operationId": "getFormSession",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-062",
+      "method": "POST",
+      "path": "/api/v1/form-sessions/{formId}/submit",
+      "operationId": "submitForm",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-063",
+      "method": "POST",
+      "path": "/api/v1/form-sessions/{formId}/cancel",
+      "operationId": "cancelForm",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-064",
+      "method": "POST",
+      "path": "/api/v1/auth/discord/start",
+      "operationId": "startDiscordLogin",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-065",
+      "method": "GET",
+      "path": "/api/v1/auth/discord/callback",
+      "operationId": "completeDiscordLogin",
+      "queryRule": "oauth_callback"
+    },
+    {
+      "apiId": "API-105",
+      "method": "POST",
+      "path": "/api/v1/error-reports",
+      "operationId": "submitErrorReport",
+      "queryRule": "none"
+    },
+    {
+      "apiId": "API-106",
+      "method": "POST",
+      "path": "/api/v1/bots/{botId}/form-sessions",
+      "operationId": "createAuthorizedFormSession",
+      "queryRule": "none"
+    }
+  ],
+  "components": {
+    "schemas": {
+      "Uuid": {
+        "type": "string",
+        "format": "uuid",
+        "x-exposure": "public"
+      },
+      "DateTimeUtc": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?Z$",
+        "x-exposure": "public"
+      },
+      "OpaqueRef": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "x-exposure": "public"
+      },
+      "OpaqueToken": {
+        "type": "string",
+        "minLength": 16,
+        "maxLength": 256,
+        "x-exposure": "public"
+      },
+      "Revision": {
+        "type": "integer",
+        "minimum": 0,
+        "x-exposure": "public"
+      },
+      "PositiveRevision": {
+        "type": "integer",
+        "minimum": 1,
+        "x-exposure": "public"
+      },
+      "PageCursor": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512,
+        "x-exposure": "public"
+      },
+      "TraceId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "x-exposure": "public"
+      },
+      "BotName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+        "x-exposure": "public"
+      },
+      "IdempotencyKey": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "x-exposure": "public"
+      },
+      "Platform": {
+        "type": "string",
+        "enum": [
+          "DISCORD",
+          "LINE",
+          "GMAIL",
+          "GOOGLE_CALENDAR",
+          "GITHUB"
+        ],
+        "x-exposure": "public"
+      },
+      "P0Platform": {
+        "type": "string",
+        "enum": [
+          "DISCORD"
+        ],
+        "x-exposure": "public"
+      },
+      "ReleaseGate": {
+        "type": "string",
+        "enum": [
+          "P0",
+          "P1",
+          "P2",
+          "P3A",
+          "P3B",
+          "P3C",
+          "P4",
+          "ICEBOX",
+          "RETIRED"
+        ],
+        "x-exposure": "public"
+      },
+      "AppRole": {
+        "type": "string",
+        "enum": [
+          "ADMIN",
+          "MEMBER"
+        ],
+        "x-exposure": "public"
+      },
+      "BotStatus": {
+        "type": "string",
+        "enum": [
+          "UNCONFIGURED",
+          "PENDING_STORAGE",
+          "READY",
+          "STOPPED",
+          "DELETING",
+          "REMOVED",
+          "SETUP_DISABLED"
+        ],
+        "x-exposure": "public"
+      },
+      "RequestStatus": {
+        "type": "string",
+        "enum": [
+          "QUEUED",
+          "RUNNING",
+          "PAUSE_REQUESTED",
+          "PAUSED",
+          "CANCEL_REQUESTED",
+          "CANCELLED",
+          "COMPLETED",
+          "FAILED",
+          "EXPIRED",
+          "REJECTED",
+          "RECOVERY_REQUIRED"
+        ],
+        "x-exposure": "public"
+      },
+      "AllReleaseRequestStatus": {
+        "type": "string",
+        "enum": [
+          "QUEUED",
+          "RUNNING",
+          "PAUSE_REQUESTED",
+          "PAUSED",
+          "CANCEL_REQUESTED",
+          "CANCELLED",
+          "COMPLETED",
+          "FAILED",
+          "EXPIRED",
+          "REJECTED",
+          "RECOVERY_REQUIRED",
+          "WAITING_APPROVAL"
+        ],
+        "x-exposure": "public"
+      },
+      "ExecutionMode": {
+        "type": "string",
+        "enum": [
+          "SIMPLE",
+          "EXTERNAL_AGENT",
+          "HYBRID",
+          "MULTI_AGENT"
+        ],
+        "x-exposure": "public"
+      },
+      "P0ExecutionMode": {
+        "type": "string",
+        "enum": [
+          "SIMPLE"
+        ],
+        "x-exposure": "public"
+      },
+      "AgentRole": {
+        "type": "string",
+        "enum": [
+          "SIMPLE",
+          "ORCHESTRATOR",
+          "REVIEWER",
+          "DISCORD",
+          "LINE",
+          "GMAIL",
+          "GOOGLE_CALENDAR",
+          "GITHUB"
+        ],
+        "x-exposure": "public"
+      },
+      "P0AgentRole": {
+        "type": "string",
+        "enum": [
+          "SIMPLE"
+        ],
+        "x-exposure": "public"
+      },
+      "FundingSource": {
+        "type": "string",
+        "enum": [
+          "PROJECT_FUNDED",
+          "BYOK"
+        ],
+        "x-exposure": "public"
+      },
+      "AllReleaseFundingSource": {
+        "type": "string",
+        "enum": [
+          "PROJECT_FUNDED",
+          "BYOK",
+          "CHATGPT_PLAN",
+          "CLAUDE_SUBSCRIPTION"
+        ],
+        "x-exposure": "public"
+      },
+      "Audience": {
+        "type": "string",
+        "enum": [
+          "PRIVATE",
+          "GROUP"
+        ],
+        "x-exposure": "public"
+      },
+      "ConnectedAccountStatus": {
+        "type": "string",
+        "enum": [
+          "ACTIVE",
+          "REVOKED",
+          "AUTH_REQUIRED",
+          "UNAVAILABLE"
+        ],
+        "x-exposure": "public"
+      },
+      "StorageLocation": {
+        "type": "string",
+        "enum": [
+          "HOSTED",
+          "USER_CLOUD",
+          "USER_LOCAL"
+        ],
+        "x-exposure": "public"
+      },
+      "StorageStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "READY",
+          "UNAVAILABLE"
+        ],
+        "x-exposure": "public"
+      },
+      "CheckpointMode": {
+        "type": "string",
+        "enum": [
+          "OFF",
+          "METADATA_ONLY",
+          "FULL_CONTENT"
+        ],
+        "x-exposure": "public"
+      },
+      "P0CheckpointMode": {
+        "type": "string",
+        "enum": [
+          "OFF",
+          "METADATA_ONLY"
+        ],
+        "x-exposure": "public"
+      },
+      "CheckpointBackend": {
+        "type": "string",
+        "enum": [
+          "POSTGRESQL"
+        ],
+        "x-exposure": "public"
+      },
+      "CheckpointPlacement": {
+        "type": "string",
+        "enum": [
+          "SHARED_APP_SCHEMA",
+          "DEDICATED"
+        ],
+        "x-exposure": "public"
+      },
+      "CheckpointStatus": {
+        "type": "string",
+        "enum": [
+          "OFF",
+          "PENDING",
+          "READY",
+          "UNAVAILABLE"
+        ],
+        "x-exposure": "public"
+      },
+      "TracingExportMode": {
+        "type": "string",
+        "enum": [
+          "OFF",
+          "METADATA_ONLY"
+        ],
+        "x-exposure": "public"
+      },
+      "CommandSyncStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "SYNCED",
+          "FALLBACK"
+        ],
+        "x-exposure": "public"
+      },
+      "SetupGrantStatus": {
+        "type": "string",
+        "enum": [
+          "ACTIVE",
+          "REVOKED",
+          "NONE",
+          "EXPIRED"
+        ],
+        "x-exposure": "public"
+      },
+      "SetupGrantOperation": {
+        "type": "string",
+        "enum": [
+          "GRANT",
+          "REVOKE"
+        ],
+        "x-exposure": "public"
+      },
+      "HistoryConsentDecisionAction": {
+        "type": "string",
+        "enum": [
+          "ALLOW",
+          "DECLINE",
+          "WITHDRAW"
+        ],
+        "x-exposure": "public"
+      },
+      "HistoryConsentDecisionState": {
+        "type": "string",
+        "enum": [
+          "ALLOW",
+          "DECLINE",
+          "WITHDRAWN"
+        ],
+        "x-exposure": "public"
+      },
+      "HistoryConsentEffectiveState": {
+        "type": "string",
+        "enum": [
+          "DISABLED",
+          "PENDING",
+          "ENABLED"
+        ],
+        "x-exposure": "public"
+      },
+      "InvitationStatus": {
+        "type": "string",
+        "enum": [
+          "ISSUED",
+          "ACTIVE",
+          "CONSUMED",
+          "EXPIRED",
+          "REVOKED"
+        ],
+        "x-exposure": "internal"
+      },
+      "FormAction": {
+        "type": "string",
+        "enum": [
+          "SETUP",
+          "GUILD_BOOTSTRAP",
+          "DM_ENROLLMENT",
+          "MODEL_CONFIG",
+          "STORAGE_CONFIG",
+          "HISTORY_CONSENT",
+          "APPROVAL",
+          "ACCOUNT_CONSENT",
+          "BOT_CONNECTION",
+          "PEOPLE_EDIT",
+          "TRIGGER_POLICY",
+          "DELETION",
+          "TOOL_GRANT"
+        ],
+        "x-exposure": "public"
+      },
+      "P0CreateFormAction": {
+        "type": "string",
+        "enum": [
+          "SETUP",
+          "MODEL_CONFIG",
+          "STORAGE_CONFIG"
+        ],
+        "x-exposure": "public"
+      },
+      "P0FormAction": {
+        "type": "string",
+        "enum": [
+          "SETUP",
+          "GUILD_BOOTSTRAP",
+          "DM_ENROLLMENT",
+          "MODEL_CONFIG",
+          "STORAGE_CONFIG",
+          "HISTORY_CONSENT"
+        ],
+        "x-exposure": "public"
+      },
+      "ErrorReportCategory": {
+        "type": "string",
+        "enum": [
+          "CONNECTION",
+          "BEHAVIOR",
+          "RESPONSE",
+          "PERMISSION",
+          "OTHER"
+        ],
+        "x-exposure": "public"
+      },
+      "ProviderOutcome": {
+        "type": "string",
+        "enum": [
+          "ACCEPTED",
+          "COMPLETED",
+          "RETRYABLE_FAILURE",
+          "PERMANENT_FAILURE",
+          "UNKNOWN"
+        ],
+        "x-exposure": "internal"
+      },
+      "ActionLedgerState": {
+        "type": "string",
+        "enum": [
+          "QUEUED",
+          "CLAIMED",
+          "EXECUTING",
+          "SUCCEEDED",
+          "FAILED",
+          "UNCERTAIN",
+          "CANCELLED"
+        ],
+        "x-exposure": "internal"
+      },
+      "CacheStatus": {
+        "type": "string",
+        "enum": [
+          "HIT",
+          "MISS",
+          "UNSUPPORTED",
+          "UNKNOWN"
+        ],
+        "x-exposure": "public"
+      },
+      "CacheCapabilityStatus": {
+        "type": "string",
+        "enum": [
+          "supported",
+          "unsupported",
+          "unknown"
+        ],
+        "x-exposure": "public"
+      },
+      "NotificationSeverity": {
+        "type": "string",
+        "enum": [
+          "INFO",
+          "WARNING",
+          "ERROR",
+          "RECOVERY"
+        ],
+        "x-exposure": "public"
+      },
+      "NotificationDeliveryStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "DELIVERED",
+          "UNKNOWN",
+          "FAILED"
+        ],
+        "x-exposure": "public"
+      },
+      "AuthorizationSource": {
+        "type": "string",
+        "enum": [
+          "SYSTEM_AUTHORIZED",
+          "EXPLICIT_APPROVAL",
+          "TRIGGER_POLICY"
+        ],
+        "x-exposure": "internal"
+      },
+      "OriginPrincipalType": {
+        "type": "string",
+        "enum": [
+          "USER",
+          "BOT",
+          "SERVICE"
+        ],
+        "x-exposure": "internal"
+      },
+      "ExposureScope": {
+        "type": "string",
+        "enum": [
+          "public",
+          "internal",
+          "model_visible"
+        ],
+        "x-exposure": "public"
+      },
+      "EmptyRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "properties": {}
+      },
+      "FieldError": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "field",
+          "message"
+        ],
+        "properties": {
+          "field": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "code",
+          "message",
+          "field_errors",
+          "trace_id",
+          "retryable"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "field_errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            }
+          },
+          "trace_id": {
+            "$ref": "#/components/schemas/TraceId"
+          },
+          "retryable": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RedirectLocationHeader": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "Location"
+        ],
+        "properties": {
+          "Location": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "UserInfo": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "user_ref",
+          "display_name"
+        ],
+        "properties": {
+          "user_ref": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "display_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "AuthMeResponse": {
+        "type": "object",
+        "x-exposure": "public",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/UserInfo"
+          },
+          {
+            "type": "object",
+            "required": [
+              "platform",
+              "expires_at"
+            ],
+            "properties": {
+              "platform": {
+                "type": "string",
+                "const": "DISCORD"
+              },
+              "expires_at": {
+                "$ref": "#/components/schemas/DateTimeUtc"
+              }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "PageMeta": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "next_cursor"
+        ],
+        "properties": {
+          "next_cursor": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PageCursor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "ModelCacheCapability": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "status",
+          "policy_controls",
+          "retention_support"
+        ],
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/CacheCapabilityStatus"
+          },
+          "policy_controls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "retention_support": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ModelSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "provider",
+          "model_id",
+          "model_name",
+          "role",
+          "credential_configured"
+        ],
+        "properties": {
+          "provider": {
+            "type": "string",
+            "minLength": 1
+          },
+          "model_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "model_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1
+          },
+          "credential_configured": {
+            "type": "boolean"
+          },
+          "cache_capability": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ModelCacheCapability"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "BotSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "bot_id",
+          "name",
+          "platform",
+          "conversation_label",
+          "status"
+        ],
+        "properties": {
+          "bot_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "$ref": "#/components/schemas/BotName"
+          },
+          "platform": {
+            "$ref": "#/components/schemas/Platform"
+          },
+          "conversation_label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "$ref": "#/components/schemas/BotStatus"
+          }
+        }
+      },
+      "BotCapabilities": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "can_setup",
+          "can_manage_setup_permissions"
+        ],
+        "properties": {
+          "can_setup": {
+            "type": "boolean"
+          },
+          "can_manage_setup_permissions": {
+            "type": "boolean"
+          }
+        }
+      },
+      "BotListItem": {
+        "type": "object",
+        "x-exposure": "public",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BotSummary"
+          },
+          {
+            "$ref": "#/components/schemas/BotCapabilities"
+          },
+          {
+            "type": "object",
+            "required": [
+              "model"
+            ],
+            "properties": {
+              "model": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/ModelSummary"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "BotListPage": {
+        "type": "object",
+        "x-exposure": "public",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PageMeta"
+          },
+          {
+            "type": "object",
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/BotListItem"
+                }
+              }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "RequestCounts": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "queued",
+          "running",
+          "waiting_approval"
+        ],
+        "properties": {
+          "queued": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "running": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "waiting_approval": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "ApprovalCounts": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "pending"
+        ],
+        "properties": {
+          "pending": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "FeatureSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "enabled",
+          "release",
+          "count",
+          "reason_code"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "release": {
+            "$ref": "#/components/schemas/ReleaseGate"
+          },
+          "count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "reason_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "SafeScope": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "platforms",
+          "tool_ids",
+          "operations",
+          "resource_labels",
+          "audience",
+          "expires_at"
+        ],
+        "properties": {
+          "platforms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tool_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "operations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "resource_labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "audience": {
+            "$ref": "#/components/schemas/Audience"
+          },
+          "expires_at": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DateTimeUtc"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "SafePreviewChange": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "field",
+          "value_masked"
+        ],
+        "properties": {
+          "field": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value_masked": {
+            "type": "string"
+          }
+        }
+      },
+      "SafePreview": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "action_label",
+          "target_label",
+          "changes"
+        ],
+        "properties": {
+          "action_label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target_label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SafePreviewChange"
+            }
+          }
+        }
+      },
+      "SafeLogEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "timestamp",
+          "level",
+          "service",
+          "event_type",
+          "trace_id",
+          "reason_code",
+          "safe_metadata"
+        ],
+        "properties": {
+          "timestamp": {
+            "$ref": "#/components/schemas/DateTimeUtc"
+          },
+          "level": {
+            "type": "string",
+            "minLength": 1
+          },
+          "service": {
+            "type": "string",
+            "minLength": 1
+          },
+          "event_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "trace_id": {
+            "$ref": "#/components/schemas/TraceId"
+          },
+          "reason_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "safe_metadata": {
+            "type": "object"
+          }
+        }
+      },
+      "ConnectionSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "connection_id",
+          "bot_label",
+          "status",
+          "scope",
+          "expires_at"
+        ],
+        "properties": {
+          "connection_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "bot_label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scope": {
+            "$ref": "#/components/schemas/SafeScope"
+          },
+          "expires_at": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DateTimeUtc"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "ConnectionAggregateSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "enabled",
+          "incoming",
+          "outgoing",
+          "pending_count"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "incoming": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConnectionSummary"
+            }
+          },
+          "outgoing": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConnectionSummary"
+            }
+          },
+          "pending_count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        }
+      },
+      "CommandSyncSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "status",
+          "reason_code"
+        ],
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/CommandSyncStatus"
+          },
+          "reason_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "CacheUsageMetrics": {
+        "type": "object",
+        "x-exposure": "public",
+        "properties": {
+          "cache_status": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CacheStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "input_tokens": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "cached_input_tokens": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "cache_write_tokens": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "cache_write_cost": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "estimated_cache_savings": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "ttft_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "policy_revision": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          }
+        }
+      },
+      "HealthComponent": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "name",
+          "status"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "HealthSummary": {
+        "type": "object",
+        "x-exposure": "public",
+        "allOf": [
+          {
+            "type": "object",
+            "required": [
+              "status",
+              "components"
+            ],
+            "properties": {
+              "status": {
+                "type": "string",
+                "minLength": 1
+              },
+              "components": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/HealthComponent"
+                }
+              }
+            }
+          },
+          {
+            "$ref": "#/components/schemas/CacheUsageMetrics"
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "QuotaSummaryProjectFunded": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "funding_source",
+          "runs_today",
+          "runs_day_limit",
+          "runs_month",
+          "runs_month_limit",
+          "spend_thb_month",
+          "spend_thb_limit",
+          "warning_threshold_reached",
+          "reset_at"
+        ],
+        "properties": {
+          "funding_source": {
+            "type": "string",
+            "const": "PROJECT_FUNDED"
+          },
+          "runs_today": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "runs_day_limit": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "runs_month": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "runs_month_limit": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "spend_thb_month": {
+            "type": "number",
+            "minimum": 0
+          },
+          "spend_thb_limit": {
+            "type": "number",
+            "minimum": 0
+          },
+          "warning_threshold_reached": {
+            "type": "boolean"
+          },
+          "reset_at": {
+            "$ref": "#/components/schemas/DateTimeUtc"
+          }
+        }
+      },
+      "QuotaSummaryByok": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "funding_source",
+          "selected_model",
+          "predicted_request_cost_thb",
+          "provider_status"
+        ],
+        "properties": {
+          "funding_source": {
+            "type": "string",
+            "const": "BYOK"
+          },
+          "selected_model": {
+            "type": "string",
+            "minLength": 1
+          },
+          "predicted_request_cost_thb": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "provider_status": {
+            "type": "string",
+            "enum": [
+              "AVAILABLE",
+              "EXHAUSTED",
+              "STALE",
+              "UNKNOWN"
+            ]
+          }
+        }
+      },
+      "QuotaSummary": {
+        "x-exposure": "public",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/QuotaSummaryProjectFunded"
+          },
+          {
+            "$ref": "#/components/schemas/QuotaSummaryByok"
+          }
+        ]
+      },
+      "HistoryConsentOverview": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "own_decision",
+          "effective_state",
+          "effective_at",
+          "policy_version",
+          "revision"
+        ],
+        "properties": {
+          "own_decision": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/HistoryConsentDecisionState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "effective_state": {
+            "$ref": "#/components/schemas/HistoryConsentEffectiveState"
+          },
+          "effective_at": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DateTimeUtc"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        }
+      },
+      "NotificationSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "severity",
+          "source",
+          "status",
+          "safe_code",
+          "occurred_at",
+          "delivery_status"
+        ],
+        "properties": {
+          "severity": {
+            "$ref": "#/components/schemas/NotificationSeverity"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "safe_code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "occurred_at": {
+            "$ref": "#/components/schemas/DateTimeUtc"
+          },
+          "delivery_status": {
+            "$ref": "#/components/schemas/NotificationDeliveryStatus"
+          }
+        }
+      },
+      "SessionProjection": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "session_ref",
+          "execution_mode"
+        ],
+        "properties": {
+          "session_ref": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "execution_mode": {
+            "$ref": "#/components/schemas/P0ExecutionMode"
+          }
+        }
+      },
+      "BotOverviewResponse": {
+        "type": "object",
+        "x-exposure": "public",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BotCapabilities"
+          },
+          {
+            "type": "object",
+            "required": [
+              "bot",
+              "revision",
+              "models",
+              "sessions",
+              "storage",
+              "health",
+              "requests",
+              "approvals",
+              "triggers",
+              "connections",
+              "command_sync",
+              "history_consent",
+              "notifications",
+              "quota_summary"
+            ],
+            "properties": {
+              "bot": {
+                "$ref": "#/components/schemas/BotSummary"
+              },
+              "revision": {
+                "$ref": "#/components/schemas/Revision"
+              },
+              "models": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ModelSummary"
+                }
+              },
+              "sessions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SessionProjection"
+                }
+              },
+              "storage": {
+                "$ref": "#/components/schemas/StorageSummary"
+              },
+              "health": {
+                "$ref": "#/components/schemas/HealthSummary"
+              },
+              "requests": {
+                "$ref": "#/components/schemas/RequestCounts"
+              },
+              "approvals": {
+                "$ref": "#/components/schemas/ApprovalCounts"
+              },
+              "triggers": {
+                "$ref": "#/components/schemas/FeatureSummary"
+              },
+              "connections": {
+                "$ref": "#/components/schemas/ConnectionAggregateSummary"
+              },
+              "command_sync": {
+                "$ref": "#/components/schemas/CommandSyncSummary"
+              },
+              "history_consent": {
+                "$ref": "#/components/schemas/HistoryConsentOverview"
+              },
+              "notifications": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/NotificationSummary"
+                }
+              },
+              "quota_summary": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/QuotaSummary"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "BotUpdateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "name",
+          "revision"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/BotName"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        }
+      },
+      "BotUpdateResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "bot",
+          "revision",
+          "command_sync"
+        ],
+        "properties": {
+          "bot": {
+            "$ref": "#/components/schemas/BotSummary"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "command_sync": {
+            "$ref": "#/components/schemas/CommandSyncSummary"
+          }
+        }
+      },
+      "BotLifecycleResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "bot_id",
+          "status",
+          "trace_id"
+        ],
+        "properties": {
+          "bot_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BotStatus"
+          },
+          "trace_id": {
+            "$ref": "#/components/schemas/TraceId"
+          }
+        }
+      },
+      "PlatformCatalogItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "platform",
+          "label",
+          "release",
+          "enabled",
+          "setup_available",
+          "reason_code"
+        ],
+        "properties": {
+          "platform": {
+            "$ref": "#/components/schemas/Platform"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "release": {
+            "$ref": "#/components/schemas/ReleaseGate"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "setup_available": {
+            "type": "boolean"
+          },
+          "reason_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "PlatformCatalogResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "platforms"
+        ],
+        "properties": {
+          "platforms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlatformCatalogItem"
+            }
+          }
+        }
+      },
+      "AccountListItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "account_ref",
+          "platform",
+          "label",
+          "status",
+          "visible_scopes",
+          "audience",
+          "can_revoke"
+        ],
+        "properties": {
+          "account_ref": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "platform": {
+            "$ref": "#/components/schemas/Platform"
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/ConnectedAccountStatus"
+          },
+          "visible_scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "audience": {
+            "$ref": "#/components/schemas/Audience"
+          },
+          "can_revoke": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AccountDetailResponse": {
+        "type": "object",
+        "x-exposure": "public",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/AccountListItem"
+          },
+          {
+            "type": "object",
+            "required": [
+              "connected_at"
+            ],
+            "properties": {
+              "connected_at": {
+                "$ref": "#/components/schemas/DateTimeUtc"
+              }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "ConnectedAccountListPage": {
+        "type": "object",
+        "x-exposure": "public",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PageMeta"
+          },
+          {
+            "type": "object",
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AccountListItem"
+                }
+              }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "AccountOAuthStartRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "requested_scopes",
+          "form_ref"
+        ],
+        "properties": {
+          "requested_scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "form_ref": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        }
+      },
+      "AuthorizationUrlResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "authorization_url"
+        ],
+        "properties": {
+          "authorization_url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          }
+        }
+      },
+      "WriteOnlyCredentialInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "api_key"
+        ],
+        "properties": {
+          "api_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512,
+            "writeOnly": true
+          }
+        }
+      },
+      "AgentConfigItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "role",
+          "model",
+          "parameters",
+          "credential_configured",
+          "revision",
+          "funding_source",
+          "policy_retry_limit"
+        ],
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/P0AgentRole"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelSummary"
+          },
+          "parameters": {
+            "type": "object"
+          },
+          "credential_configured": {
+            "type": "boolean"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "funding_source": {
+            "$ref": "#/components/schemas/FundingSource"
+          },
+          "policy_retry_limit": {
+            "type": "integer",
+            "const": 1
+          }
+        }
+      },
+      "AgentListResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "agents",
+          "supported_modes"
+        ],
+        "properties": {
+          "agents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentConfigItem"
+            }
+          },
+          "supported_modes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/P0ExecutionMode"
+            }
+          }
+        }
+      },
+      "ModelCapabilitiesResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "models",
+          "supported_params",
+          "tool_constraints",
+          "funding_sources",
+          "default_provider",
+          "default_model_id",
+          "policy_retry_limit"
+        ],
+        "properties": {
+          "models": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModelSummary"
+            }
+          },
+          "supported_params": {
+            "type": "object"
+          },
+          "tool_constraints": {
+            "type": "object"
+          },
+          "funding_sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FundingSource"
+            }
+          },
+          "default_provider": {
+            "type": "string",
+            "minLength": 1
+          },
+          "default_model_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "policy_retry_limit": {
+            "type": "integer",
+            "const": 1
+          }
+        }
+      },
+      "ModelConnectionTestRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "funding_source",
+          "provider",
+          "model_id",
+          "parameters",
+          "confirm_cost",
+          "form_session_ref",
+          "expected_revision",
+          "consent_ref",
+          "idempotency_key"
+        ],
+        "properties": {
+          "funding_source": {
+            "$ref": "#/components/schemas/FundingSource"
+          },
+          "provider": {
+            "type": "string",
+            "minLength": 1
+          },
+          "model_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "parameters": {
+            "type": "object"
+          },
+          "credential": {
+            "$ref": "#/components/schemas/WriteOnlyCredentialInput"
+          },
+          "confirm_cost": {
+            "type": "boolean"
+          },
+          "form_session_ref": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "expected_revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "consent_ref": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "idempotency_key": {
+            "$ref": "#/components/schemas/IdempotencyKey"
+          }
+        },
+        "if": {
+          "properties": {
+            "funding_source": {
+              "const": "PROJECT_FUNDED"
+            }
+          }
+        },
+        "then": {
+          "not": {
+            "required": [
+              "credential"
+            ]
+          }
+        }
+      },
+      "ModelSettingsUpdateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "funding_source",
+          "model_catalog_ref",
+          "parameters",
+          "revision"
+        ],
+        "properties": {
+          "funding_source": {
+            "$ref": "#/components/schemas/FundingSource"
+          },
+          "model_catalog_ref": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "parameters": {
+            "type": "object"
+          },
+          "credential": {
+            "$ref": "#/components/schemas/WriteOnlyCredentialInput"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        },
+        "if": {
+          "properties": {
+            "funding_source": {
+              "const": "PROJECT_FUNDED"
+            }
+          }
+        },
+        "then": {
+          "not": {
+            "required": [
+              "credential"
+            ]
+          }
+        }
+      },
+      "ModelRevisionResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "model",
+          "revision",
+          "auth_status",
+          "funding_source",
+          "policy_retry_limit"
+        ],
+        "properties": {
+          "model": {
+            "$ref": "#/components/schemas/ModelSummary"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "auth_status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "funding_source": {
+            "$ref": "#/components/schemas/FundingSource"
+          },
+          "policy_retry_limit": {
+            "type": "integer",
+            "const": 1
+          }
+        }
+      },
+      "AppDataStorageSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "location",
+          "status"
+        ],
+        "properties": {
+          "location": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StorageLocation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/StorageStatus"
+          }
+        }
+      },
+      "CheckpointStorageSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "enabled",
+          "mode",
+          "backend",
+          "placement",
+          "location",
+          "retention_seconds",
+          "status",
+          "consent_revision"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/CheckpointMode"
+          },
+          "backend": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CheckpointBackend"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "placement": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CheckpointPlacement"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "location": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StorageLocation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retention_seconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "status": {
+            "$ref": "#/components/schemas/CheckpointStatus"
+          },
+          "consent_revision": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        }
+      },
+      "StorageSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "managed_selected",
+          "app_data",
+          "checkpoint"
+        ],
+        "properties": {
+          "managed_selected": {
+            "type": "boolean"
+          },
+          "app_data": {
+            "$ref": "#/components/schemas/AppDataStorageSummary"
+          },
+          "checkpoint": {
+            "$ref": "#/components/schemas/CheckpointStorageSummary"
+          }
+        }
+      },
+      "StorageDetailResponse": {
+        "type": "object",
+        "x-exposure": "public",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/StorageSummary"
+          },
+          {
+            "type": "object",
+            "required": [
+              "revision"
+            ],
+            "properties": {
+              "revision": {
+                "$ref": "#/components/schemas/Revision"
+              }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "StorageUpdateResponse": {
+        "type": "object",
+        "x-exposure": "public",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/StorageSummary"
+          },
+          {
+            "type": "object",
+            "required": [
+              "revision"
+            ],
+            "properties": {
+              "revision": {
+                "$ref": "#/components/schemas/Revision"
+              }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "StorageValidateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "managed_selected"
+        ],
+        "properties": {
+          "managed_selected": {
+            "type": "boolean"
+          },
+          "checkpoint_enabled": {
+            "type": "boolean"
+          },
+          "checkpoint_consent": {
+            "type": "boolean"
+          },
+          "checkpoint_mode": {
+            "$ref": "#/components/schemas/P0CheckpointMode"
+          },
+          "checkpoint_backend": {
+            "$ref": "#/components/schemas/CheckpointBackend"
+          },
+          "checkpoint_placement": {
+            "$ref": "#/components/schemas/CheckpointPlacement"
+          },
+          "checkpoint_retention_seconds": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "checkpoint_storage_ref": {
+            "$ref": "#/components/schemas/OpaqueRef"
+          }
+        }
+      },
+      "StorageUpdateRequest": {
+        "type": "object",
+        "x-exposure": "public",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/StorageValidateRequest"
+          },
+          {
+            "type": "object",
+            "required": [
+              "revision"
+            ],
+            "properties": {
+              "revision": {
+                "$ref": "#/components/schemas/Revision"
+              }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "ValidationCheckItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "name",
+          "passed",
+          "reason_code",
+          "message"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "reason_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "ValidationResultResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "valid",
+          "checks",
+          "warnings"
+        ],
+        "properties": {
+          "valid": {
+            "type": "boolean"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheckItem"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "TracingConfigResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "enabled",
+          "export_mode",
+          "key_configured",
+          "workspace",
+          "project",
+          "destination_label",
+          "retention_notice",
+          "revision"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "export_mode": {
+            "$ref": "#/components/schemas/TracingExportMode"
+          },
+          "key_configured": {
+            "type": "boolean"
+          },
+          "workspace": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "project": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "destination_label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "retention_notice": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        }
+      },
+      "TracingConfigUpdateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "enabled",
+          "export_mode",
+          "revision"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "export_mode": {
+            "$ref": "#/components/schemas/TracingExportMode"
+          },
+          "workspace": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "project": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "endpoint": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "pattern": "^https://"
+          },
+          "api_key": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 512,
+            "writeOnly": true
+          },
+          "remove_key": {
+            "type": "boolean"
+          },
+          "consent_confirmed": {
+            "type": "boolean"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        }
+      },
+      "RequestSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "request_id",
+          "status",
+          "execution_mode"
+        ],
+        "properties": {
+          "request_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RequestStatus"
+          },
+          "execution_mode": {
+            "$ref": "#/components/schemas/P0ExecutionMode"
+          }
+        }
+      },
+      "RequestAdmissionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "session_ref",
+          "message",
+          "client_event_ref"
+        ],
+        "properties": {
+          "session_ref": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16000
+          },
+          "client_event_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        }
+      },
+      "RequestAdmissionResponse": {
+        "type": "object",
+        "x-exposure": "public",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/RequestSummary"
+          },
+          {
+            "type": "object",
+            "required": [
+              "trace_id"
+            ],
+            "properties": {
+              "trace_id": {
+                "$ref": "#/components/schemas/TraceId"
+              }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "RequestListItem": {
+        "type": "object",
+        "x-exposure": "public",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/RequestSummary"
+          },
+          {
+            "type": "object",
+            "required": [
+              "queue_position",
+              "created_at",
+              "error_code",
+              "can_control"
+            ],
+            "properties": {
+              "queue_position": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1
+              },
+              "created_at": {
+                "$ref": "#/components/schemas/DateTimeUtc"
+              },
+              "error_code": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "can_control": {
+                "type": "boolean"
+              }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "RequestListPage": {
+        "type": "object",
+        "x-exposure": "public",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PageMeta"
+          },
+          {
+            "type": "object",
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/RequestListItem"
+                }
+              }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "RequestStatusResponse": {
+        "type": "object",
+        "x-exposure": "public",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/RequestSummary"
+          },
+          {
+            "type": "object",
+            "required": [
+              "queue_position",
+              "error_code",
+              "can_control",
+              "trace_id"
+            ],
+            "properties": {
+              "queue_position": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1
+              },
+              "error_code": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "can_control": {
+                "type": "boolean"
+              },
+              "trace_id": {
+                "$ref": "#/components/schemas/TraceId"
+              }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "RequestControlResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "request_id",
+          "status",
+          "can_control",
+          "trace_id"
+        ],
+        "properties": {
+          "request_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RequestStatus"
+          },
+          "can_control": {
+            "type": "boolean"
+          },
+          "trace_id": {
+            "$ref": "#/components/schemas/TraceId"
+          }
+        }
+      },
+      "HistoryConsentDecisionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "kind",
+          "session_ref",
+          "decision",
+          "policy_version",
+          "revision",
+          "idempotency_key"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "HISTORY"
+          },
+          "session_ref": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/HistoryConsentDecisionAction"
+          },
+          "policy_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "idempotency_key": {
+            "$ref": "#/components/schemas/IdempotencyKey"
+          }
+        }
+      },
+      "SensitiveToolConsentRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "kind",
+          "session_ref",
+          "resource_ref",
+          "allowed_read_operations",
+          "audience",
+          "expires_at"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "SENSITIVE_TOOL"
+          },
+          "session_ref": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "resource_ref": {
+            "$ref": "#/components/schemas/OpaqueRef"
+          },
+          "allowed_read_operations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "audience": {
+            "$ref": "#/components/schemas/Audience"
+          },
+          "expires_at": {
+            "$ref": "#/components/schemas/DateTimeUtc"
+          }
+        }
+      },
+      "SessionConsentRequest": {
+        "x-exposure": "public",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/HistoryConsentDecisionRequest"
+          },
+          {
+            "$ref": "#/components/schemas/SensitiveToolConsentRequest"
+          }
+        ]
+      },
+      "SessionConsentResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "consent_id",
+          "status"
+        ],
+        "properties": {
+          "consent_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "own_decision": {
+            "$ref": "#/components/schemas/HistoryConsentDecisionState"
+          },
+          "effective_state": {
+            "$ref": "#/components/schemas/HistoryConsentEffectiveState"
+          },
+          "effective_at": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DateTimeUtc"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "policy_version": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "HistoryConsentInvitationCreateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "internal",
+        "required": [
+          "session_ref",
+          "policy_version",
+          "revision"
+        ],
+        "properties": {
+          "session_ref": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "policy_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60
+          }
+        }
+      },
+      "HistoryInvitationReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "internal",
+        "required": [
+          "invitation_ref",
+          "private_delivery_ref",
+          "expires_at",
+          "status",
+          "policy_version"
+        ],
+        "properties": {
+          "invitation_ref": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "private_delivery_ref": {
+            "$ref": "#/components/schemas/OpaqueRef"
+          },
+          "expires_at": {
+            "$ref": "#/components/schemas/DateTimeUtc"
+          },
+          "status": {
+            "$ref": "#/components/schemas/InvitationStatus"
+          },
+          "policy_version": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "HistoryConsentInvitationRedeemRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "properties": {}
+      },
+      "TransactionRedeemResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "form_session_ref",
+          "expires_at"
+        ],
+        "properties": {
+          "form_session_ref": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "expires_at": {
+            "$ref": "#/components/schemas/DateTimeUtc"
+          }
+        }
+      },
+      "SetupPermissionItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "member_ref",
+          "display_label",
+          "native_role",
+          "grant_status",
+          "revision"
+        ],
+        "properties": {
+          "member_ref": {
+            "$ref": "#/components/schemas/OpaqueRef"
+          },
+          "display_label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "native_role": {
+            "$ref": "#/components/schemas/AppRole"
+          },
+          "grant_status": {
+            "$ref": "#/components/schemas/SetupGrantStatus"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        }
+      },
+      "SetupPermissionListPage": {
+        "type": "object",
+        "x-exposure": "public",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PageMeta"
+          },
+          {
+            "type": "object",
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SetupPermissionItem"
+                }
+              }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "SetupPermissionMutationRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "operation",
+          "grantee_ref",
+          "expected_revision"
+        ],
+        "properties": {
+          "operation": {
+            "$ref": "#/components/schemas/SetupGrantOperation"
+          },
+          "grantee_ref": {
+            "$ref": "#/components/schemas/OpaqueRef"
+          },
+          "expected_revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        }
+      },
+      "GrantMutationResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "grant_id",
+          "status",
+          "revision"
+        ],
+        "properties": {
+          "grant_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "REVOKED"
+            ]
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        }
+      },
+      "CreateFormSessionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "action",
+          "expected_revision"
+        ],
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/P0CreateFormAction"
+          },
+          "expected_revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        }
+      },
+      "FormSessionCreatedResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "form_session_ref",
+          "expires_at",
+          "revision"
+        ],
+        "properties": {
+          "form_session_ref": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "expires_at": {
+            "$ref": "#/components/schemas/DateTimeUtc"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        }
+      },
+      "FormFieldDescriptor": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "name",
+          "kind",
+          "label",
+          "required",
+          "sensitive"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "select",
+              "boolean",
+              "secret",
+              "readonly"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "sensitive": {
+            "type": "boolean"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "FormSessionDetailResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "action",
+          "fields",
+          "expires_at",
+          "revision"
+        ],
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/P0FormAction"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormFieldDescriptor"
+            }
+          },
+          "expires_at": {
+            "$ref": "#/components/schemas/DateTimeUtc"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        }
+      },
+      "FormSubmitRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "values",
+          "revision"
+        ],
+        "properties": {
+          "values": {
+            "type": "object"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "confirmation": {
+            "type": "boolean"
+          }
+        }
+      },
+      "FormSubmitResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "status",
+          "revision"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "job_ref": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "DiscordLoginStartRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "properties": {
+          "installation_ref": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "continuation_ref": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OpaqueRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "DeletionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "target_ref",
+          "confirmation",
+          "revision"
+        ],
+        "properties": {
+          "target_ref": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "confirmation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        }
+      },
+      "DeletionJobAdmissionResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "job_id",
+          "status"
+        ],
+        "properties": {
+          "job_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "DeletionJobDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "job_id",
+          "status",
+          "completed_classes",
+          "pending_classes",
+          "error_code",
+          "updated_at"
+        ],
+        "properties": {
+          "job_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "completed_classes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "pending_classes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "error_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updated_at": {
+            "$ref": "#/components/schemas/DateTimeUtc"
+          }
+        }
+      },
+      "LivenessResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "UP"
+          }
+        }
+      },
+      "LivenessUnavailableResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "DOWN"
+          }
+        }
+      },
+      "ReadinessResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "READY"
+          }
+        }
+      },
+      "ReadinessUnavailableResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "NOT_READY"
+          }
+        }
+      },
+      "ErrorReportRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "category",
+          "consent",
+          "idempotency_key"
+        ],
+        "properties": {
+          "diagnostic_ref": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bot_ref": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "category": {
+            "$ref": "#/components/schemas/ErrorReportCategory"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000
+          },
+          "consent": {
+            "type": "boolean",
+            "const": true
+          },
+          "idempotency_key": {
+            "$ref": "#/components/schemas/IdempotencyKey"
+          }
+        }
+      },
+      "ErrorReportReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "required": [
+          "report_id",
+          "status",
+          "created_at"
+        ],
+        "properties": {
+          "report_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "INVESTIGATING",
+              "RESOLVED",
+              "DISMISSED"
+            ]
+          },
+          "created_at": {
+            "$ref": "#/components/schemas/DateTimeUtc"
+          }
+        }
+      },
+      "ModelContextHistoryTurn": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "model_visible",
+        "required": [
+          "role",
+          "text"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 16000
+          }
+        }
+      },
+      "ModelContext": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "model_visible",
+        "required": [
+          "bot_display_name",
+          "permitted_capabilities",
+          "consented_history",
+          "locale"
+        ],
+        "properties": {
+          "bot_display_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "permitted_capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "consented_history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModelContextHistoryTurn"
+            }
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "th"
+            ]
+          }
+        }
+      },
+      "ApprovalSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "x-release": "P1",
+        "required": [
+          "approval_id",
+          "approval_type",
+          "status",
+          "preview",
+          "expires_at",
+          "revision"
+        ],
+        "properties": {
+          "approval_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "approval_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "APPROVED",
+              "REJECTED",
+              "EXPIRED"
+            ]
+          },
+          "preview": {
+            "$ref": "#/components/schemas/SafePreview"
+          },
+          "expires_at": {
+            "$ref": "#/components/schemas/DateTimeUtc"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        }
+      },
+      "ToolSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "x-release": "P1",
+        "required": [
+          "tool_id",
+          "platform",
+          "display_name",
+          "operations",
+          "read_only"
+        ],
+        "properties": {
+          "tool_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "platform": {
+            "$ref": "#/components/schemas/Platform"
+          },
+          "display_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "operations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "read_only": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TriggerSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "x-release": "P1",
+        "required": [
+          "trigger_id",
+          "platform",
+          "slug",
+          "status",
+          "revision"
+        ],
+        "properties": {
+          "trigger_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "platform": {
+            "$ref": "#/components/schemas/Platform"
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "PAUSED",
+              "REVOKED"
+            ]
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        }
+      },
+      "SessionSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "internal",
+        "required": [
+          "session_id",
+          "bot_id",
+          "session_type",
+          "platform"
+        ],
+        "properties": {
+          "session_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "bot_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "session_type": {
+            "$ref": "#/components/schemas/Audience"
+          },
+          "platform": {
+            "$ref": "#/components/schemas/Platform"
+          }
+        }
+      },
+      "PrincipalRef": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "internal",
+        "required": [
+          "principal_type",
+          "principal_id"
+        ],
+        "properties": {
+          "principal_type": {
+            "$ref": "#/components/schemas/OriginPrincipalType"
+          },
+          "principal_id": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        }
+      },
+      "DestinationRef": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "internal",
+        "x-release": "P2",
+        "required": [
+          "bot_id",
+          "chat_ref",
+          "platform"
+        ],
+        "properties": {
+          "bot_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "chat_ref": {
+            "$ref": "#/components/schemas/OpaqueRef"
+          },
+          "platform": {
+            "$ref": "#/components/schemas/Platform"
+          }
+        }
+      },
+      "PresetSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "public",
+        "x-release": "P3A",
+        "required": [
+          "preset_id",
+          "content",
+          "revision",
+          "updated_at"
+        ],
+        "properties": {
+          "preset_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "content": {
+            "type": "string"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "updated_at": {
+            "$ref": "#/components/schemas/DateTimeUtc"
+          }
+        }
+      },
+      "AgentSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-exposure": "internal",
+        "x-release": "P3B",
+        "required": [
+          "agent_id",
+          "agent_role",
+          "skills",
+          "availability"
+        ],
+        "properties": {
+          "agent_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "agent_role": {
+            "$ref": "#/components/schemas/AgentRole"
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "availability": {
+            "type": "string",
+            "enum": [
+              "READY",
+              "UNAVAILABLE",
+              "INCOMPATIBLE"
+            ]
+          }
+        }
+      }
+    },
+    "headers": {
+      "Location": {
+        "description": "Target redirect URI",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "CacheControlNoStore": {
+        "description": "Disallow caching of private or callback responses",
+        "schema": {
+          "type": "string",
+          "const": "no-store"
+        }
+      },
+      "ReferrerPolicyNoReferrer": {
+        "description": "Prevent referrer leakage on landings and callbacks",
+        "schema": {
+          "type": "string",
+          "const": "no-referrer"
+        }
+      }
+    },
+    "responses": {
+      "NoContent204": {
+        "description": "No content"
+      },
+      "Redirect303": {
+        "description": "See Other redirect",
+        "headers": {
+          "Location": {
+            "$ref": "#/components/headers/Location"
+          },
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControlNoStore"
+          },
+          "Referrer-Policy": {
+            "$ref": "#/components/headers/ReferrerPolicyNoReferrer"
+          }
+        }
+      },
+      "BadRequest400": {
+        "description": "Bad Request",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "Unauthorized401": {
+        "description": "Unauthorized",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "Forbidden403": {
+        "description": "Forbidden",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "NotFound404": {
+        "description": "Not Found",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "Conflict409": {
+        "description": "Conflict or stale revision",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "Gone410": {
+        "description": "Expired or revoked resource",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "UnprocessableEntity422": {
+        "description": "Validation error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "TooManyRequests429": {
+        "description": "Rate limit exceeded",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "ServiceUnavailable503": {
+        "description": "Service unavailable",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
+    },
+    "parameters": {
+      "BotIdPath": {
+        "name": "botId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        }
+      },
+      "AgentRolePath": {
+        "name": "agentRole",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/P0AgentRole"
+        }
+      },
+      "PlatformPath": {
+        "name": "platform",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Platform"
+        }
+      },
+      "AccountIdPath": {
+        "name": "accountId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        }
+      },
+      "RequestIdPath": {
+        "name": "requestId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        }
+      },
+      "JobIdPath": {
+        "name": "jobId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        }
+      },
+      "FormIdPath": {
+        "name": "formId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        }
+      },
+      "TokenPath": {
+        "name": "token",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/OpaqueToken"
+        }
+      },
+      "CursorQuery": {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/PageCursor"
+        }
+      },
+      "LimitQuery": {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 50
+        }
+      },
+      "OAuthCodeQuery": {
+        "name": "code",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "OAuthStateQuery": {
+        "name": "state",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "OAuthErrorQuery": {
+        "name": "error",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "OAuthErrorDescriptionQuery": {
+        "name": "error_description",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "OAuthIssuerQuery": {
+        "name": "iss",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    }
+  },
+  "events": {
+    "LifecycleTransition": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://community-bot.local/contracts/events/lifecycle-transition.schema.json",
+      "title": "LifecycleTransition",
+      "type": "object",
+      "additionalProperties": false,
+      "x-exposure": "internal",
+      "required": [
+        "request_id",
+        "from_status",
+        "to_status",
+        "revision",
+        "reason_code",
+        "actor_principal_type",
+        "occurred_at",
+        "trace_id"
+      ],
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "from_status": {
+          "type": "string",
+          "enum": [
+            "QUEUED",
+            "RUNNING",
+            "PAUSE_REQUESTED",
+            "PAUSED",
+            "CANCEL_REQUESTED",
+            "CANCELLED",
+            "COMPLETED",
+            "FAILED",
+            "EXPIRED",
+            "REJECTED",
+            "RECOVERY_REQUIRED",
+            "WAITING_APPROVAL"
+          ]
+        },
+        "to_status": {
+          "type": "string",
+          "enum": [
+            "QUEUED",
+            "RUNNING",
+            "PAUSE_REQUESTED",
+            "PAUSED",
+            "CANCEL_REQUESTED",
+            "CANCELLED",
+            "COMPLETED",
+            "FAILED",
+            "EXPIRED",
+            "REJECTED",
+            "RECOVERY_REQUIRED",
+            "WAITING_APPROVAL"
+          ]
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "actor_principal_type": {
+          "type": "string",
+          "enum": [
+            "USER",
+            "BOT",
+            "SERVICE"
+          ]
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?Z$"
+        },
+        "trace_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    },
+    "NormalizedMessage": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://community-bot.local/contracts/events/normalized-message.schema.json",
+      "title": "NormalizedMessage",
+      "type": "object",
+      "additionalProperties": false,
+      "x-exposure": "internal",
+      "required": [
+        "event_id",
+        "platform",
+        "installation_ref",
+        "provider_scope_kind",
+        "provider_scope_ref",
+        "provider_actor_ref",
+        "conversation_ref",
+        "message_text",
+        "occurred_at",
+        "is_bot_authored",
+        "verified_source"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "platform": {
+          "type": "string",
+          "enum": [
+            "DISCORD",
+            "LINE",
+            "GMAIL",
+            "GOOGLE_CALENDAR",
+            "GITHUB"
+          ]
+        },
+        "installation_ref": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "provider_scope_kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "provider_scope_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "provider_actor_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "conversation_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "message_text": {
+          "type": "string",
+          "maxLength": 16000
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?Z$"
+        },
+        "is_bot_authored": {
+          "type": "boolean"
+        },
+        "verified_source": {
+          "type": "string",
+          "enum": [
+            "DISCORD_GATEWAY",
+            "LINE_WEBHOOK"
+          ]
+        }
+      }
+    },
+    "NotificationEvent": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://community-bot.local/contracts/events/notification-event.schema.json",
+      "title": "NotificationEvent",
+      "type": "object",
+      "additionalProperties": false,
+      "x-exposure": "internal",
+      "required": [
+        "event_id",
+        "source",
+        "event_type",
+        "tenant_id",
+        "bot_id",
+        "session_id",
+        "audience",
+        "severity",
+        "revision",
+        "dedupe_key",
+        "safe_code",
+        "delivery_status",
+        "action_ref",
+        "recovery_of_event_id",
+        "occurred_at"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "event_type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "bot_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "session_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "audience": {
+          "type": "string",
+          "enum": [
+            "PRIVATE",
+            "GROUP"
+          ]
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "INFO",
+            "WARNING",
+            "ERROR",
+            "RECOVERY"
+          ]
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dedupe_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "safe_code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "delivery_status": {
+          "type": "string",
+          "enum": [
+            "PENDING",
+            "DELIVERED",
+            "UNKNOWN",
+            "FAILED"
+          ]
+        },
+        "action_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "recovery_of_event_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?Z$"
+        }
+      }
+    },
+    "QueueJob": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://community-bot.local/contracts/events/queue-job.schema.json",
+      "title": "QueueJob",
+      "type": "object",
+      "additionalProperties": false,
+      "x-exposure": "internal",
+      "required": [
+        "job_id",
+        "request_ref",
+        "session_ref",
+        "attempt",
+        "available_at",
+        "trace_id"
+      ],
+      "properties": {
+        "job_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "request_ref": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "session_ref": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "available_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?Z$"
+        },
+        "trace_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    },
+    "RequestEnvelope": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://community-bot.local/contracts/events/request-envelope.schema.json",
+      "title": "RequestEnvelope",
+      "type": "object",
+      "additionalProperties": false,
+      "x-exposure": "internal",
+      "required": [
+        "request_id",
+        "tenant_id",
+        "bot_id",
+        "session_id",
+        "actor_user_id",
+        "source_event_key",
+        "execution_mode",
+        "origin_principal_type",
+        "trace_id",
+        "admitted_at",
+        "client_event_ref"
+      ],
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "bot_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "session_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "actor_user_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "source_event_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "execution_mode": {
+          "type": "string",
+          "enum": [
+            "SIMPLE"
+          ]
+        },
+        "origin_principal_type": {
+          "type": "string",
+          "enum": [
+            "USER",
+            "BOT",
+            "SERVICE"
+          ]
+        },
+        "trace_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "admitted_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?Z$"
+        },
+        "client_event_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      }
+    },
+    "TrustedRunContext": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://community-bot.local/contracts/events/trusted-run-context.schema.json",
+      "title": "TrustedRunContext",
+      "type": "object",
+      "additionalProperties": false,
+      "x-exposure": "internal",
+      "required": [
+        "request_ref",
+        "tenant_id",
+        "installation_id",
+        "bot_id",
+        "session_id",
+        "actor_user_id",
+        "graph_thread_id",
+        "lease_fence",
+        "execution_mode",
+        "funding_source",
+        "provider",
+        "model_id",
+        "credential_selector",
+        "checkpoint_mode",
+        "consent_epoch",
+        "trace_id",
+        "max_model_calls"
+      ],
+      "properties": {
+        "request_ref": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "installation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "bot_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "session_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "actor_user_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "graph_thread_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "lease_fence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "execution_mode": {
+          "type": "string",
+          "enum": [
+            "SIMPLE"
+          ]
+        },
+        "funding_source": {
+          "type": "string",
+          "enum": [
+            "PROJECT_FUNDED",
+            "BYOK"
+          ]
+        },
+        "provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "model_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "credential_selector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "checkpoint_mode": {
+          "type": "string",
+          "enum": [
+            "OFF",
+            "METADATA_ONLY"
+          ]
+        },
+        "consent_epoch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "trace_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "max_model_calls": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "WorkerLease": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://community-bot.local/contracts/events/worker-lease.schema.json",
+      "title": "WorkerLease",
+      "type": "object",
+      "additionalProperties": false,
+      "x-exposure": "internal",
+      "required": [
+        "request_ref",
+        "worker_id",
+        "lease_fence",
+        "acquired_at",
+        "expires_at"
+      ],
+      "properties": {
+        "request_ref": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "worker_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "lease_fence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "acquired_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?Z$"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?Z$"
+        }
+      }
+    }
+  },
+  "platform_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://community-bot.local/contracts/platform.schema.json",
+    "title": "PlatformRegistryConfig",
+    "type": "object",
+    "additionalProperties": false,
+    "x-exposure": "internal",
+    "required": [
+      "version",
+      "adapter_allowlist",
+      "policies",
+      "platforms"
+    ],
+    "properties": {
+      "version": {
+        "type": "string",
+        "minLength": 1
+      },
+      "adapter_allowlist": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "setup",
+          "invoke",
+          "connection",
+          "tool",
+          "trigger",
+          "response"
+        ],
+        "properties": {
+          "setup": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "invoke": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "connection": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "tool": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "trigger": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "response": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "policies": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "max_cross_bot_hops",
+          "ignore_own_messages",
+          "default_personal_watches",
+          "trigger_requires_approval"
+        ],
+        "properties": {
+          "max_cross_bot_hops": {
+            "type": "integer",
+            "const": 1
+          },
+          "ignore_own_messages": {
+            "type": "boolean",
+            "const": true
+          },
+          "default_personal_watches": {
+            "type": "boolean",
+            "const": false
+          },
+          "trigger_requires_approval": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      },
+      "platforms": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/$defs/PlatformSpec"
+        }
+      }
+    },
+    "$defs": {
+      "PlatformSpec": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "platform_key",
+          "display_name",
+          "release",
+          "enabled",
+          "setup_available",
+          "setup_status",
+          "capabilities",
+          "setup_flow",
+          "invoke_adapter",
+          "connection_adapter",
+          "tool_adapter",
+          "trigger_adapter",
+          "response_adapter",
+          "scheduler_support",
+          "supported_response_components",
+          "tool_registry",
+          "oauth_required",
+          "event_source_type",
+          "default_event_policy"
+        ],
+        "properties": {
+          "platform_key": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "display_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "release": {
+            "type": "string",
+            "enum": [
+              "P0",
+              "P1",
+              "P2",
+              "P3A",
+              "P3B",
+              "P3C",
+              "P4",
+              "ICEBOX",
+              "RETIRED"
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "setup_available": {
+            "type": "boolean"
+          },
+          "setup_status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "setup_flow": {
+            "type": "string",
+            "minLength": 1
+          },
+          "invoke_adapter": {
+            "type": "string",
+            "minLength": 1
+          },
+          "connection_adapter": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tool_adapter": {
+            "type": "string",
+            "minLength": 1
+          },
+          "trigger_adapter": {
+            "type": "string",
+            "minLength": 1
+          },
+          "response_adapter": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scheduler_support": {
+            "type": "boolean"
+          },
+          "supported_response_components": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "tool_registry": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "oauth_required": {
+            "type": "boolean"
+          },
+          "event_source_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "default_event_policy": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  },
+  "response_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://community-bot.local/contracts/response.schema.json",
+    "title": "ExtraResponseEnvelope",
+    "type": "object",
+    "additionalProperties": false,
+    "x-exposure": "internal",
+    "required": [
+      "text",
+      "extra_response"
+    ],
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 16000
+      },
+      "extra_response": {
+        "type": "array",
+        "maxItems": 5,
+        "items": {
+          "$ref": "#/$defs/ExtraResponseItem"
+        }
+      }
+    },
+    "$defs": {
+      "ExtraResponseItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "payload"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "status_card",
+              "consent_card",
+              "error_notice",
+              "management_link",
+              "button"
+            ]
+          },
+          "payload": {
+            "type": "object"
+          },
+          "action_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "expiry": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?Z$"
+          }
+        }
+      }
+    }
+  },
+  "budget_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://community-bot.local/contracts/config/budgets.schema.json",
+    "title": "BudgetConfig",
+    "type": "object",
+    "additionalProperties": false,
+    "x-exposure": "internal",
+    "required": [
+      "version",
+      "fx_thb_per_usd",
+      "monthly_total_hard_cap_thb",
+      "operating_target_thb",
+      "hosting_max_thb",
+      "inference_pool_thb",
+      "paid_upgrades_thb",
+      "emergency_reserve_thb",
+      "default_provider",
+      "default_model_id",
+      "max_model_calls_per_request",
+      "user_caps",
+      "warning_threshold_ratio",
+      "byok_durable_actual_usage"
+    ],
+    "properties": {
+      "version": {
+        "type": "string",
+        "minLength": 1
+      },
+      "fx_thb_per_usd": {
+        "type": "number",
+        "minimum": 1
+      },
+      "monthly_total_hard_cap_thb": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 400
+      },
+      "operating_target_thb": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 400
+      },
+      "hosting_max_thb": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 400
+      },
+      "inference_pool_thb": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 400
+      },
+      "paid_upgrades_thb": {
+        "type": "number",
+        "const": 0
+      },
+      "emergency_reserve_thb": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 400
+      },
+      "default_provider": {
+        "type": "string",
+        "minLength": 1
+      },
+      "default_model_id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "max_model_calls_per_request": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10
+      },
+      "user_caps": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "runs_per_day",
+          "runs_per_month",
+          "inference_thb_per_month",
+          "input_tokens_per_run",
+          "output_tokens_per_run"
+        ],
+        "properties": {
+          "runs_per_day": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "runs_per_month": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "inference_thb_per_month": {
+            "type": "number",
+            "minimum": 0
+          },
+          "input_tokens_per_run": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "output_tokens_per_run": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "warning_threshold_ratio": {
+        "type": "number",
+        "minimum": 0.1,
+        "maximum": 1
+      },
+      "byok_durable_actual_usage": {
+        "type": "boolean",
+        "const": false
+      }
+    }
+  },
+  "reliability_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://community-bot.local/contracts/config/reliability.schema.json",
+    "title": "ReliabilityConfig",
+    "type": "object",
+    "additionalProperties": false,
+    "x-exposure": "internal",
+    "required": [
+      "version",
+      "model_retries_after_initial",
+      "safe_op_retries_after_initial",
+      "initial_delay_ms",
+      "multiplier",
+      "max_backoff_ms",
+      "jitter",
+      "notify_after_ms",
+      "max_total_model_calls_per_request",
+      "form_idle_ttl_seconds",
+      "form_absolute_ttl_seconds",
+      "history_invitation_ttl_seconds"
+    ],
+    "properties": {
+      "version": {
+        "type": "string",
+        "minLength": 1
+      },
+      "model_retries_after_initial": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 5
+      },
+      "safe_op_retries_after_initial": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10
+      },
+      "initial_delay_ms": {
+        "type": "integer",
+        "minimum": 50
+      },
+      "multiplier": {
+        "type": "number",
+        "minimum": 1
+      },
+      "max_backoff_ms": {
+        "type": "integer",
+        "minimum": 100
+      },
+      "jitter": {
+        "type": "boolean"
+      },
+      "notify_after_ms": {
+        "type": "integer",
+        "minimum": 100
+      },
+      "max_total_model_calls_per_request": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10
+      },
+      "form_idle_ttl_seconds": {
+        "type": "integer",
+        "minimum": 60
+      },
+      "form_absolute_ttl_seconds": {
+        "type": "integer",
+        "minimum": 60
+      },
+      "history_invitation_ttl_seconds": {
+        "type": "integer",
+        "minimum": 60
+      }
+    }
+  }
+}

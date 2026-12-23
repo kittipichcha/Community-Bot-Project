@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://community-bot.local/contracts/events/request-envelope.schema.json",
+  "title": "RequestEnvelope",
+  "type": "object",
+  "additionalProperties": false,
+  "x-exposure": "internal",
+  "required": [
+    "request_id",
+    "tenant_id",
+    "bot_id",
+    "session_id",
+    "actor_user_id",
+    "source_event_key",
+    "execution_mode",
+    "origin_principal_type",
+    "trace_id",
+    "admitted_at",
+    "client_event_ref"
+  ],
+  "properties": {
+    "request_id": { "type": "string", "format": "uuid" },
+    "tenant_id": { "type": "string", "format": "uuid" },
+    "bot_id": { "type": "string", "format": "uuid" },
+    "session_id": { "type": "string", "format": "uuid" },
+    "actor_user_id": { "type": "string", "format": "uuid" },
+    "source_event_key": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "execution_mode": { "type": "string", "enum": ["SIMPLE"] },
+    "origin_principal_type": { "type": "string", "enum": ["USER", "BOT", "SERVICE"] },
+    "trace_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "admitted_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?Z$"
+    },
+    "client_event_ref": { "type": "string", "minLength": 1, "maxLength": 256 }
+  }
+}
