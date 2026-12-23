@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://community-bot.local/contracts/config/budgets.schema.json",
+  "title": "BudgetConfig",
+  "type": "object",
+  "additionalProperties": false,
+  "x-exposure": "internal",
+  "required": [
+    "version",
+    "fx_thb_per_usd",
+    "monthly_total_hard_cap_thb",
+    "operating_target_thb",
+    "hosting_max_thb",
+    "inference_pool_thb",
+    "paid_upgrades_thb",
+    "emergency_reserve_thb",
+    "default_provider",
+    "default_model_id",
+    "max_model_calls_per_request",
+    "user_caps",
+    "warning_threshold_ratio",
+    "byok_durable_actual_usage"
+  ],
+  "properties": {
+    "version": { "type": "string", "minLength": 1 },
+    "fx_thb_per_usd": { "type": "number", "minimum": 1 },
+    "monthly_total_hard_cap_thb": { "type": "number", "minimum": 0, "maximum": 400 },
+    "operating_target_thb": { "type": "number", "minimum": 0, "maximum": 400 },
+    "hosting_max_thb": { "type": "number", "minimum": 0, "maximum": 400 },
+    "inference_pool_thb": { "type": "number", "minimum": 0, "maximum": 400 },
+    "paid_upgrades_thb": { "type": "number", "const": 0 },
+    "emergency_reserve_thb": { "type": "number", "minimum": 0, "maximum": 400 },
+    "default_provider": { "type": "string", "minLength": 1 },
+    "default_model_id": { "type": "string", "minLength": 1 },
+    "max_model_calls_per_request": { "type": "integer", "minimum": 1, "maximum": 10 },
+    "user_caps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runs_per_day",
+        "runs_per_month",
+        "inference_thb_per_month",
+        "input_tokens_per_run",
+        "output_tokens_per_run"
+      ],
+      "properties": {
+        "runs_per_day": { "type": "integer", "minimum": 1 },
+        "runs_per_month": { "type": "integer", "minimum": 1 },
+        "inference_thb_per_month": { "type": "number", "minimum": 0 },
+        "input_tokens_per_run": { "type": "integer", "minimum": 1 },
+        "output_tokens_per_run": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "warning_threshold_ratio": { "type": "number", "minimum": 0.1, "maximum": 1 },
+    "byok_durable_actual_usage": { "type": "boolean", "const": false }
+  }
+}

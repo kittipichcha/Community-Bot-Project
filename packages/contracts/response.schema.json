@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://community-bot.local/contracts/response.schema.json",
+  "title": "ExtraResponseEnvelope",
+  "type": "object",
+  "additionalProperties": false,
+  "x-exposure": "internal",
+  "required": ["text", "extra_response"],
+  "properties": {
+    "text": { "type": "string", "maxLength": 16000 },
+    "extra_response": {
+      "type": "array",
+      "maxItems": 5,
+      "items": { "$ref": "#/$defs/ExtraResponseItem" }
+    }
+  },
+  "$defs": {
+    "ExtraResponseItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "payload"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["status_card", "consent_card", "error_notice", "management_link", "button"]
+        },
+        "payload": { "type": "object" },
+        "action_ref": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "expiry": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?Z$"
+        }
+      }
+    }
+  }
+}

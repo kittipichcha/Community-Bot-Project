@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://community-bot.local/contracts/events/queue-job.schema.json",
+  "title": "QueueJob",
+  "type": "object",
+  "additionalProperties": false,
+  "x-exposure": "internal",
+  "required": [
+    "job_id",
+    "request_ref",
+    "session_ref",
+    "attempt",
+    "available_at",
+    "trace_id"
+  ],
+  "properties": {
+    "job_id": { "type": "string", "format": "uuid" },
+    "request_ref": { "type": "string", "format": "uuid" },
+    "session_ref": { "type": "string", "format": "uuid" },
+    "attempt": { "type": "integer", "minimum": 0 },
+    "available_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?Z$"
+    },
+    "trace_id": { "type": "string", "minLength": 1, "maxLength": 128 }
+  }
+}

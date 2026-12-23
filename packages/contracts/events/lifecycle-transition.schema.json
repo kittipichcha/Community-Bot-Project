@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://community-bot.local/contracts/events/lifecycle-transition.schema.json",
+  "title": "LifecycleTransition",
+  "type": "object",
+  "additionalProperties": false,
+  "x-exposure": "internal",
+  "required": [
+    "request_id",
+    "from_status",
+    "to_status",
+    "revision",
+    "reason_code",
+    "actor_principal_type",
+    "occurred_at",
+    "trace_id"
+  ],
+  "properties": {
+    "request_id": { "type": "string", "format": "uuid" },
+    "from_status": {
+      "type": "string",
+      "enum": [
+        "QUEUED",
+        "RUNNING",
+        "PAUSE_REQUESTED",
+        "PAUSED",
+        "CANCEL_REQUESTED",
+        "CANCELLED",
+        "COMPLETED",
+        "FAILED",
+        "EXPIRED",
+        "REJECTED",
+        "RECOVERY_REQUIRED",
+        "WAITING_APPROVAL"
+      ]
+    },
+    "to_status": {
+      "type": "string",
+      "enum": [
+        "QUEUED",
+        "RUNNING",
+        "PAUSE_REQUESTED",
+        "PAUSED",
+        "CANCEL_REQUESTED",
+        "CANCELLED",
+        "COMPLETED",
+        "FAILED",
+        "EXPIRED",
+        "REJECTED",
+        "RECOVERY_REQUIRED",
+        "WAITING_APPROVAL"
+      ]
+    },
+    "revision": { "type": "integer", "minimum": 0 },
+    "reason_code": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "actor_principal_type": { "type": "string", "enum": ["USER", "BOT", "SERVICE"] },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?Z$"
+    },
+    "trace_id": { "type": "string", "minLength": 1, "maxLength": 128 }
+  }
+}

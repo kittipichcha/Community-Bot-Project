@@ -1,0 +1,15 @@
+{
+  "admissionMessageMaxLength": 16000,
+  "botNameMaxLength": 80,
+  "botNameMinLength": 1,
+  "clientEventRefMaxLength": 256,
+  "defaultPageLimit": 50,
+  "discordMaxExtraComponents": 5,
+  "errorReportDescriptionMaxLength": 1000,
+  "idempotencyKeyMaxLength": 256,
+  "maxJsonBytes": 1048576,
+  "maxJsonDepth": 32,
+  "maxPageLimit": 100,
+  "opaqueTokenMaxLength": 256,
+  "opaqueTokenMinLength": 16
+}

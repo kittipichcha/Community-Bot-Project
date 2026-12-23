@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://community-bot.local/contracts/events/worker-lease.schema.json",
+  "title": "WorkerLease",
+  "type": "object",
+  "additionalProperties": false,
+  "x-exposure": "internal",
+  "required": [
+    "request_ref",
+    "worker_id",
+    "lease_fence",
+    "acquired_at",
+    "expires_at"
+  ],
+  "properties": {
+    "request_ref": { "type": "string", "format": "uuid" },
+    "worker_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "lease_fence": { "type": "integer", "minimum": 1 },
+    "acquired_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?Z$"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?Z$"
+    }
+  }
+}
