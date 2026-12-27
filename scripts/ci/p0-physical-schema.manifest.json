@@ -1,0 +1,168 @@
+{
+  "version": "1.0.0-p0",
+  "release": "P0",
+  "approach": "Approach B (21 Dec 2026) - clean P0 active schema only; additive forward release upgrades; zero physical cross-store FKs",
+  "canonicalMigrationDirs": [
+    "apps/api/prisma/migrations",
+    "infra/postgres/migrations",
+    "services/agent-worker/migrations"
+  ],
+  "stores": {
+    "control_plane": [
+      "tenants",
+      "users",
+      "platform_identities",
+      "platform_application_installations",
+      "bots",
+      "sessions",
+      "bot_memberships",
+      "member_notice_deliveries",
+      "history_consent",
+      "form_invitations",
+      "storage_profiles",
+      "checkpoint_profiles",
+      "credential_refs",
+      "connected_accounts",
+      "linked_account_grants",
+      "model_catalog",
+      "bot_model_settings",
+      "bot_setup_grants",
+      "requests",
+      "action_execution_ledger",
+      "security_audit",
+      "web_sessions",
+      "oauth_login_transactions",
+      "form_sessions",
+      "tracing_config",
+      "bot_deletion_jobs",
+      "data_erasure_jobs",
+      "quota_buckets",
+      "quota_reservations",
+      "usage_records",
+      "notification_outbox"
+    ],
+    "app_data": [
+      "application_logs",
+      "error_reports",
+      "bot_artifacts"
+    ],
+    "checkpoint": [
+      "checkpoints",
+      "checkpoint_blobs",
+      "checkpoint_writes",
+      "checkpoint_migrations"
+    ]
+  },
+  "upgradeAllowedTables": {
+    "control_plane": [
+      "account_tool_links",
+      "tool_grants",
+      "session_sensitive_consents",
+      "approval_records",
+      "approval_proposals",
+      "trigger_registry",
+      "trigger_action_policies",
+      "trigger_definitions",
+      "people",
+      "person_identities",
+      "message_destinations",
+      "bot_connection_requests",
+      "bot_connection_grants",
+      "transaction_tickets",
+      "agent_services",
+      "agent_endpoints",
+      "bot_agent_routes",
+      "agent_connections",
+      "agent_setup_sessions",
+      "agent_verification_attempts",
+      "agent_conversation_links",
+      "a2a_task_correlations",
+      "agent_event_subscriptions",
+      "agent_event_deliveries"
+    ]
+  },
+  "forbiddenP0Tables": [
+    "messages",
+    "task_payloads",
+    "account_tool_links",
+    "tool_grants",
+    "session_sensitive_consents",
+    "approval_records",
+    "approval_proposals",
+    "trigger_registry",
+    "trigger_action_policies",
+    "trigger_definitions",
+    "people",
+    "person_identities",
+    "message_destinations",
+    "bot_connection_requests",
+    "bot_connection_grants",
+    "transaction_tickets",
+    "agent_services",
+    "agent_endpoints",
+    "bot_agent_routes",
+    "agent_connections",
+    "agent_setup_sessions",
+    "agent_verification_attempts",
+    "agent_conversation_links",
+    "a2a_task_correlations",
+    "agent_event_subscriptions",
+    "agent_event_deliveries",
+    "line_elections",
+    "line_election_candidates",
+    "line_election_votes"
+  ],
+  "forbiddenP0Columns": {
+    "checkpoint_profiles": ["connector_id"],
+    "action_execution_ledger": ["approval_id", "policy_id", "policy_revision"],
+    "sessions": ["caller_service_id", "connection_ref", "connection_grant_id", "route_revision"],
+    "requests": ["connection_ref", "connection_grant_id", "destination_ref", "parent_request_ref", "preset_revision"],
+    "form_sessions": ["ticket_id", "transaction_ticket_id"]
+  },
+  "forbiddenP0EnumValues": [
+    "WAITING_APPROVAL",
+    "EXTERNAL_AGENT",
+    "AGENT_DELEGATION",
+    "HYBRID",
+    "MULTI_AGENT",
+    "CHATGPT_PLAN",
+    "CLAUDE_SUBSCRIPTION",
+    "CLAUDE_LINKED_BILLING",
+    "OPEN_DOT"
+  ],
+  "requiredScopeRules": {
+    "platform_application_installations": {
+      "requiredColumns": ["tenant_id"],
+      "requireUniqueCols": ["platform", "application_ref"]
+    },
+    "bots": {
+      "requiredColumns": ["tenant_id", "platform_installation_id"],
+      "requireUniqueCols": ["tenant_id"]
+    },
+    "sessions": {
+      "requiredColumns": ["bot_id"],
+      "requireUniqueCols": ["bot_id"]
+    },
+    "requests": {
+      "requiredColumns": ["session_id"],
+      "requireUniqueCols": ["session_id"]
+    },
+    "action_execution_ledger": {
+      "requiredColumns": ["tenant_id", "bot_id"],
+      "requireUniqueCols": ["tenant_id", "bot_id"]
+    },
+    "checkpoint_profiles": {
+      "requiredColumns": ["tenant_id"]
+    },
+    "application_logs": {
+      "requiredColumns": ["tenant_id", "origin_bot_id"]
+    },
+    "error_reports": {
+      "requiredColumns": ["tenant_id"],
+      "requireUniqueCols": ["tenant_id"]
+    },
+    "bot_artifacts": {
+      "requiredColumns": ["tenant_id", "bot_id"]
+    }
+  }
+}

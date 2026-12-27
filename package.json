@@ -11,6 +11,15 @@
     "check:env": "node packages/shared-config/check.js",
     "contracts:generate": "node packages/contracts/codegen/generate.mjs",
     "contracts:check": "node packages/contracts/codegen/validate.mjs --check-drift",
+    "ci:format": "node scripts/ci/check-format.mjs",
+    "ci:types-build": "node scripts/ci/check-types-build.mjs",
+    "ci:contracts": "node scripts/ci/check-contracts.mjs",
+    "ci:migrations": "node scripts/ci/check-migrations.mjs",
+    "ci:test": "node scripts/ci/run-tests.mjs",
+    "ci:scan:deps": "node scripts/ci/scan-dependencies.mjs",
+    "ci:scan:secrets": "node scripts/ci/scan-secrets.mjs",
+    "ci:verify-gates": "node scripts/ci/verify-required-checks.mjs",
+    "ci:check": "node scripts/ci/check-format.mjs && node scripts/ci/scan-dependencies.mjs && node scripts/ci/scan-secrets.mjs && node scripts/ci/check-contracts.mjs && node scripts/ci/check-migrations.mjs && node scripts/ci/check-types-build.mjs",
     "start:api": "node apps/api/dist/main.js",
     "dev:web": "npm run dev -w @community-bot/web"
   }

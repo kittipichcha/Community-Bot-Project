@@ -538,7 +538,7 @@ function generatePythonModels(sources) {
 }
 
 function generatePythonValidator() {
-  return fs.readFileSync(path.join(__dirname, 'python_validator_template.py'), 'utf8');
+  return fs.readFileSync(path.join(__dirname, 'python_validator_template.py'), 'utf8').replace(/\r\n/g, '\n');
 }
 
 function generatePythonInit(sources) {
