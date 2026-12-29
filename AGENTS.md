@@ -20,7 +20,7 @@ Before planning, implementing, or reviewing any issue:
 - Inspect existing repository components before proposing new implementations to maximize reuse.
 - If any required source is inaccessible, ambiguous, or inconsistent, report the blocker before implementing; do not invent missing specifications.
 
-For live planning-sheet status updates, use the agent-managed procedure in `docs/governance/agent-sheet-updates.md`: read the assigned issue, its complete bounded Agent Context Mapping row, and only required or justified applicable sources; update allowed cells with connected tools and verify the result. Connected Google tools are available to the agent only in its session. The `trusted-governance.mjs` reconcile CLI has no live Sheet adapter and cannot perform this update.
+For live planning-sheet status updates, use the agent-managed procedure in `docs/governance/agent-sheet-updates.md`: read the assigned issue, its complete bounded Agent Context Mapping row, and only required or justified applicable sources; update allowed cells with connected tools and verify the result. Connected Google tools are available to the agent only in its session; repository scripts do not implement a live Google Sheets adapter.
 
 ## Workflow selection and execution
 

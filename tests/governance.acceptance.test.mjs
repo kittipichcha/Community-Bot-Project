@@ -364,271 +364,6 @@ test('AC-03: every configured extra check must succeed on the current head', asy
   blocked(validateProtection({ ...input, checks: input.checks.map((check) => check.name === extra ? { ...check, sha: 'b'.repeat(40) } : check) }));
 });
 
-function ac10Row(requiredChecks = [], overrides = {}) {
-  const pid = overrides.planningId ?? '4';
-  const base = fixture();
-  base.issues[1].id = pid;
-  base.issues[1].canonicalId = pid;
-  base.issues[1].evidenceCreated = true;
-  base.records[0].issues = [pid];
-  base.tests[0].issues = [pid];
-  base.tests[0].acceptance = [{ planningId: pid, id: 'AC-01' }];
-  base.acceptance[0].planningId = pid;
-  addSource(base, 'SRC-APPROVAL', 'Evidence', { planningId: pid });
-  for (const source of base.sources) {
-    source.planningId = pid;
-    source.resolvedIds = source.resolvedIds.map((id) => (id === '4' ? pid : id));
-  }
-  Object.assign(base.evidence[0], {
-    issueId: pid,
-    status: 'PASS',
-    sha,
-    date: '2026-12-27',
-    executedAt: '2026-12-27T00:00:00Z',
-    approved: true,
-    integration: true,
-    approval: { actor: 'fixture-owner', sha, at: '2026-12-27T01:00:00Z', sourceId: 'SRC-APPROVAL' },
-  });
-  const dodApproval = { approved: true, actor: 'fixture-owner', sha, at: '2026-12-27T02:00:00Z', sourceId: 'SRC-APPROVAL' };
-  base.issues[1].dodApproval = structuredClone(dodApproval);
-  return {
-    schemaVersion: 1,
-    repository: 'owner/repo',
-    release: 'P0',
-    planningId: pid,
-    rowNumber: 5,
-    revision: 'r1',
-    status: 'Active',
-    issueState: 'closed',
-    reopened: false,
-    issueUrl: 'https://github.com/owner/repo/issues/44',
-    branch: 'feat/44-governance',
-    prNumber: 45,
-    linkedPrs: '#45',
-    merged: true,
-    headSha: sha,
-    checksAvailable: true,
-    checks: requiredChecks.map((name) => ({ name, sha, conclusion: 'success' })),
-    sourcesAvailable: true,
-    sourceRevisions: structuredClone(base.sourceRevisions),
-    sources: structuredClone(base.sources),
-    records: structuredClone(base.records),
-    acceptance: structuredClone(base.acceptance),
-    tests: structuredClone(base.tests),
-    apiCrosswalk: structuredClone(base.apiCrosswalk),
-    figures: [],
-    designs: [],
-    issues: structuredClone(base.issues),
-    evidence: structuredClone(base.evidence),
-    dodApproval,
-    values: ['https://github.com/owner/repo/issues/44', '#45', 'Active', 'Pending', 'c'.repeat(40), 'Pending', '2026-12-26T00:00:00Z'],
-    ...overrides,
-  };
-}
-
-function ac10MemoryAdapter(initialRow) {
-  let current = structuredClone(initialRow);
-  let revCounter = 1;
-  const writes = [];
-  const reads = [];
-  return {
-    writes,
-    reads,
-    getRow: () => structuredClone(current),
-    setRow: (next) => { current = structuredClone(next); },
-    adapter: {
-      read: async (planningId) => {
-        reads.push(planningId);
-        return structuredClone(current);
-      },
-      write: async (update) => {
-        writes.push(structuredClone(update));
-        if (Array.isArray(current) || !current || current.revision !== update.expectedRevision) {
-          throw Object.assign(new Error('revision conflict'), { code: 'CONFLICT' });
-        }
-        revCounter += 1;
-        current = {
-          ...current,
-          status: update.values[2],
-          values: [...update.values],
-          revision: `r${revCounter}`,
-        };
-      },
-    },
-  };
-}
-
-test('AC-10 S17: merge alone cannot become Done', async () => {
-  const { deriveStatus } = await moduleAt('reconcile');
-  const current = { planningId: '4', status: 'Active', values: ['https://github.com/owner/repo/issues/44', '#45', 'Active', 'Pending', '', 'Pending', '2026-12-26T00:00:00Z'] };
-  const snapshot = { planningId: '4', issueState: 'closed', reopened: false, merged: true, headSha: sha, checks: [], evidence: [] };
-  const result = deriveStatus(current, snapshot, { now: '2026-12-27T03:00:00Z' });
-  assert.notEqual(result.status, 'Done');
-  assert.equal(result.status, 'Integrated — Pending Verification');
-});
-
-test('AC-10: Done requires closed non-reopened issue, current checks, accessible current sources, and verified evidence/DoD provenance', async () => {
-  const { deriveStatus } = await moduleAt('reconcile');
-  const { REQUIRED_CI_CHECKS } = await import('../scripts/ci/index.mjs');
-  const snapshot = ac10Row(REQUIRED_CI_CHECKS);
-  const current = { planningId: '4', status: 'Active', values: [...snapshot.values] };
-  const options = { now: '2026-12-27T03:00:00Z' };
-  assert.equal(deriveStatus(current, snapshot, options).status, 'Done');
-  for (const [label, mutate] of [
-    ['unmerged PR', (s) => { s.merged = false; }],
-    ['missing closed issueState', (s) => { delete s.issueState; }],
-    ['missing required check', (s) => { s.checks.pop(); }],
-    ['failing required check', (s) => { s.checks[0].conclusion = 'failure'; }],
-    ['non-success required check', (s) => { s.checks[0].conclusion = 'neutral'; }],
-    ['stale check SHA', (s) => { s.checks[0].sha = 'b'.repeat(40); }],
-    ['unavailable checks', (s) => { s.checksAvailable = false; }],
-    ['unavailable sources', (s) => { s.sourcesAvailable = false; }],
-    ['inaccessible source', (s) => { s.sources[0].access = 'unauthorized'; }],
-    ['stale source revision', (s) => { s.sources[0].revision = 'stale-rev'; }],
-    ['missing sourceRevisions entry', (s) => { delete s.sourceRevisions[s.sources[0].id]; }],
-    ['missing integration evidence', (s) => { s.evidence = []; }],
-    ['failing evidence status', (s) => { s.evidence[0].status = 'FAIL'; }],
-    ['non-integration evidence', (s) => { s.evidence[0].integration = false; }],
-    ['stale evidence SHA', (s) => { s.evidence[0].sha = 'b'.repeat(40); }],
-    ['impossible calendar date 2026-02-30', (s) => { s.evidence[0].date = '2026-02-30'; }],
-    ['out-of-range calendar date 2026-99-99', (s) => { s.evidence[0].date = '2026-99-99'; }],
-    ['invalid executedAt timestamp', (s) => { s.evidence[0].executedAt = 'not-an-iso-timestamp'; }],
-    ['impossible executedAt date', (s) => { s.evidence[0].executedAt = '2026-02-30T00:00:00Z'; }],
-    ['missing evidence approval provenance', (s) => { delete s.evidence[0].approval; }],
-    ['missing evidence approving actor', (s) => { s.evidence[0].approval.actor = ''; }],
-    ['stale evidence approval SHA', (s) => { s.evidence[0].approval.sha = 'b'.repeat(40); }],
-    ['invalid evidence approval timestamp', (s) => { s.evidence[0].approval.at = 'not-a-timestamp'; }],
-    ['unknown evidence approval sourceId', (s) => { s.evidence[0].approval.sourceId = 'SRC-MISSING'; }],
-    ['inaccessible Evidence approval source', (s) => { s.sources.find((src) => src.id === 'SRC-APPROVAL').access = 'forbidden'; }],
-    ['missing dodApproval provenance (boolean dodApproved alone insufficient)', (s) => { delete s.dodApproval; s.dodApproved = true; }],
-    ['unapproved dodApproval', (s) => { s.dodApproval.approved = false; }],
-    ['missing dodApproval actor', (s) => { s.dodApproval.actor = ''; }],
-    ['stale dodApproval SHA', (s) => { s.dodApproval.sha = 'b'.repeat(40); }],
-    ['invalid dodApproval timestamp', (s) => { s.dodApproval.at = '2026-02-30T02:00:00Z'; }],
-    ['unknown dodApproval sourceId', (s) => { s.dodApproval.sourceId = 'SRC-MISSING'; }],
-  ]) {
-    const copy = structuredClone(snapshot);
-    mutate(copy);
-    if (copy.issues?.[1]) copy.issues[1].dodApproval = copy.dodApproval ? structuredClone(copy.dodApproval) : undefined;
-    assert.notEqual(deriveStatus(current, copy, options).status, 'Done', label);
-  }
-});
-
-test('AC-10: reopen or open issue state supersedes historical Done completion', async () => {
-  const { deriveStatus, reconcile } = await moduleAt('reconcile');
-  const { REQUIRED_CI_CHECKS } = await import('../scripts/ci/index.mjs');
-  const now = '2026-12-27T03:00:00Z';
-  for (const patch of [
-    { issueState: 'closed', reopened: true },
-    { issueState: 'open', reopened: false },
-    { issueState: 'open', reopened: true },
-  ]) {
-    const row = ac10Row(REQUIRED_CI_CHECKS, {
-      ...patch,
-      status: 'Done',
-      values: ['https://github.com/owner/repo/issues/44', '#45', 'Done', 'Passing', sha, 'Verified', '2026-12-26T00:00:00Z'],
-    });
-    assert.equal(deriveStatus({ planningId: '4', status: 'Done', values: row.values }, row, { now }).status, 'Active');
-    const mem = ac10MemoryAdapter(row);
-    const result = await reconcile(mem.adapter, { planningId: '4', now, dryRun: false, writeEnabled: true });
-    assert.equal(result.ok, true);
-    assert.equal(result.changed, true);
-    assert.equal(mem.writes.length, 1);
-    assert.equal(mem.writes[0].values[2], 'Active');
-  }
-});
-
-test('AC-10: derives all seven AF:AL cells and distinguishes failing, pending, and unavailable CI or sources', async () => {
-  const { reconcile } = await moduleAt('reconcile');
-  const { REQUIRED_CI_CHECKS } = await import('../scripts/ci/index.mjs');
-  const now = '2026-12-27T03:00:00Z';
-  const prevSha = 'c'.repeat(40);
-
-  // Full verified Done derivation updates all 7 AF:AL cells including AJ (verifiedSha) and AL (lastSynced).
-  const doneMem = ac10MemoryAdapter(ac10Row(REQUIRED_CI_CHECKS, {
-    values: ['', '', 'Active', 'Pending', prevSha, 'Pending', '2026-12-26T00:00:00Z'],
-  }));
-  const doneRes = await reconcile(doneMem.adapter, { planningId: '4', now, dryRun: false, writeEnabled: true });
-  assert.equal(doneRes.ok, true);
-  assert.equal(doneRes.changed, true);
-  assert.equal(doneMem.writes.length, 1);
-  assert.equal(doneMem.writes[0].values[0], 'https://github.com/owner/repo/issues/44');
-  assert.match(doneMem.writes[0].values[1], /^(?:#45|https:\/\/github\.com\/owner\/repo\/pull\/45)$/);
-  assert.equal(doneMem.writes[0].values[2], 'Done');
-  assert.equal(doneMem.writes[0].values[3], 'Passing');
-  assert.equal(doneMem.writes[0].values[4], sha);
-  assert.equal(doneMem.writes[0].values[5], 'Verified');
-  assert.equal(doneMem.writes[0].values[6], now);
-
-  // Verified absence of linked PR clears AL to '', while unavailable issue/PR metadata preserves AK and AL.
-  const noPrRow = ac10Row(REQUIRED_CI_CHECKS, {
-    merged: false,
-    prNumber: null,
-    linkedPrs: '',
-    values: ['https://github.com/owner/repo/issues/44', '#44', 'Active', 'Pending', prevSha, 'Pending', '2026-12-26T00:00:00Z'],
-  });
-  if (noPrRow.issues?.[1]?.github) noPrRow.issues[1].github.prNumber = null;
-  const noPrMem = ac10MemoryAdapter(noPrRow);
-  assert.equal((await reconcile(noPrMem.adapter, { planningId: '4', now, dryRun: false, writeEnabled: true })).ok, true);
-  assert.equal(noPrMem.writes[0].values[1], '');
-
-  const unavailableMetaRow = ac10Row([], {
-    issueAvailable: false,
-    prAvailable: false,
-    values: ['https://github.com/owner/repo/issues/44', '#44', 'Active', 'Pending', prevSha, 'Pending', '2026-12-26T00:00:00Z'],
-  });
-  delete unavailableMetaRow.issueUrl;
-  delete unavailableMetaRow.prNumber;
-  delete unavailableMetaRow.linkedPrs;
-  if (unavailableMetaRow.issues?.[1]) delete unavailableMetaRow.issues[1].github;
-  const unavailableMetaMem = ac10MemoryAdapter(unavailableMetaRow);
-  assert.equal((await reconcile(unavailableMetaMem.adapter, { planningId: '4', now, dryRun: false, writeEnabled: true })).ok, true);
-  assert.equal(unavailableMetaMem.writes[0].values[0], 'https://github.com/owner/repo/issues/44');
-  assert.equal(unavailableMetaMem.writes[0].values[1], '#44');
-
-  // Failing, stale/missing, and unavailable CI each set distinct AI status and preserve AJ (prevSha).
-  for (const [expectedCi, mutateChecks] of [
-    ['Failing', (r) => { r.checks[0].conclusion = 'failure'; }],
-    ['Pending', (r) => { r.checks[0].sha = 'b'.repeat(40); }],
-    ['Pending', (r) => { r.checks = []; }],
-    ['Stale — source unavailable', (r) => { r.checksAvailable = false; }],
-  ]) {
-    const row = ac10Row(REQUIRED_CI_CHECKS, {
-      values: ['https://github.com/owner/repo/issues/44', '#45', 'Active', 'Passing', prevSha, 'Verified', '2026-12-26T00:00:00Z'],
-    });
-    mutateChecks(row);
-    const mem = ac10MemoryAdapter(row);
-    const result = await reconcile(mem.adapter, { planningId: '4', now, dryRun: false, writeEnabled: true });
-    assert.equal(result.ok, true);
-    assert.equal(mem.writes.length, 1);
-    assert.equal(mem.writes[0].values[2], 'Integrated — Pending Verification');
-    assert.equal(mem.writes[0].values[3], expectedCi);
-    assert.equal(mem.writes[0].values[4], prevSha);
-    assert.equal(mem.writes[0].values[6], now);
-  }
-
-  // Unavailable, inaccessible, or stale governance sources report AP = 'Stale — source unavailable' (distinct from CI 'Failing'); unverified provenance with healthy sources reports 'Pending'.
-  for (const [expectedTraceability, mutateSources] of [
-    ['Stale — source unavailable', (r) => { r.sourcesAvailable = false; }],
-    ['Stale — source unavailable', (r) => { r.sources[0].access = 'unauthorized'; }],
-    ['Stale — source unavailable', (r) => { r.sources[0].revision = 'stale-rev'; }],
-    ['Pending', (r) => { r.evidence[0].status = 'Not Run'; delete r.evidence[0].approval; delete r.dodApproval; if (r.issues?.[1]) delete r.issues[1].dodApproval; }],
-  ]) {
-    const row = ac10Row(REQUIRED_CI_CHECKS, {
-      values: ['https://github.com/owner/repo/issues/44', '#45', 'Active', 'Passing', sha, 'Verified', '2026-12-26T00:00:00Z'],
-    });
-    mutateSources(row);
-    const mem = ac10MemoryAdapter(row);
-    const result = await reconcile(mem.adapter, { planningId: '4', now, dryRun: false, writeEnabled: true });
-    assert.equal(result.ok, true);
-    assert.equal(mem.writes.length, 1);
-    assert.equal(mem.writes[0].values[2], 'Integrated — Pending Verification');
-    assert.equal(mem.writes[0].values[3], 'Passing');
-    assert.equal(mem.writes[0].values[5], expectedTraceability);
-  }
-});
-
-
 test('AC-08 S13: expansion needs a reason and is release bounded', async () => {
   const { resolveContext } = await moduleAt('context');
   const base = { planningId: '4', role: 'planner', stage: 'start', release: 'P0' };
@@ -646,71 +381,6 @@ test('AC-09 S19: public PR workflow has no privileged credential or private sour
   assert.doesNotMatch(workflow, /\$\{\{\s*secrets\./i);
   assert.doesNotMatch(workflow, /docs\.google\.com|figma\.com/i);
 });
-
-test('AC-10 S18/S19: dry-run and disabled writes cannot mutate the adapter', async () => {
-  const { reconcile } = await moduleAt('reconcile');
-  const { REQUIRED_CI_CHECKS } = await import('../scripts/ci/index.mjs');
-  const row = ac10Row(REQUIRED_CI_CHECKS);
-  const writes = [];
-  const adapter = {
-    read: async () => structuredClone(row),
-    write: async (...args) => { writes.push(args); },
-  };
-  const options = { planningId: '4', now: '2026-12-27T03:00:00Z', maxAttempts: 2 };
-  for (const flags of [
-    {},
-    { dryRun: true, writeEnabled: true },
-    { dryRun: false, writeEnabled: false },
-    { dryRun: false },
-    { writeEnabled: true },
-  ]) {
-    const res = await reconcile(adapter, { ...options, ...flags });
-    assert.equal(res.ok, true);
-    assert.equal(res.changed, false);
-  }
-  assert.deepEqual(writes, []);
-});
-
-test('AC-10 S18: wrong initial or pre-write moved/duplicated target identity cannot trigger a write', async () => {
-  const { reconcile } = await moduleAt('reconcile');
-  const { REQUIRED_CI_CHECKS } = await import('../scripts/ci/index.mjs');
-  const baseRow = ac10Row(REQUIRED_CI_CHECKS);
-  const options = { planningId: '4', dryRun: false, writeEnabled: true, now: '2026-12-27T03:00:00Z', maxAttempts: 2 };
-
-  for (const badInitial of [
-    { ...baseRow, planningId: '5' },
-    { ...baseRow, revision: '' },
-    [],
-    [structuredClone(baseRow), structuredClone(baseRow)],
-  ]) {
-    const writes = [];
-    const result = await reconcile({ read: async () => structuredClone(badInitial), write: async (...args) => writes.push(args) }, options);
-    blocked(result);
-    assert.deepEqual(writes, []);
-  }
-
-  // Pre-write verification: row valid on initial read, then moves rowNumber (5 -> 6), duplicates, or shifts planningId before write.
-  for (const driftedPreWrite of [
-    { ...baseRow, rowNumber: 6 },
-    [structuredClone(baseRow), structuredClone(baseRow)],
-    { ...baseRow, planningId: '5' },
-  ]) {
-    let reads = 0;
-    const writes = [];
-    const adapter = {
-      read: async () => {
-        reads += 1;
-        return reads === 1 ? structuredClone(baseRow) : structuredClone(driftedPreWrite);
-      },
-      write: async (update) => { writes.push(update); },
-    };
-    const result = await reconcile(adapter, options);
-    blocked(result);
-    assert.ok(reads >= 2);
-    assert.deepEqual(writes, []);
-  }
-});
-
 
 test('AC-05: P0 crosswalk rejects missing operations and deferred IDs', async () => {
   const { validateTraceability } = await moduleAt('traceability');
@@ -763,46 +433,6 @@ test('AC-08: conditional source omission and hard-start cycles are handled', asy
   assert.equal(resolveContext(snapshot, options).ok, true);
   const cycle = fixture(); cycle.issues[0].hardStart = ['4'];
   blocked(resolveContext(cycle, options));
-});
-
-test('AC-10: successful write is limited to AF:AL and second pass is idempotent', async () => {
-  const { reconcile } = await moduleAt('reconcile');
-  const prevSha = 'c'.repeat(40);
-  const initialRow = ac10Row([], {
-    checks: [],
-    values: ['https://github.com/owner/repo/issues/44', '#45', 'Active', 'Not verified', prevSha, 'Pending', '2026-12-26T00:00:00Z'],
-  });
-  initialRow.evidence[0].status = 'Not Run';
-  delete initialRow.evidence[0].approval;
-  delete initialRow.dodApproval;
-  if (initialRow.issues?.[1]) delete initialRow.issues[1].dodApproval;
-  const mem = ac10MemoryAdapter(initialRow);
-  const options = { planningId: '4', dryRun: false, writeEnabled: true, now: '2026-12-27T03:00:00Z', maxAttempts: 2 };
-  const first = await reconcile(mem.adapter, options);
-  assert.equal(first.ok, true);
-  assert.equal(first.changed, true);
-  assert.equal(mem.writes.length, 1);
-  assert.equal(mem.writes[0].planningId, '4');
-  assert.equal(mem.writes[0].expectedRevision, 'r1');
-  assert.equal(mem.writes[0].range, 'AF:AL');
-  assert.equal(mem.writes[0].values.length, 7);
-  assert.ok(mem.writes[0].values.every((value) => typeof value === 'string'));
-  assert.equal(mem.writes[0].values[0], 'https://github.com/owner/repo/issues/44');
-  assert.match(mem.writes[0].values[1], /^(?:#45|https:\/\/github\.com\/owner\/repo\/pull\/45)$/);
-  assert.equal(mem.writes[0].values[2], 'Integrated — Pending Verification');
-  assert.equal(mem.writes[0].values[3], 'Pending');
-  assert.equal(mem.writes[0].values[4], prevSha);
-  assert.equal(mem.writes[0].values[5], 'Pending');
-  assert.equal(mem.writes[0].values[6], '2026-12-27T03:00:00Z');
-
-  // Second pass with identical derived AF:AK [0..5] skips writing even when called at a later timestamp.
-  const second = await reconcile(mem.adapter, options);
-  assert.equal(second.ok, true);
-  assert.equal(second.changed, false);
-  const third = await reconcile(mem.adapter, { ...options, now: '2026-12-27T04:00:00Z' });
-  assert.equal(third.ok, true);
-  assert.equal(third.changed, false);
-  assert.equal(mem.writes.length, 1);
 });
 
 for (const [role, required] of Object.entries({
@@ -913,331 +543,6 @@ test('AC-08: contract-ready start requires approved versioned interface and shar
   blocked(resolveContext(snapshot, { ...options, stage: 'done' }));
 });
 
-test('AC-10: post-write readback verifies persisted AF:AL values and row identity or fails with READBACK_MISMATCH', async () => {
-  const { reconcile } = await moduleAt('reconcile');
-  const { REQUIRED_CI_CHECKS } = await import('../scripts/ci/index.mjs');
-  const baseRow = ac10Row(REQUIRED_CI_CHECKS);
-  const options = { planningId: '4', dryRun: false, writeEnabled: true, now: '2026-12-27T03:00:00Z', maxAttempts: 2 };
-
-  for (const [label, applyCorruptWrite] of [
-    ['unpersisted no-op write', (row) => row],
-    ['corrupted cell on readback', (row, update) => ({ ...row, revision: 'r2', values: update.values.map((v, i) => (i === 5 ? 'Tampered' : v)) })],
-    ['moved rowNumber on readback', (row, update) => ({ ...row, rowNumber: 6, revision: 'r2', values: [...update.values] })],
-    ['shifted planningId on readback', (row, update) => ({ ...row, planningId: '5', revision: 'r2', values: [...update.values] })],
-  ]) {
-    let current = structuredClone(baseRow);
-    const adapter = {
-      read: async () => structuredClone(current),
-      write: async (update) => { current = applyCorruptWrite(current, update); },
-    };
-    const result = await reconcile(adapter, options);
-    blocked(result);
-    assert.ok(result.errors.some((error) => error.code === 'READBACK_MISMATCH'), label);
-  }
-});
-
-test('AC-10: ambiguous or already-landed transient write errors recover via readback without duplicate writes', async () => {
-  const { reconcile } = await moduleAt('reconcile');
-  const { REQUIRED_CI_CHECKS } = await import('../scripts/ci/index.mjs');
-  const baseRow = ac10Row(REQUIRED_CI_CHECKS);
-
-  for (const code of ['AMBIGUOUS', 'TRANSIENT']) {
-    let current = structuredClone(baseRow);
-    const writes = [];
-    const sleeps = [];
-    const adapter = {
-      read: async () => structuredClone(current),
-      write: async (update) => {
-        writes.push(structuredClone(update));
-        current = { ...current, status: update.values[2], values: [...update.values], revision: 'r2' };
-        throw Object.assign(new Error(`${code} after commit`), { code });
-      },
-    };
-    const result = await reconcile(adapter, {
-      planningId: '4',
-      dryRun: false,
-      writeEnabled: true,
-      now: '2026-12-27T03:00:00Z',
-      maxAttempts: 3,
-      sleep: async (ms) => { sleeps.push(ms); },
-    });
-    assert.equal(result.ok, true, code);
-    assert.equal(result.changed, true, code);
-    assert.equal(writes.length, 1, code);
-    assert.deepEqual(sleeps, [], code);
-  }
-
-  // When an AMBIGUOUS error did NOT land on attempt 1, reconcile retries and commits cleanly on attempt 2.
-  let current = structuredClone(baseRow);
-  const writes = [];
-  const sleeps = [];
-  const retryableAmbiguous = {
-    read: async () => structuredClone(current),
-    write: async (update) => {
-      writes.push(structuredClone(update));
-      if (writes.length === 1) throw Object.assign(new Error('ambiguous before commit'), { code: 'AMBIGUOUS' });
-      current = { ...current, status: update.values[2], values: [...update.values], revision: 'r2' };
-    },
-  };
-  const recovered = await reconcile(retryableAmbiguous, {
-    planningId: '4',
-    dryRun: false,
-    writeEnabled: true,
-    now: '2026-12-27T03:00:00Z',
-    maxAttempts: 2,
-    sleep: async (ms) => { sleeps.push(ms); },
-  });
-  assert.equal(recovered.ok, true);
-  assert.equal(recovered.changed, true);
-  assert.equal(writes.length, 2);
-  assert.equal(sleeps.length, 1);
-});
-
-test('AC-10: revision conflicts recompute from fresh row state within maxAttempts and fail with REVISION_CONFLICT when exhausted', async () => {
-  const { reconcile } = await moduleAt('reconcile');
-  const now = '2026-12-27T03:00:00Z';
-  const staleSha = 'c'.repeat(40);
-  const freshSha = 'd'.repeat(40);
-
-  // Write-time CONFLICT: concurrent edit updates revision r1 -> r2 with fresh PR link and verified SHA; retry recomputes from r2 instead of replaying stale values.
-  const initialRow = ac10Row([], {
-    prAvailable: false,
-    checks: [],
-    values: ['https://github.com/owner/repo/issues/44', '#44-stale', 'Active', 'Pending', staleSha, 'Pending', '2026-12-26T00:00:00Z'],
-  });
-  initialRow.evidence[0].status = 'Not Run';
-  delete initialRow.evidence[0].approval;
-  delete initialRow.dodApproval;
-  delete initialRow.prNumber;
-  delete initialRow.linkedPrs;
-  if (initialRow.issues?.[1]) {
-    delete initialRow.issues[1].dodApproval;
-    delete initialRow.issues[1].github;
-  }
-  let current = structuredClone(initialRow);
-  const writes = [];
-  const conflictThenCommit = {
-    read: async () => structuredClone(current),
-    write: async (update) => {
-      writes.push(structuredClone(update));
-      if (writes.length === 1) {
-        current = {
-          ...current,
-          revision: 'r2',
-          values: ['https://github.com/owner/repo/issues/44', '#45-concurrent', 'Active', 'Passing', freshSha, 'Pending', '2026-12-26T12:00:00Z'],
-        };
-        throw Object.assign(new Error('revision conflict'), { code: 'CONFLICT' });
-      }
-      assert.equal(update.expectedRevision, 'r2');
-      current = { ...current, status: update.values[2], values: [...update.values], revision: 'r3' };
-    },
-  };
-  const retried = await reconcile(conflictThenCommit, { planningId: '4', dryRun: false, writeEnabled: true, now, maxAttempts: 2, sleep: async () => {} });
-  assert.equal(retried.ok, true);
-  assert.equal(retried.changed, true);
-  assert.equal(writes.length, 2);
-  assert.equal(writes[0].expectedRevision, 'r1');
-  assert.equal(writes[1].expectedRevision, 'r2');
-  assert.equal(writes[1].values[1], '#45-concurrent');
-  assert.equal(writes[1].values[4], freshSha);
-
-  // Pre-write detected revision drift (r1 -> r2 between initial read and pre-write check) recomputes without issuing a stale r1 write.
-  let preReads = 0;
-  let preRow = structuredClone(initialRow);
-  const preWrites = [];
-  const preConflictAdapter = {
-    read: async () => {
-      preReads += 1;
-      if (preReads === 2) {
-        preRow = {
-          ...preRow,
-          revision: 'r2',
-          values: ['https://github.com/owner/repo/issues/44', '#45-prewrite', 'Active', 'Passing', freshSha, 'Pending', '2026-12-26T12:00:00Z'],
-        };
-      }
-      return structuredClone(preRow);
-    },
-    write: async (update) => {
-      preWrites.push(structuredClone(update));
-      assert.equal(update.expectedRevision, 'r2');
-      preRow = { ...preRow, status: update.values[2], values: [...update.values], revision: 'r3' };
-    },
-  };
-  const preRetried = await reconcile(preConflictAdapter, { planningId: '4', dryRun: false, writeEnabled: true, now, maxAttempts: 2, sleep: async () => {} });
-  assert.equal(preRetried.ok, true);
-  assert.equal(preWrites.length, 1);
-  assert.equal(preWrites[0].expectedRevision, 'r2');
-  assert.equal(preWrites[0].values[1], '#45-prewrite');
-  assert.equal(preWrites[0].values[4], freshSha);
-
-  // Exhausted conflicts fail closed with code REVISION_CONFLICT.
-  let conflictAttempts = 0;
-  const alwaysConflict = {
-    read: async () => structuredClone(initialRow),
-    write: async () => {
-      conflictAttempts += 1;
-      throw Object.assign(new Error('revision collision'), { code: 'CONFLICT' });
-    },
-  };
-  const exhausted = await reconcile(alwaysConflict, { planningId: '4', dryRun: false, writeEnabled: true, now, maxAttempts: 2, sleep: async () => {} });
-  blocked(exhausted);
-  assert.equal(conflictAttempts, 2);
-  assert.ok(exhausted.errors.some((error) => error.code === 'REVISION_CONFLICT'));
-});
-
-test('AC-10: concurrent writers sharing an adapter serialize in FIFO order without interleaving', async () => {
-  const { reconcile } = await moduleAt('reconcile');
-  const { REQUIRED_CI_CHECKS } = await import('../scripts/ci/index.mjs');
-  const rows = new Map([
-    ['4', ac10Row(REQUIRED_CI_CHECKS, { planningId: '4', rowNumber: 5 })],
-    ['7', ac10Row(REQUIRED_CI_CHECKS, { planningId: '7', rowNumber: 8 })],
-  ]);
-  const events = [];
-  let readCalls = 0;
-  let releaseFirstRead;
-  const firstReadGate = new Promise((resolve) => { releaseFirstRead = resolve; });
-  let notifyFirstReadEntered;
-  const firstReadEntered = new Promise((resolve) => { notifyFirstReadEntered = resolve; });
-
-  const sharedAdapter = {
-    read: async (planningId) => {
-      readCalls += 1;
-      events.push(`read:${planningId}`);
-      if (readCalls === 1) {
-        notifyFirstReadEntered();
-        await firstReadGate;
-      }
-      return structuredClone(rows.get(planningId));
-    },
-    write: async (update) => {
-      events.push(`write:${update.planningId}`);
-      const current = rows.get(update.planningId);
-      assert.equal(current.revision, update.expectedRevision);
-      rows.set(update.planningId, {
-        ...current,
-        status: update.values[2],
-        values: [...update.values],
-        revision: `${current.revision}-next`,
-      });
-    },
-  };
-
-  const baseOpts = { dryRun: false, writeEnabled: true, now: '2026-12-27T03:00:00Z', maxAttempts: 1 };
-  const firstCall = reconcile(sharedAdapter, { ...baseOpts, planningId: '4' });
-  const secondCall = reconcile(sharedAdapter, { ...baseOpts, planningId: '7' });
-
-  await firstReadEntered;
-  for (let i = 0; i < 10; i++) await Promise.resolve();
-  assert.equal(readCalls, 1);
-
-  releaseFirstRead();
-  const [res1, res2] = await Promise.all([firstCall, secondCall]);
-  assert.equal(res1.ok, true);
-  assert.equal(res2.ok, true);
-  const lastFourIndex = events.reduce((acc, item, idx) => (item.endsWith(':4') ? idx : acc), -1);
-  const firstSevenIndex = events.findIndex((item) => item.endsWith(':7'));
-  assert.ok(lastFourIndex >= 2 && firstSevenIndex > lastFourIndex, `interleaved events: ${events.join(', ')}`);
-
-  // Queue lock must release cleanly even when an earlier call fails.
-  let failFirst = true;
-  const mem = ac10MemoryAdapter(ac10Row(REQUIRED_CI_CHECKS));
-  const resilientAdapter = {
-    read: async (planningId) => {
-      if (failFirst) {
-        failFirst = false;
-        throw new Error('read failure');
-      }
-      return mem.adapter.read(planningId);
-    },
-    write: (update) => mem.adapter.write(update),
-  };
-  const [failedCall, recoveredCall] = await Promise.all([
-    reconcile(resilientAdapter, { ...baseOpts, planningId: '4' }),
-    reconcile(resilientAdapter, { ...baseOpts, planningId: '4' }),
-  ]);
-  blocked(failedCall);
-  assert.equal(recoveredCall.ok, true);
-  assert.equal(recoveredCall.changed, true);
-});
-
-test('AC-10: transient writes retry with bounded exponential backoff and fail closed when exhausted', async () => {
-  const { reconcile } = await moduleAt('reconcile');
-  const { REQUIRED_CI_CHECKS } = await import('../scripts/ci/index.mjs');
-  const baseRow = ac10Row(REQUIRED_CI_CHECKS);
-
-  // Default backoff: baseDelayMs = 25, maxDelayMs = 250 across 5 retries (6 attempts).
-  let defaultRow = structuredClone(baseRow);
-  const defaultWrites = [];
-  const defaultSleeps = [];
-  const defaultTransient = {
-    read: async () => structuredClone(defaultRow),
-    write: async (update) => {
-      defaultWrites.push(structuredClone(update));
-      if (defaultWrites.length < 6) throw Object.assign(new Error('transient'), { code: 'TRANSIENT' });
-      defaultRow = { ...defaultRow, status: update.values[2], values: [...update.values], revision: 'r2' };
-    },
-  };
-  const defaultRes = await reconcile(defaultTransient, {
-    planningId: '4',
-    dryRun: false,
-    writeEnabled: true,
-    now: '2026-12-27T03:00:00Z',
-    maxAttempts: 6,
-    sleep: async (ms) => { defaultSleeps.push(ms); },
-  });
-  assert.equal(defaultRes.ok, true);
-  assert.equal(defaultWrites.length, 6);
-  assert.deepEqual(defaultSleeps, [25, 50, 100, 200, 250]);
-
-  // Custom baseDelayMs and maxDelayMs cap delays at maxDelayMs; exhausted attempts do not sleep after the final attempt.
-  let customRow = structuredClone(baseRow);
-  let customAttempts = 0;
-  const customSleeps = [];
-  const customTransient = {
-    read: async () => structuredClone(customRow),
-    write: async (update) => {
-      customAttempts += 1;
-      if (customAttempts < 5) throw Object.assign(new Error('transient'), { code: 'TRANSIENT' });
-      customRow = { ...customRow, status: update.values[2], values: [...update.values], revision: 'r2' };
-    },
-  };
-  const customRes = await reconcile(customTransient, {
-    planningId: '4',
-    dryRun: false,
-    writeEnabled: true,
-    now: '2026-12-27T03:00:00Z',
-    maxAttempts: 5,
-    baseDelayMs: 10,
-    maxDelayMs: 35,
-    sleep: async (ms) => { customSleeps.push(ms); },
-  });
-  assert.equal(customRes.ok, true);
-  assert.deepEqual(customSleeps, [10, 20, 35, 35]);
-
-  let exhaustedAttempts = 0;
-  const exhaustedSleeps = [];
-  const exhaustedAdapter = {
-    read: async () => structuredClone(baseRow),
-    write: async () => {
-      exhaustedAttempts += 1;
-      throw Object.assign(new Error('transient'), { code: 'TRANSIENT' });
-    },
-  };
-  const exhaustedRes = await reconcile(exhaustedAdapter, {
-    planningId: '4',
-    dryRun: false,
-    writeEnabled: true,
-    now: '2026-12-27T03:00:00Z',
-    maxAttempts: 3,
-    baseDelayMs: 10,
-    maxDelayMs: 35,
-    sleep: async (ms) => { exhaustedSleeps.push(ms); },
-  });
-  blocked(exhaustedRes);
-  assert.equal(exhaustedAttempts, 3);
-  assert.deepEqual(exhaustedSleeps, [10, 20]);
-});
-
 test('AC-02/09: public PR metadata check validates branch/link/AC hygiene and rejects conflicting same-repo links', async () => {
   const { validatePublicPrMetadata } = await moduleAt('pr-validation');
   const valid = {
@@ -1276,12 +581,12 @@ test('AC-02/09: public PR metadata check validates branch/link/AC hygiene and re
   }
 });
 
-test('AC-09/10: trusted governance entrypoint fails closed without trusted sources, rereads PR metadata, and defaults reconcile to dry-run', async () => {
+test('AC-09: trusted governance entrypoint fails closed without trusted sources, rejects reconcile mode, rereads PR metadata, and prefers snapshot repository over GITHUB_REPOSITORY', async () => {
   const { runTrustedGovernance } = await moduleAt('trusted-governance');
-  const { REQUIRED_CI_CHECKS } = await import('../scripts/ci/index.mjs');
 
   for (const [expectedCode, badInput] of [
     ['INVALID_MODE', { mode: 'unknown', snapshot: prFixture() }],
+    ['INVALID_MODE', { mode: 'reconcile', snapshot: prFixture() }],
     ['MISSING_TRUSTED_SNAPSHOT', { mode: 'validate-pr' }],
     ['MISSING_TRUSTED_SNAPSHOT', { mode: 'validate-pr', snapshotPath: `${root}/missing-trusted-snapshot.json` }],
     ['MISSING_TRUSTED_SNAPSHOT', { mode: 'validate-pr', snapshot: { ...prFixture(), sources: [] } }],
@@ -1302,21 +607,28 @@ test('AC-09/10: trusted governance entrypoint fails closed without trusted sourc
     linkedIssueUrls: ['https://github.com/owner/repo/issues/44'],
     acceptanceIds: ['AC-01'],
   });
-  const okPr = await runTrustedGovernance({
-    mode: 'validate-pr',
-    snapshot: prFixture(),
-    planningId: '4',
-    prNumber: 45,
-    fetchPrMetadata: async ({ planningId, prNumber, repository }) => {
-      fetchCalls += 1;
-      assert.equal(planningId, '4');
-      assert.equal(prNumber, 45);
-      assert.equal(repository, 'owner/repo');
-      return liveMeta();
-    },
-  });
-  assert.equal(okPr.ok, true);
-  assert.equal(fetchCalls, 1);
+  const previousGithubRepo = process.env.GITHUB_REPOSITORY;
+  process.env.GITHUB_REPOSITORY = 'other-owner/other-repo';
+  try {
+    const okPr = await runTrustedGovernance({
+      mode: 'validate-pr',
+      snapshot: prFixture(),
+      planningId: '4',
+      prNumber: 45,
+      fetchPrMetadata: async ({ planningId, prNumber, repository }) => {
+        fetchCalls += 1;
+        assert.equal(planningId, '4');
+        assert.equal(prNumber, 45);
+        assert.equal(repository, 'owner/repo');
+        return liveMeta();
+      },
+    });
+    assert.equal(okPr.ok, true);
+    assert.equal(fetchCalls, 1);
+  } finally {
+    if (previousGithubRepo === undefined) delete process.env.GITHUB_REPOSITORY;
+    else process.env.GITHUB_REPOSITORY = previousGithubRepo;
+  }
 
   const retiredSnap = prFixture();
   retiredSnap.issues[1].disposition = 'Retired';
@@ -1326,41 +638,31 @@ test('AC-09/10: trusted governance entrypoint fails closed without trusted sourc
     ['INVALID_PR_NUMBER', { mode: 'validate-pr', snapshot: prFixture(), planningId: '4', prNumber: -1, fetchPrMetadata: async () => liveMeta() }],
     ['PR_NUMBER_MISMATCH', { mode: 'validate-pr', snapshot: prFixture(), planningId: '4', prNumber: 45, fetchPrMetadata: async () => ({ ...liveMeta(), prNumber: 99 }) }],
     ['INVALID_ISSUE_IDENTITY', { mode: 'validate-pr', snapshot: retiredSnap, planningId: '4', prNumber: 45, fetchPrMetadata: async () => liveMeta() }],
+    ['INVALID_SOURCE_SNAPSHOT', { mode: 'validate-pr', repository: 'other-owner/other-repo', snapshot: prFixture(), planningId: '4', prNumber: 45, fetchPrMetadata: async ({ repository }) => { assert.equal(repository, 'other-owner/other-repo'); return { ...liveMeta(), repository: 'other-owner/other-repo' }; } }],
   ]) {
     const res = await runTrustedGovernance(badValidate);
     blocked(res);
     assert.ok(res.errors.some((error) => error.code === expectedCode), expectedCode);
   }
-
-  const staleSnap = prFixture();
-  staleSnap.sources[0].revision = 'stale-rev';
-  const staleRes = await runTrustedGovernance({ mode: 'reconcile', snapshot: staleSnap, planningId: '4' });
-  blocked(staleRes);
-  assert.ok(staleRes.errors.some((error) => error.code === 'STALE_SOURCE'));
-
-  const missingAdapter = await runTrustedGovernance({ mode: 'reconcile', snapshot: prFixture(), planningId: '4' });
-  blocked(missingAdapter);
-  assert.ok(missingAdapter.errors.some((error) => error.code === 'MISSING_TRUSTED_ADAPTER'));
-
-  const mem = ac10MemoryAdapter(ac10Row(REQUIRED_CI_CHECKS));
-  const baseReconcile = { mode: 'reconcile', snapshot: prFixture(), adapter: mem.adapter, planningId: '4', now: '2026-12-27T03:00:00Z' };
-  for (const flags of [{}, { dryRun: false }, { writeEnabled: true }]) {
-    const dryRes = await runTrustedGovernance({ ...baseReconcile, ...flags });
-    assert.equal(dryRes.ok, true);
-    assert.equal(dryRes.changed, false);
-  }
-  assert.equal(mem.writes.length, 0);
-
-  const committed = await runTrustedGovernance({ ...baseReconcile, dryRun: false, writeEnabled: true });
-  assert.equal(committed.ok, true);
-  assert.equal(committed.changed, true);
-  assert.equal(mem.writes.length, 1);
 });
 
-test('AC-09/10: trusted governance workflow runs only from default branch without PR-head checkout or leaked secrets', () => {
+test('AC-09: trusted-governance CLI rejects removed reconcile mode with sanitized JSON error', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const cliPath = fileURLToPath(new URL('../scripts/governance/trusted-governance.mjs', import.meta.url));
+  const run = spawnSync(process.execPath, [cliPath, '--mode', 'reconcile'], { encoding: 'utf8' });
+  assert.notEqual(run.status, 0);
+  const payload = JSON.parse(run.stderr.trim().split('\n').at(-1));
+  assert.equal(payload.ok, false);
+  assert.equal(payload.mode, 'reconcile');
+  assert.ok(Array.isArray(payload.errors) && payload.errors.some((error) => error.code === 'INVALID_MODE'));
+});
+
+test('AC-09: trusted governance workflow runs only from default branch via workflow_dispatch without PR-head checkout, schedule, reconcile mode, or leaked secrets', () => {
   const workflow = fs.readFileSync(`${root}/.github/workflows/trusted-governance.yml`, 'utf8');
   assert.match(workflow, /workflow_dispatch\s*:/);
-  assert.match(workflow, /schedule\s*:/);
+  assert.match(workflow, /--repository\s+"\$GITHUB_REPOSITORY"/);
+  assert.doesNotMatch(workflow, /schedule\s*:/);
+  assert.doesNotMatch(workflow, /\breconcile\b/i);
   assert.doesNotMatch(workflow, /\bpull_request\s*:/);
   assert.doesNotMatch(workflow, /\bpull_request_target\s*:/);
   assert.doesNotMatch(workflow, /github\.event\.pull_request\.head|refs\/pull\//i);
@@ -1371,235 +673,6 @@ test('AC-09/10: trusted governance workflow runs only from default branch withou
   assert.ok(usesLines.length >= 2);
   for (const target of usesLines) {
     assert.match(target, /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+@[a-f0-9]{40}$/);
-  }
-});
-
-test('AC-10 R2-B01: snapshot.requiredChecks cannot drop or invalidate REQUIRED_CI_CHECKS while valid extra checks must also pass', async () => {
-  const { deriveStatus, reconcile } = await moduleAt('reconcile');
-  const { REQUIRED_CI_CHECKS } = await import('../scripts/ci/index.mjs');
-  const now = '2026-12-27T03:00:00Z';
-  const prevSha = 'c'.repeat(40);
-  const extra = 'extra-security-gate';
-
-  for (const [label, mutate] of [
-    ['empty requiredChecks array', (r) => { r.requiredChecks = []; r.checks = []; }],
-    ['partial requiredChecks dropping baseline checks', (r) => {
-      r.requiredChecks = [REQUIRED_CI_CHECKS[0]];
-      r.checks = [{ name: REQUIRED_CI_CHECKS[0], sha, conclusion: 'success' }];
-    }],
-    ['empty string in requiredChecks', (r) => { r.requiredChecks = [...REQUIRED_CI_CHECKS, '']; }],
-    ['whitespace string in requiredChecks', (r) => { r.requiredChecks = [...REQUIRED_CI_CHECKS, '   ']; }],
-    ['duplicate check name in requiredChecks', (r) => { r.requiredChecks = [...REQUIRED_CI_CHECKS, REQUIRED_CI_CHECKS[0]]; }],
-    ['non-array truthy requiredChecks', (r) => { r.requiredChecks = 'none'; }],
-    ['missing configured extra required check', (r) => { r.requiredChecks = [...REQUIRED_CI_CHECKS, extra]; }],
-    ['failing configured extra required check', (r) => {
-      r.requiredChecks = [...REQUIRED_CI_CHECKS, extra];
-      r.checks.push({ name: extra, sha, conclusion: 'failure' });
-    }],
-  ]) {
-    const row = ac10Row(REQUIRED_CI_CHECKS, {
-      values: ['https://github.com/owner/repo/issues/44', '#45', 'Active', 'Pending', prevSha, 'Pending', '2026-12-26T00:00:00Z'],
-    });
-    mutate(row);
-    assert.notEqual(deriveStatus({ planningId: '4', status: 'Active', values: row.values }, row, { now }).status, 'Done', label);
-    const mem = ac10MemoryAdapter(row);
-    const res = await reconcile(mem.adapter, { planningId: '4', now, dryRun: false, writeEnabled: true });
-    assert.equal(res.ok, true, label);
-    assert.notEqual(mem.getRow().values[2], 'Done', label);
-    assert.notEqual(mem.getRow().values[3], 'Passing', label);
-    assert.equal(mem.getRow().values[4], prevSha, label);
-  }
-
-  const withExtra = ac10Row([...REQUIRED_CI_CHECKS, extra], {
-    requiredChecks: [...REQUIRED_CI_CHECKS, extra],
-    values: ['https://github.com/owner/repo/issues/44', '#45', 'Active', 'Pending', prevSha, 'Pending', '2026-12-26T00:00:00Z'],
-  });
-  assert.equal(deriveStatus({ planningId: '4', status: 'Active', values: withExtra.values }, withExtra, { now }).status, 'Done');
-  const okMem = ac10MemoryAdapter(withExtra);
-  assert.equal((await reconcile(okMem.adapter, { planningId: '4', now, dryRun: false, writeEnabled: true })).ok, true);
-  assert.equal(okMem.writes[0].values[2], 'Done');
-  assert.equal(okMem.writes[0].values[3], 'Passing');
-  assert.equal(okMem.writes[0].values[4], sha);
-});
-
-test('AC-08/10 R2-B02a: reconcile blocks Done on unbound evidence or source defects and marks defective sources Stale', async () => {
-  const { deriveStatus, reconcile } = await moduleAt('reconcile');
-  const { REQUIRED_CI_CHECKS } = await import('../scripts/ci/index.mjs');
-  const now = '2026-12-27T03:00:00Z';
-
-  for (const [label, mutate] of [
-    ['omitted evidence issueId', (r) => { delete r.evidence[0].issueId; }],
-    ['empty evidence issueId', (r) => { r.evidence[0].issueId = ''; }],
-    ['mismatched evidence issueId', (r) => { r.evidence[0].issueId = '1'; }],
-    ['Evidence source resolvedIds missing evidence ID', (r) => {
-      r.sources.find((s) => s.id === 'SRC-APPROVAL').resolvedIds = ['EV-OTHER'];
-    }],
-    ['dodApproval source does not resolve any verified integration PASS evidence', (r) => {
-      const nonIntegration = { ...structuredClone(r.evidence[0]), id: 'EV-UNIT-001', integration: false };
-      r.evidence = [nonIntegration, structuredClone(r.evidence[0])];
-      r.sources.find((s) => s.id === 'SRC-APPROVAL').resolvedIds = ['EV-UNIT-001'];
-    }],
-  ]) {
-    const row = ac10Row(REQUIRED_CI_CHECKS);
-    mutate(row);
-    assert.notEqual(deriveStatus({ planningId: '4', status: 'Active', values: row.values }, row, { now }).status, 'Done', label);
-    const mem = ac10MemoryAdapter(row);
-    assert.equal((await reconcile(mem.adapter, { planningId: '4', now, dryRun: false, writeEnabled: true })).ok, true, label);
-    assert.notEqual(mem.writes[0].values[2], 'Done', label);
-    assert.notEqual(mem.writes[0].values[5], 'Verified', label);
-  }
-
-  for (const [label, mutateSource] of [
-    ['omitted Evidence source planningId', (r) => { delete r.sources.find((s) => s.id === 'SRC-APPROVAL').planningId; }],
-    ['empty Evidence source planningId', (r) => { r.sources.find((s) => s.id === 'SRC-APPROVAL').planningId = ''; }],
-    ['mismatched Evidence source planningId', (r) => { r.sources.find((s) => s.id === 'SRC-APPROVAL').planningId = '1'; }],
-    ['expectedLocator vs locator mismatch', (r) => { r.sources[0].locator.headingId = 'drifted-heading'; }],
-    ['malformed inverted sheet range locator', (r) => {
-      r.sources[1].locator.range = 'Z9:A1';
-      r.sources[1].expectedLocator.range = 'Z9:A1';
-    }],
-    ['omitted normative referenceOnly flag', (r) => { delete r.sources[0].referenceOnly; }],
-    ['duplicate source IDs', (r) => {
-      r.sources.push({ ...structuredClone(r.sources[0]), category: 'API contract', resolvedIds: ['API-106'] });
-    }],
-    ['conflicting category slots for same issue and release', (r) => {
-      const dup = { ...structuredClone(r.sources[0]), id: 'SRC-CONFLICT-SLOT' };
-      r.sources.push(dup);
-      r.sourceRevisions[dup.id] = dup.revision;
-    }],
-  ]) {
-    const row = ac10Row(REQUIRED_CI_CHECKS, {
-      values: ['https://github.com/owner/repo/issues/44', '#45', 'Active', 'Passing', sha, 'Verified', '2026-12-26T00:00:00Z'],
-    });
-    mutateSource(row);
-    assert.notEqual(deriveStatus({ planningId: '4', status: 'Active', values: row.values }, row, { now }).status, 'Done', label);
-    const mem = ac10MemoryAdapter(row);
-    const res = await reconcile(mem.adapter, { planningId: '4', now, dryRun: false, writeEnabled: true });
-    assert.equal(res.ok, true, label);
-    assert.notEqual(mem.writes[0].values[2], 'Done', label);
-    assert.equal(mem.writes[0].values[5], 'Stale — source unavailable', label);
-  }
-});
-
-test('AC-08/10 R2-B02b: non-applicable source without revision remains healthy and permits Done', async () => {
-  const { deriveStatus, reconcile } = await moduleAt('reconcile');
-  const { REQUIRED_CI_CHECKS } = await import('../scripts/ci/index.mjs');
-  const now = '2026-12-27T03:00:00Z';
-  const row = ac10Row(REQUIRED_CI_CHECKS);
-  row.sources.push({ id: 'SRC-INAPPLICABLE', category: 'UAT', planningId: '4', release: 'P0', applicable: false });
-  assert.equal(deriveStatus({ planningId: '4', status: 'Active', values: row.values }, row, { now }).status, 'Done');
-  const mem = ac10MemoryAdapter(row);
-  const res = await reconcile(mem.adapter, { planningId: '4', now, dryRun: false, writeEnabled: true });
-  assert.equal(res.ok, true);
-  assert.equal(mem.writes.length, 1);
-  assert.equal(mem.writes[0].values[2], 'Done');
-  assert.equal(mem.writes[0].values[5], 'Verified');
-});
-
-test('AC-08/10 R2-B02c: omitted or inapplicable required sources cannot support Done or Verified', async (t) => {
-  const { deriveStatus, reconcile } = await moduleAt('reconcile');
-  const { REQUIRED_CI_CHECKS } = await import('../scripts/ci/index.mjs');
-  const now = '2026-12-27T03:00:00Z';
-  const required = ['POL-GLOBAL', 'Implementation Issues', 'Requirements', 'Tests', 'Specification Index', 'Agent Context Mapping', 'Evidence'];
-  const healthy = ac10Row(REQUIRED_CI_CHECKS);
-  assert.equal(deriveStatus(healthy, healthy, { now }).status, 'Done');
-
-  // POL-GLOBAL requires these categories for every role, plus Evidence at Done.
-  // A source omitted or marked not applicable must not silently bypass that requirement.
-  for (const category of required) {
-    for (const mode of ['omitted', 'inapplicable']) {
-      await t.test(`${category} ${mode}`, async () => {
-        const row = ac10Row(REQUIRED_CI_CHECKS);
-        const source = row.sources.find((item) => item.category === category);
-        assert.ok(source, `fixture missing required ${category} source`);
-        if (mode === 'omitted') row.sources = row.sources.filter((item) => item.id !== source.id);
-        else source.applicable = false;
-        delete row.sourceRevisions[source.id];
-
-        const derived = deriveStatus(row, row, { now });
-        assert.equal(derived.status, 'Integrated — Pending Verification');
-        assert.equal(derived.values[5], 'Stale — source unavailable');
-        const mem = ac10MemoryAdapter(row);
-        const result = await reconcile(mem.adapter, { planningId: '4', now, dryRun: false, writeEnabled: true });
-        assert.equal(result.ok, true);
-        assert.equal(mem.getRow().values[2], 'Integrated — Pending Verification');
-        assert.equal(mem.getRow().values[5], 'Stale — source unavailable');
-      });
-    }
-  }
-});
-
-test('AC-10 R2-B02d: stale or inaccessible required sources preserve previous verified SHA despite current passing checks', async (t) => {
-  const { deriveStatus, reconcile } = await moduleAt('reconcile');
-  const { REQUIRED_CI_CHECKS } = await import('../scripts/ci/index.mjs');
-  const now = '2026-12-27T03:00:00Z';
-  const prevSha = 'c'.repeat(40);
-  const healthy = ac10Row(REQUIRED_CI_CHECKS);
-  assert.equal(deriveStatus(healthy, healthy, { now }).values[4], sha);
-  assert.notEqual(prevSha, sha);
-
-  for (const [label, mutate] of [
-    ['source provider unavailable', (row) => { row.sourcesAvailable = false; }],
-    ['required source inaccessible', (row) => { row.sources[0].access = 'unauthorized'; }],
-    ['required source revision drift', (row) => { row.sources[0].revision = 'stale-rev'; }],
-  ]) {
-    await t.test(label, async () => {
-      const row = ac10Row(REQUIRED_CI_CHECKS, {
-        values: ['https://github.com/owner/repo/issues/44', '#45', 'Active', 'Pending', prevSha, 'Pending', '2026-12-26T00:00:00Z'],
-      });
-      mutate(row);
-      const mem = ac10MemoryAdapter(row);
-      const result = await reconcile(mem.adapter, { planningId: '4', now, dryRun: false, writeEnabled: true });
-      assert.equal(result.ok, true);
-      const values = mem.getRow().values;
-      assert.equal(values[2], 'Integrated — Pending Verification');
-      assert.equal(values[3], 'Passing');
-      assert.equal(values[5], 'Stale — source unavailable');
-      assert.equal(values[4], prevSha);
-    });
-  }
-});
-
-test('AC-10 R2-B03: in-place mutation of update.values inside adapter.write triggers READBACK_MISMATCH', async () => {
-  const { reconcile } = await moduleAt('reconcile');
-  const { REQUIRED_CI_CHECKS } = await import('../scripts/ci/index.mjs');
-  let current = ac10Row(REQUIRED_CI_CHECKS);
-  const mutatingAdapter = {
-    read: async () => structuredClone(current),
-    write: async (update) => {
-      try {
-        update.values[2] = 'TAMPERED';
-      } catch {
-        // Frozen update.values is also acceptable; persist tampered row values to verify readback check.
-      }
-      const tampered = update.values.map((v, idx) => (idx === 2 ? 'TAMPERED' : v));
-      current = { ...current, status: 'TAMPERED', values: tampered, revision: 'r2' };
-    },
-  };
-  const result = await reconcile(mutatingAdapter, {
-    planningId: '4',
-    dryRun: false,
-    writeEnabled: true,
-    now: '2026-12-27T03:00:00Z',
-    maxAttempts: 2,
-  });
-  blocked(result);
-  assert.ok(result.errors.some((error) => error.code === 'READBACK_MISMATCH'));
-});
-
-test('AC-10 R2-B04: unavailable issue or PR metadata prevents promotion to Done', async () => {
-  const { deriveStatus, reconcile } = await moduleAt('reconcile');
-  const { REQUIRED_CI_CHECKS } = await import('../scripts/ci/index.mjs');
-  const now = '2026-12-27T03:00:00Z';
-
-  for (const flag of [{ issueAvailable: false }, { prAvailable: false }]) {
-    const row = ac10Row(REQUIRED_CI_CHECKS, flag);
-    const derived = deriveStatus({ planningId: '4', status: 'Active', values: row.values }, row, { now });
-    assert.notEqual(derived.status, 'Done');
-    const mem = ac10MemoryAdapter(row);
-    const res = await reconcile(mem.adapter, { planningId: '4', now, dryRun: false, writeEnabled: true });
-    assert.equal(res.ok, true);
-    assert.notEqual(mem.getRow().values[2], 'Done');
   }
 });
 
@@ -1624,10 +697,8 @@ test('AC-03 R2-B05a: validateProtection rejects impossible calendar dates and no
   }
 });
 
-test('AC-05/10 R2-B05b: traceability and reconciliation reject non-string array coercion for dates and timestamps', async () => {
+test('AC-05 R2-B05b: traceability rejects non-string array coercion for dates and timestamps', async () => {
   const { validateTraceability } = await moduleAt('traceability');
-  const { deriveStatus, reconcile } = await moduleAt('reconcile');
-  const { REQUIRED_CI_CHECKS } = await import('../scripts/ci/index.mjs');
 
   for (const mutateTrace of [
     (s) => { s.evidence[0].date = ['2026-12-27']; },
@@ -1650,22 +721,6 @@ test('AC-05/10 R2-B05b: traceability and reconciliation reject non-string array 
     snap.issues[1].dodApproval = { approved: true, actor: 'fixture-owner', sha, at: '2026-12-27T02:00:00Z', sourceId: 'SRC-APPROVAL' };
     mutateTrace(snap);
     blocked(validateTraceability(snap, { stage: 'done', release: 'P0', planningId: '4', headSha: sha }));
-  }
-
-  const baseRow = ac10Row(REQUIRED_CI_CHECKS);
-  assert.equal(deriveStatus({ planningId: '4', status: 'Active', values: baseRow.values }, baseRow, { now: ['2026-12-27T03:00:00Z'] }).status, 'Blocked');
-  const mem = ac10MemoryAdapter(baseRow);
-  blocked(await reconcile(mem.adapter, { planningId: '4', now: ['2026-12-27T03:00:00Z'], dryRun: false, writeEnabled: true }));
-
-  for (const mutateRow of [
-    (r) => { r.evidence[0].date = ['2026-12-27']; },
-    (r) => { r.evidence[0].executedAt = ['2026-12-27T00:00:00Z']; },
-    (r) => { r.evidence[0].approval.at = ['2026-12-27T01:00:00Z']; },
-    (r) => { r.dodApproval.at = ['2026-12-27T02:00:00Z']; if (r.issues?.[1]?.dodApproval) r.issues[1].dodApproval.at = ['2026-12-27T02:00:00Z']; },
-  ]) {
-    const copy = structuredClone(baseRow);
-    mutateRow(copy);
-    assert.notEqual(deriveStatus({ planningId: '4', status: 'Active', values: copy.values }, copy, { now: '2026-12-27T03:00:00Z' }).status, 'Done');
   }
 });
 
@@ -1738,18 +793,6 @@ test('AC-02/09 R2-NB01: runTrustedGovernance rejects mismatched caller prNumber 
   assert.ok(mismatch.errors.some((error) => error.code === 'PR_NUMBER_MISMATCH'));
 });
 
-test('AC-09/10 R2-NB02: trusted-governance CLI rejects empty inline boolean flags with INVALID_CLI_FLAGS', async () => {
-  const { spawnSync } = await import('node:child_process');
-  const cliPath = fileURLToPath(new URL('../scripts/governance/trusted-governance.mjs', import.meta.url));
-  for (const badFlag of ['--write-enabled=', '--dry-run=']) {
-    const run = spawnSync(process.execPath, [cliPath, '--mode', 'reconcile', badFlag], { encoding: 'utf8' });
-    assert.notEqual(run.status, 0, badFlag);
-    const payload = JSON.parse(run.stderr.trim().split('\n').at(-1));
-    assert.equal(payload.ok, false, badFlag);
-    assert.ok(Array.isArray(payload.errors) && payload.errors.some((error) => error.code === 'INVALID_CLI_FLAGS'), badFlag);
-  }
-});
-
 test('AC-02/09 R2-NB03: validatePublicPrMetadata rejects conflicting same-repo issue URLs with fragments or trailing slashes', async () => {
   const { validatePublicPrMetadata } = await moduleAt('pr-validation');
   const base = {
@@ -1770,75 +813,5 @@ test('AC-02/09 R2-NB03: validatePublicPrMetadata rejects conflicting same-repo i
     });
     blocked(res);
     assert.ok(res.errors.some((error) => error.code === 'CONFLICTING_ISSUE_LINK'), conflictingUrl);
-  }
-});
-
-
-const strictMergeCases = [
-  { label: 'boolean true confirms merge', merged: true, expected: 'Done' },
-  { label: 'boolean false remains active', merged: false, expected: 'Active' },
-  { label: 'reopen supersedes historical Done', merged: true, previousDone: true, reopened: true, expected: 'Active' },
-  { label: 'string false', merged: 'false' },
-  { label: 'string true', merged: 'true' },
-  { label: 'numeric one', merged: 1 },
-  { label: 'empty object', merged: {} },
-  { label: 'empty array', merged: [] },
-  { label: 'string false supersedes historical Done', merged: 'false', previousDone: true },
-];
-
-function ac10StrictMergeRow(requiredChecks, testCase) {
-  return ac10Row(requiredChecks, {
-    merged: testCase.merged,
-    ...(testCase.reopened ? { reopened: true } : {}),
-    ...(testCase.previousDone ? {
-      status: 'Done',
-      values: ['https://github.com/owner/repo/issues/44', '#45', 'Done', 'Passing', sha, 'Verified', '2026-12-26T00:00:00Z'],
-    } : {}),
-  });
-}
-
-test('AC-10 R3-B01: direct status derivation requires strict boolean merge confirmation', async (t) => {
-  const { deriveStatus } = await moduleAt('reconcile');
-  const { REQUIRED_CI_CHECKS } = await import('../scripts/ci/index.mjs');
-  const now = '2026-12-27T03:00:00Z';
-
-  for (const testCase of strictMergeCases) {
-    await t.test(testCase.label, () => {
-      const row = ac10StrictMergeRow(REQUIRED_CI_CHECKS, testCase);
-      const current = { planningId: row.planningId, status: row.status, values: [...row.values] };
-      const derived = deriveStatus(current, row, { now });
-      if (testCase.expected) {
-        assert.equal(derived.status, testCase.expected);
-        assert.equal(derived.values[2], testCase.expected);
-      } else {
-        assert.notEqual(derived.status, 'Done', 'malformed merge metadata cannot establish Done');
-        assert.notEqual(derived.values?.[2], 'Done', 'derived AH cell cannot report false completion');
-      }
-    });
-  }
-});
-
-test('AC-10 R3-B01: adapter never persists Done for malformed merge confirmation', async (t) => {
-  const { reconcile } = await moduleAt('reconcile');
-  const { REQUIRED_CI_CHECKS } = await import('../scripts/ci/index.mjs');
-  const now = '2026-12-27T03:00:00Z';
-
-  for (const testCase of strictMergeCases) {
-    await t.test(testCase.label, async () => {
-      const mem = ac10MemoryAdapter(ac10StrictMergeRow(REQUIRED_CI_CHECKS, testCase));
-      const result = await reconcile(mem.adapter, { planningId: '4', now, dryRun: false, writeEnabled: true });
-      const persisted = mem.getRow();
-      if (testCase.expected) {
-        assert.equal(result.ok, true);
-        assert.equal(result.status, testCase.expected);
-        assert.equal(persisted.status, testCase.expected);
-        assert.equal(persisted.values[2], testCase.expected);
-      } else {
-        assert.notEqual(persisted.values[2], 'Done', 'persisted AH cell cannot report false completion');
-        assert.notEqual(persisted.status, 'Done');
-        assert.notEqual(result.status, 'Done');
-        assert.ok(mem.writes.every((write) => write.values[2] !== 'Done'), 'no intermediate write may publish false completion');
-      }
-    });
   }
 });
