@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  issues: read
 
 jobs:
   pr-validation:
@@ -21,4 +22,6 @@ jobs:
         with:
           node-version-file: .node-version
       - name: Validate public issue and PR metadata
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/governance/pr-validation.mjs

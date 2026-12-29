@@ -133,10 +133,11 @@ async function runEvent() {
   const ids = [...new Set(matching.map((match) => Number(match[2])))];
   const ac = [...new Set((pr?.body || '').match(/\bAC-\d+\b/g) || [])];
   if (ids.length !== 1) throw new Error('Exactly one linked repository issue is required');
-  const response = await fetch(`https://api.github.com/repos/${repo}/issues/${ids[0]}`, {
-    headers: { 'User-Agent': 'community-bot-pr-validation', Accept: 'application/vnd.github+json' },
-  });
-  if (!response.ok) throw new Error('Linked public issue could not be verified');
+  const headers = { 'User-Agent': 'community-bot-pr-validation', Accept: 'application/vnd.github+json' };
+  const token = typeof process.env.GITHUB_TOKEN === 'string' ? process.env.GITHUB_TOKEN.trim() : '';
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const response = await fetch(`https://api.github.com/repos/${repo}/issues/${ids[0]}`, { headers });
+  if (!response.ok) throw new Error(`Linked public issue could not be verified (HTTP ${response.status})`);
   const issue = await response.json();
   if (issue.pull_request || issue.number !== ids[0]) throw new Error('Link must identify an issue');
   const result = validatePublicPrMetadata({
@@ -152,5 +153,8 @@ async function runEvent() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  runEvent().catch(() => { console.error('PR validation failed'); process.exitCode = 1; });
+  runEvent().catch((error) => {
+    console.error(`PR validation failed: ${error instanceof Error ? error.message : 'unknown error'}`);
+    process.exitCode = 1;
+  });
 }
