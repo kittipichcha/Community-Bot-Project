@@ -1,0 +1,15 @@
+# Reconciliation adapter
+
+This module defines tested status derivation and a caller-supplied adapter contract. It has no live Google Sheets adapter or source collector. The `trusted-governance.mjs` reconcile CLI does not supply an adapter, so it cannot read or update the live Sheet. Live status updates use the agent-managed procedure in `agent-sheet-updates.md`.
+
+## Status and 7-cell `AF:AL` derivation
+
+`deriveStatus(currentState, snapshot, { now })` validates string-only real calendar dates (`isRealDate`) and strict ISO-8601 timestamps (`isIsoTimestamp`), closed non-reopened issue state with available issue and PR metadata (`issueAvailable !== false` and `prAvailable !== false`), merge state, current-SHA CI checks extending `REQUIRED_CI_CHECKS` (custom `requiredChecks` may add valid non-empty unique checks but never drop baseline checks), healthy sources validated via `validateSources`, bound current-SHA integration `PASS` evidence (`issueId === planningId` and `Evidence` source `resolvedIds` membership), and matching `dodApproval` provenance. Reopen (`reopened: true` or `issueState: 'open'`) supersedes historical `Done` completion and resolves to `Active`. Merge alone remains `Integrated — Pending Verification`.
+
+All seven `AF:AL` cells are derived deterministically: `[issueUrl, linkedPrs, liveStatus, ciStatus, verifiedSha, traceabilityStatus, lastSynced]`. Source health requires the common POL-GLOBAL categories scoped to the issue/release and classified as required, applicable and normative; Evidence is also required once created or when evaluating completion. Optional inapplicable sources do not block reconciliation. Unavailable or stale CI or governance sources report `Stale — source unavailable` distinct from observed CI failures (`Failing`) and preserve the last verified SHA (`AJ`) and unavailable `AF`/`AG` metadata. A fresh passing CI result alone cannot advance `AJ` while governance or issue/PR metadata is unavailable.
+
+## Serialization, verification, and dry-run default
+
+`reconcile(adapter, options)` defaults to dry-run (`dryRun !== false` or `writeEnabled !== true`) and skips writes (`changed: false`) when `AF:AK` (`0..5`) already match `row.values[0..5]`. Concurrent calls sharing an adapter serialize in strict FIFO order via a `WeakMap` queue whose lock always releases in `finally`.
+
+Before each bounded `AF:AL` write, `reconcile` snapshots `expectedValues`, passes a cloned `values` array to `adapter.write`, and re-reads target identity, `rowNumber`, and `revision`; after `write`, it reads back identity and all seven values against `expectedValues` (`READBACK_MISMATCH` on drift). On `AMBIGUOUS` or `TRANSIENT` errors, readback runs before retrying so already-committed writes return without duplicate writes. `CONFLICT` retries recompute all seven cells from fresh row state within `maxAttempts` before returning `REVISION_CONFLICT`, using bounded exponential backoff (`baseDelayMs`, `maxDelayMs`). Live Google Sheets trial writes remain Not Run.

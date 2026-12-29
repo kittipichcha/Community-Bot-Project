@@ -1,0 +1,362 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Synthetic governance snapshot",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "repository",
+    "release",
+    "sourceRevisions",
+    "sources",
+    "records",
+    "issues",
+    "tests",
+    "evidence",
+    "apiCrosswalk",
+    "figures",
+    "designs",
+    "acceptance"
+  ],
+  "properties": {
+    "sourceRevisions": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/identified"
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/identified"
+      }
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/identified"
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/identified"
+          }
+        ],
+        "properties": {
+          "issueId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "testId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "requirementIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha": {
+            "type": "string",
+            "pattern": "^([a-fA-F0-9]{40}|[a-fA-F0-9]{64})$"
+          },
+          "date": {
+            "type": "string"
+          },
+          "executedAt": {
+            "type": "string"
+          },
+          "approved": {
+            "type": "boolean"
+          },
+          "integration": {
+            "type": "boolean"
+          },
+          "approval": {
+            "type": "object",
+            "required": [
+              "actor",
+              "sha",
+              "at",
+              "sourceId"
+            ],
+            "properties": {
+              "actor": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha": {
+                "type": "string",
+                "pattern": "^([a-fA-F0-9]{40}|[a-fA-F0-9]{64})$"
+              },
+              "at": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sourceId": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "apiCrosswalk": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/identified"
+      }
+    },
+    "figures": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/identified"
+      }
+    },
+    "designs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/identified"
+      }
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+    },
+    "release": {
+      "type": "string",
+      "minLength": 1
+    },
+    "acceptance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "planningId"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "planningId": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "identified": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "locator": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "resourceId",
+            "tabId",
+            "headingId"
+          ],
+          "properties": {
+            "kind": {
+              "const": "docs"
+            },
+            "resourceId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tabId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "headingId": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "resourceId",
+            "sheet",
+            "range"
+          ],
+          "properties": {
+            "kind": {
+              "const": "sheets"
+            },
+            "resourceId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sheet": {
+              "type": "string",
+              "minLength": 1
+            },
+            "range": {
+              "type": "string",
+              "pattern": "^[A-Z]{1,3}[1-9][0-9]*:[A-Z]{1,3}[1-9][0-9]*$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "repository",
+            "path",
+            "revision"
+          ],
+          "properties": {
+            "kind": {
+              "const": "repository"
+            },
+            "repository": {
+              "type": "string",
+              "minLength": 1
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "revision": {
+              "type": "string",
+              "pattern": "^([a-fA-F0-9]{40}|[a-fA-F0-9]{64})$"
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "id",
+        "category",
+        "planningId",
+        "release",
+        "applicable"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1
+        },
+        "planningId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "release": {
+          "type": "string",
+          "minLength": 1
+        },
+        "applicable": {
+          "type": "boolean"
+        },
+        "access": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "referenceOnly": {
+          "type": "boolean"
+        },
+        "resolvedIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "expectedLocator": {
+          "$ref": "#/$defs/locator"
+        },
+        "locator": {
+          "$ref": "#/$defs/locator"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "applicable": {
+                "const": true
+              }
+            },
+            "required": [
+              "applicable"
+            ]
+          },
+          "then": {
+            "required": [
+              "access",
+              "revision",
+              "referenceOnly",
+              "resolvedIds",
+              "expectedLocator",
+              "locator"
+            ],
+            "properties": {
+              "access": {
+                "const": "ok"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
