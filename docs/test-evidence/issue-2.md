@@ -32,10 +32,18 @@ An independent Red test-author subagent authored the initial `23` tests prior to
 | 18 | `npm run contracts:check`, `npm run build`, `npm run check:env`, `git diff --check`, and full `npm test` (post-fix verification of final worktree) | All exit 0 (`tests 70 \| pass 70 \| fail 0 \| duration_ms 72571.195`; 35 bootstrap + 35 contract acceptance tests). |
 | 19 | `npm run contracts:check` and `node --test tests/contracts.acceptance.test.mjs` on committed source SHA `d682d199723b643c08c90c3f5c1bf34862220f1dc9d2eb1e036c706673787dd9` (2026-12-23; the local feature commits were rebuilt after correcting a `$ref` typo in `platform.schema.json` found by `contracts:check`) | Both exit 0 (`tests 35 \| pass 35 \| fail 0`). |
 
+## Current-branch verification (2026-12-27)
+
+At source revision `cda20a67153af99d1becbd04dbfd476d08bfd2470b5de6cf947f98937c86dd86`, `npm run contracts:check`, `npm run build`, `npm run check:env`, and `npm test` each exited 0. The workspace suite passed 70/70 tests (35 bootstrap and 35 contract). The Repomix security check detected no suspicious files. These results are prepared for user review and do not change the canonical test limits below.
+
+- `I2-AC1`: contract drift/validation, build, and the contract acceptance tests in `npm test`.
+- `I2-AC2`: contract validation and the security and negative boundary acceptance tests in `npm test`.
+- `I2-AC3`: traceability-anchor acceptance test in `npm test`; documentation scope and limits are recorded here and in the test mapping.
+
 ## Honest limits and unexecuted checks (`BR-12`)
 
 - **Live HTTP server / DB runtime tests:** **Not Run** in Issue #2. Contract and validator tests exercise `packages/contracts`, `packages/shared-types`, `packages/shared-config`, and `agent_worker.contracts` directly; live HTTP middleware, auth/session/CSRF, rate limiting, and database persistence remain owned by `#8/#9/#14/#15/#30/#31/#44/#83`. Issue #1's `apps/api/src/main.ts` `/health/live` scaffold response was intentionally left untouched for `#63–#65/#81`.
 - **Docker image rebuild (`docker compose build`):** **Not Run** in Issue #2 (`docker compose config --quiet` passed inside `npm test`).
-- **CI workflow gates (`TC-OPS-002-S01..S05`):** **Not Run** (owned by `#3/#5`).
-- **Traceability checker (`TC-DOC-001-S01..S06`):** **Not Run** (owned by `#6`).
+- **CI workflow gates (`TC-OPS-002-S01..S05`):** **Not Run** (S01–S03 owned by `#3`; S04–S05 owned by `#4`).
+- **Traceability checker (`TC-DOC-001-S01..S06`):** **Not Run** (owned by `#4`).
 - **P3B A2A scope (`TC-CONTRACT-002` P3B):** **Not Run** (owned by `#135`).

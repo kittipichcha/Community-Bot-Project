@@ -1,0 +1,38 @@
+name: Implementation
+description: Trace an implementation to its sources and acceptance criteria
+title: ""
+body:
+  - type: textarea
+    id: story
+    attributes:
+      label: User story
+    validations:
+      required: true
+  - type: textarea
+    id: assumptions
+    attributes:
+      label: Assumptions
+  - type: textarea
+    id: definition-of-done
+    attributes:
+      label: Definition of Done
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Source IDs, locators and revisions
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria, requirement, test and evidence IDs
+    validations:
+      required: true
+  - type: textarea
+    id: delivery
+    attributes:
+      label: Dependencies, module owner, workstream, wave and release gates
+    validations:
+      required: true
