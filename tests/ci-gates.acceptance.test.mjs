@@ -739,7 +739,8 @@ test('I3-AC1: clean repository checkout passes all positive CI gates programmati
 
   const migRes = checkMigrations({ rootDir: repoRoot });
   assert.equal(migRes.ok, true, formatResultDiag(migRes));
-  assert.equal(migRes.status, 'NO_MIGRATIONS_YET');
+  assert.equal(migRes.status, 'VERIFIED');
+  assert.equal(migRes.cleanInstallChecked, true);
   assert.deepEqual(migRes.errors, []);
 
   const depRes = scanDependencies({ rootDir: repoRoot });
