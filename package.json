@@ -6,6 +6,7 @@
     "packages/*"
   ],
   "scripts": {
+    "postinstall": "npm run prisma:generate -w @community-bot/api",
     "build": "npm run build --workspaces --if-present",
     "test": "node --test tests/*.test.mjs",
     "check:env": "node packages/shared-config/check.js",

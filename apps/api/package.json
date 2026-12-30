@@ -1,1 +1,24 @@
-{"name":"@community-bot/api","private":true,"scripts":{"build":"tsc"},"dependencies":{"@nestjs/common":"^12.7.3","@nestjs/core":"^12.7.3","@nestjs/platform-express":"^12.7.3","reflect-metadata":"^0.2.2","rxjs":"^7.8.1","@community-bot/shared-config":"*"},"devDependencies":{"typescript":"^5.7.0","@types/node":"^22.0.0"}}
+{
+  "name": "@community-bot/api",
+  "private": true,
+  "scripts": {
+    "build": "prisma generate && tsc",
+    "prisma:generate": "prisma generate",
+    "prisma:validate": "prisma validate",
+    "prisma:migrate:deploy": "prisma migrate deploy"
+  },
+  "dependencies": {
+    "@community-bot/shared-config": "*",
+    "@nestjs/common": "^12.7.3",
+    "@nestjs/core": "^12.7.3",
+    "@nestjs/platform-express": "^12.7.3",
+    "@prisma/client": "6.12.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "prisma": "6.12.0",
+    "typescript": "^5.7.0"
+  }
+}
