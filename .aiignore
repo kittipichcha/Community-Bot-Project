@@ -1,0 +1,17 @@
+# Production environment and secret files
+.env
+.env.prod
+.env.prd
+.env.production
+.env.production.*
+.env.local
+.env.*.local
+
+# Private keys, certificates, and credential files
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*credentials*.json
+*service-account*.json
