@@ -159,7 +159,7 @@ export interface CredentialRefRecord {
 export interface StorageProfileRecord {
   id: string;
   tenantId: string;
-  location: StorageLocation;
+  location: StorageLocation | null;
   status: StorageStatus;
   createdAt: string;
   updatedAt: string;

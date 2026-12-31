@@ -1,0 +1,107 @@
+# Issue #12 (Planning #6) Test Evidence
+
+- **Captured UTC:** `2026-12-31T10:53:00Z`
+- **Worktree:** `.worktrees/issue-12` (`c:\Users\kitti\Community-Bot-Project\.worktrees\issue-12`)
+- **Branch:** `feat/12-control-plane-storage`
+- **Tracked Baseline HEAD SHA:** `90365ba0e09677d0034d3bbbed4aef3c07c3729672cb8c78ce1d68da4ce8d775`
+- **Workflow:** `W4` (owner one-issue experiment; normal risk class `W3` — genuine Red-Green, isolated DB harness, fresh independent read-only review)
+- **Requirements in Scope:** `FR-STORE-01`, `FR-STORE-02`, `FR-DATA-02`
+- **Tests in Scope:** `TC-API-000` (`S01..S09` schema/repo), `TC-STOR-001` (`S01..S07` repo/role), `TC-CKPT-001` (`S01..S07` physical/release boundaries), `TC-DATA-002` (`S01..S05`), `TC-DATA-003`, `TC-API-014` (repository-level), `TC-API-049` (repository-level)
+- **Red Baseline Evidence:** [issue-12-red.md](issue-12-red.md)
+
+## Authoritative Sources Verified
+
+1. **Google Sheet (`1ME024_gIGHFKa2Y0_rXIrqSl0q8axxbwNxYu57gCR8Q`):**
+   - `Implementation Issues!A7:AL7`, `Agent Context Mapping!A7:T7`, `Requirements!A39:L41`
+   - `Tests!A6:AB6`, `Tests!A73:AB76`, `Tests!A80:AB80`, `Tests!A83:AB83`, `Tests!A339:AB347`, `Tests!A395:AB413`
+   - `Evidence!A6:Q6`, `Evidence!A73:Q76`, `Evidence!A80:Q80`, `Evidence!A83:Q83`, `Evidence!A339:Q347`, `Evidence!A395:Q413`
+   - Confirmed prerequisites `#2` and `#5` Done; `#29` owns storage HTTP/CSRF/controllers (`API-014`, `API-048`, `API-049`), `#6` owns repository behavior and migrations, `#7` owns app-data tables/retention, `#8` owns volatile privacy and checkpoint adapter runtime.
+2. **Google Doc (`1IBk94Bv_hGgs3iOWsoos_8Xq-nukPHN5osZ7oyIge_4`):**
+   - Tab `t.g1svgqoo652y` (`04 Database Specification`: Approach B, entity inventory, `requests.origin_principal_type` owner-approved `USER` + local `BOT` only, `action_execution_ledger` `SYSTEM_AUTHORIZED` + `SYSTEM_EVENT`, `oauth_login_transactions`, `form_sessions` / `form_invitations`, `storage_profiles`, `checkpoint_profiles`)
+   - Tab `t.clhl64lzcvie` (`10 Security and Operations`: `WF-03`, `WF-04`, `C01-C11`, `C05`)
+   - Tab `t.8v0sstaltivz` (`12 Storage & Data Deletion`: `API-014`, `API-048`, `API-049`)
+   - Tab `t.4k1rehxzguta` (`FX-05 — Storage, Privacy, Retention`)
+3. **Repository Baseline (`90365ba0`):**
+   - `apps/api/prisma/migrations/0001_p0_identity_bots_sessions/migration.sql` (immutable SHA256 `2C8D724BAAE2BAB81F0CC8978EB352215D140DD8CDF86B8D96F21D2DB52D1CB9`)
+   - `scripts/ci/p0-physical-schema.manifest.json`, `scripts/ci/check-migrations.mjs`, `packages/shared-types/src/index.ts`, `packages/contracts/openapi/components.json`, `apps/api/src/identity/*`
+
+## Canonical P0 Control-Plane Inventory & Allowed/Denied Matrix
+
+| Store / Group | Allowed in Clean P0 (`0001` + `0002`) | Explicitly Denied / Omitted in P0 (Source Locator) |
+| --- | --- | --- |
+| `control_plane` (31 tables, default schema) | `tenants`, `users`, `platform_identities`, `platform_application_installations`, `bots`, `sessions`, `bot_memberships`, `member_notice_deliveries`, `history_consent`, `form_invitations`, `storage_profiles`, `checkpoint_profiles`, `credential_refs`, `connected_accounts`, `linked_account_grants`, `model_catalog`, `bot_model_settings`, `bot_setup_grants`, `requests`, `action_execution_ledger`, `security_audit`, `web_sessions`, `oauth_login_transactions`, `form_sessions`, `tracing_config`, `bot_deletion_jobs`, `data_erasure_jobs`, `quota_buckets`, `quota_reservations`, `usage_records`, `notification_outbox` (`t.g1svgqoo652y`, `p0-physical-schema.manifest.json`) | Legacy `messages`, `task_payloads`; P1 `account_tool_links`, `tool_grants`, `session_sensitive_consents`, `approval_records`, `approval_proposals`, `trigger_registry`, `trigger_action_policies`, `trigger_definitions`, `people`, `bot_person_links`, `person_platform_identities`; P2 `bot_connection_requests`, `bot_connection_grants`, `connector_registrations`, `message_destinations`, `transaction_tickets`; P3 `agent_services`, `agent_endpoints`, `bot_agent_routes`, `agent_connections`, `agent_setup_sessions`, `agent_verification_attempts`, `agent_conversation_links`, `a2a_task_correlations`, `agent_event_subscriptions`, `agent_event_deliveries`, `bot_agent_presets`; P4 `line_elections*` |
+| `app_data` logical schema | Empty `CREATE SCHEMA IF NOT EXISTS app_data` namespace isolation; zero physical cross-store FKs (`t.g1svgqoo652y` Approach B, `FR-STORE-01`) | App-data tables (`application_logs`, `error_reports`, `bot_artifacts`) & retention runtime owned by `#7` |
+| `storage_profiles` & `checkpoint_profiles` | `managed_selected` (default `false`), nullable `location` (`NULL` when `managed_selected = false`, `HOSTED` when selected), `db_provider = 'POSTGRESQL'`, `connection_mode = 'MANAGED'`, `revision >= 0`; `checkpoint_profiles` `enabled = false`, `status = 'OFF'`, `mode = 'OFF' | 'METADATA_ONLY'`, `backend = 'POSTGRESQL'`, `placement = 'SHARED_APP_SCHEMA' | 'DEDICATED'`, `consent_revision >= 0` (`> 0` when enabled), `consent_at IS NULL` when `enabled = false`, `retention_seconds` (`t.g1svgqoo652y`, `API-014`/`API-049`) | `checkpoint_profiles.connector_id` (P3A), `FULL_CONTENT` enum/mode (P3A), `USER_CLOUD`/`USER_LOCAL` positive selection, silent fallback, DB URIs/secrets in DTOs |
+| `oauth_login_transactions` & `form_sessions` | `oauth_login_transactions` (`state_hash` PK, `browser_binding_hash`, `purpose`, `continuation_ref`, `pkce_verifier_ciphertext` cleared atomically on `consumed_at`, `chk_oauth_tx_tenant_scope` requiring `tenant_id` whenever `installation_id` or `bot_id` is present, `expected_user_id` required for `CONNECTED_ACCOUNT_LINK`); `form_sessions` bound to `web_sessions(id, user_id)`, `user_id`, `tenant_id`, `installation_id`, `bot_id`, `P0FormAction` (6 P0 actions), `idle_expires_at > created_at AND idle_expires_at <= absolute_expires_at`, `captured_grant_revision`, `expected_config_revision`, bidirectional `invitation_ref` check for `HISTORY_CONSENT` (`C01-C11`, `t.g1svgqoo652y`) | `transaction_tickets` table & `form_sessions.ticket_id` / `transaction_ticket_id`; P1+ form actions (`APPROVAL`, `TRIGGER_POLICY`, `BOT_CONNECTION`, etc.) |
+| `requests`, `action_execution_ledger`, `bot_deletion_jobs`, `data_erasure_jobs` | `requests`: `session_type = 'CONVERSATION'`, `execution_mode_snapshot = 'SIMPLE'`, `P0OriginPrincipalType = 'USER' | 'BOT'` (verified local `origin_bot_id = bot_id`, strict rejection of non-null `origin_bot_id` on `USER` origin), `P0RequestStatus` (11 P0 states); `action_execution_ledger`: `P0AuthorizationSource = 'SYSTEM_AUTHORIZED'`, `P0ActionOriginType = 'REQUEST' | 'SYSTEM_EVENT'` (`SYSTEM_EVENT` requires `request_id IS NULL`), scoped `UNIQUE(tenant_id, bot_id, idempotency_key)`; `bot_deletion_jobs` & `data_erasure_jobs`: tenant-scoped `UNIQUE(tenant_id, idempotency_key)` (`t.g1svgqoo652y` + Owner Decision) | `requests.origin_principal_type = 'SERVICE'` (P3B), `WAITING_APPROVAL` (P1), cross-tenant global `idempotency_key` uniques on `action_execution_ledger`/`bot_deletion_jobs`/`data_erasure_jobs`, `requests.connection_grant_id`/`destination_ref`/`parent_request_ref`/`preset_revision`, `sessions.caller_service_id`/`connection_ref`/`connection_grant_id`/`route_revision`, `action_execution_ledger.approval_id`/`policy_id`/`policy_revision` |
+
+## Independent Review Remediation Summary
+
+### Round 1 (`B-01`–`B-07`, `NB-02`–`NB-05`, `NB-08`)
+1. **`B-01` (`FundingSource` parity):** Removed `'BYOK'` from `CREATE TYPE "FundingSource"` in `0002` so SQL matches `schema.prisma` (`PROJECT_FUNDED` only); added Prisma-vs-SQL enum parity assertions in `I12-S03`.
+2. **`B-02` (`oauth_login_transactions` scope):** Added `chk_oauth_tx_tenant_scope` in `0002` and validated `installationId`/`botId`/`tenantId`/`bot.platformInstallationId`/bot status/`ACTIVE` `expectedUserId` in `createOAuthTransactionAtomic` (`I12-R05`).
+3. **`B-03` (`form_sessions` binding & revalidation):** Strengthened `chk_form_sessions_expiry` and bidirectional `chk_form_sessions_invitation_action` in `0002`; enforced live `bot.configRevision` and active actor/tenant/install/bot/membership/invitation checks in `createFormSessionAtomic` & `authorizeFormSessionAtomic` (`I12-R06`).
+4. **`B-04` (`requests` & `action_execution_ledger` scoping & concurrency):** Removed global `UNIQUE` on `action_execution_ledger.idempotency_key`; retained scoped `UNIQUE(tenant_id, bot_id, idempotency_key)`, added `SELECT ... FOR UPDATE`, active scope/deadline/origin validation, and `createMany({ skipDuplicates: true })` + `findUniqueOrThrow` convergence (`I12-R07`, `I12-DB03`).
+5. **`B-05` (`APP_DB` credential custody & honest disable audit):** Validated `APP_DB` credential purpose/expiry, separated `null` clear vs `undefined` preserve, and emitted `'CHECKPOINT_DISABLED_AND_FENCED'` vs `'CHECKPOINT_DISABLED_PURGE_PENDING'` (`I12-R04`).
+6. **`B-06` (Store-role isolation):** Enforced `assertControlPlaneStoreRole(role)` across all control-plane methods in `PrismaStorageRepository` & `StorageRouter`; added `apps/api/src/storage/pg-store-roles.ts`.
+7. **`B-07` (`storage_profiles` unselected state):** Updated `installDiscordApplicationAtomic` and `StorageProfileRecord` so `managedSelected: false` stores `location: null`; added backfill + `chk_storage_profiles_p0_state` in `0002`.
+8. **`NB-02`–`NB-05`, `NB-08`:** Required `managedSelected: true` for `SHARED_APP_SCHEMA`, expanded `PROHIBITED_CONTENT_KEYS` + URI regex, restricted `managedSelected` `bot.status` transition to `PENDING_STORAGE -> READY` only, tightened `chk_checkpoint_profiles_p0_state`, and synced `docs/tests.md`.
+
+### Round 2 (`R2-B01`, `R2-B02`, `NB-01`, `NB-07`)
+1. **`R2-B01` (Tenant-scoped job idempotency & full `@unique`/`@@unique` parity):** Removed bare `@unique` from `BotDeletionJob.idempotencyKey` and `DataErasureJob.idempotencyKey` in `apps/api/prisma/schema.prisma`, added `@@unique([tenantId, idempotencyKey])` on both models plus `uq_bot_deletion_jobs_tenant_idem` / `uq_data_erasure_jobs_tenant_idem` in `0002_p0_control_plane_storage/migration.sql`, and added a comprehensive Prisma↔SQL `@unique`/`@@unique` parity check across all 31 canonical P0 models in `tests/storage-schema-migration.acceptance.test.mjs` (`I12-S03`).
+2. **`R2-B02` (Disposable app-data schema & 4-direction `SET LOCAL ROLE` cleanup):** Updated `I12-DB02` in `tests/storage-prisma-db.integration.test.mjs` to bootstrap a disposable `${schemaName}_app_data` schema, verify all 4 bidirectional allow/deny paths across `cpRole` and `appRole` in separate transactions (`cpRole` allowed on `control_plane`, `cpRole` denied `42501` on `*_app_data`, `appRole` denied `42501` on `control_plane`, `appRole` allowed on `*_app_data`), and clean up the disposable schema + cluster roles in `finally`.
+3. **`NB-01` (Scoped session row lock):** Scoped `admitRequestAtomic` `SELECT id FROM sessions ... FOR UPDATE` in `apps/api/src/storage/prisma-storage-repository.ts` to `id = ${sessionId}::uuid AND tenant_id = ${tenantId}::uuid AND bot_id = ${botId}::uuid`.
+4. **`NB-07` (Raw SQL DB `CHECK` & cross-tenant idempotency probes):** Added explicit raw SQL probes in `I12-DB03` verifying `chk_oauth_tx_tenant_scope`, `chk_form_sessions_expiry`, `chk_form_sessions_invitation_action`, `chk_storage_profiles_p0_state`, `chk_checkpoint_profiles_p0_state`, cross-tenant `idempotency_key` reuse across Tenant A and Tenant B, and same-tenant+bot collision on `uq_action_ledger_tenant_bot_idem`.
+
+### Round 3 (`R3-B01`, `NB-R3-01`)
+1. **`R3-B01` (`form_sessions` raw SQL probe column fix):** Renamed `id` to `form_session_id` in both `form_sessions` `INSERT` probes (`I12-DB03`) to match `0002` DDL (`form_session_id UUID PRIMARY KEY`).
+2. **`NB-R3-01` (Prisma `42501` SQLSTATE check):** Added `err?.meta?.code === '42501'` check alongside `err?.code === '42501'` and `'permission denied'` in `I12-DB02`.
+
+## Requirement-to-Test Mapping & Scope Boundaries
+
+| Requirement / Test ID | Mapping | Status | Scope Limits / Deferred Boundaries |
+| --- | --- | --- | --- |
+| `FR-STORE-01`, `TC-STOR-001-S01..S07` | `I12-S02..S04`, `I12-R01..R04`, `I12-DB01..DB03` | **Partial (Static & Repository PASS; Live DB Not Run)** | Static schema/migration (`I12-S02..S04`, `npm run ci:migrations`) and repository/router (`I12-R01..R04`) pass. `I12-DB01..DB03` authored and syntax-checked; live PostgreSQL execution Not Run without `.env.test` / `TEST_DATABASE_URL`. `#29` owns HTTP/CSRF; `#7` owns app-data repo; P3A BYO deferred. |
+| `FR-STORE-02`, `TC-CKPT-001-S01..S07` | `I12-S03`, `I12-R02..R04`, `I12-DB03` | **Partial (Static & Repository PASS; Live DB / Runtime Not Run)** | Static P0 enum/check boundaries (`OFF`/`METADATA_ONLY`, `POSTGRESQL`, no `FULL_CONTENT`) and repository consent/disable-fence (`I12-R02`, `I12-R03`) pass. `#8` owns LangGraph `PostgresSaver` runtime, resume/recovery, and purge execution. |
+| `FR-DATA-02`, `TC-DATA-002-S01..S05`, `TC-DATA-003` | `I12-S03`, `I12-R07`, `I12-DB02..DB04` | **Partial (Static & Repository PASS; Runtime Not Run)** | Static exclusion of legacy content & P1+ tables, `assertNoProhibitedPayload`, and `usage_records` `PROJECT_FUNDED` check constraint verified. `#7`/`#8` own retention purge jobs and runtime backup/restore verification. |
+| `TC-API-000-S01..S09` | `I12-S01..S05`, `npm run ci:contracts`, `tests/contracts.acceptance.test.mjs`, `tests/identity-session-scope.acceptance.test.mjs` | **Partial (`S09` & Contract Suites PASS)** | P0 schema & contract inventory verified (`35/35` contracts, `22/22` identity/session). Live HTTP route/CSRF/middleware (`S01..S08`) owned by `#29` and other route owners. |
+| `TC-API-014`, `TC-API-049` (repository-level only) | `I12-R01..R04`, `I12-DB03` | **Partial (Repository PASS; Live DB & `#29` HTTP Not Run)** | Repository-level DTO/consent/revision/no-fallback contracts verified (`I12-R01..R04`). Live DB (`I12-DB03`) awaits `.env.test`; full HTTP/CSRF/controller endpoints owned by `#29`. |
+
+## Executed Command Ledger (After Final R2 Remediation Edit)
+
+| Order | Command | Result | Observed Output / Notes |
+| --- | --- | --- | --- |
+| 1 | `npm exec -w @community-bot/api -- prisma validate` | **PASS (Exit 0)** | `The schema at prisma\schema.prisma is valid 🚀` (**0 warnings, 0 errors**) |
+| 2 | `npm run build` | **PASS (Exit 0)** | Built `@community-bot/api` (`prisma generate` v6.12.0 + `tsc`), `@community-bot/web` (`tsc --noEmit && vite build`), `@community-bot/shared-types` (`tsc`) |
+| 3 | `node --test tests/storage-schema-migration.acceptance.test.mjs tests/storage-repository.acceptance.test.mjs tests/contracts.acceptance.test.mjs tests/ci-gates.acceptance.test.mjs tests/identity-session-scope.acceptance.test.mjs` | **PASS (Exit 0)** | `tests 89 | pass 89 | fail 0 | skipped 0` (`5` schema/migration + `7` repository + `35` contracts + `20` ci-gates + `22` identity-session-scope) |
+| 4 | `npm run ci:check` | **PASS (Exit 0)** | All 6 CI gates passed (`ci:format`, `ci:scan:deps`, `ci:scan:secrets`, `ci:contracts`, `ci:migrations`, `ci:types-build`) |
+| 5 | `git diff --check` | **PASS (Exit 0)** | Zero whitespace, EOF, or conflict marker issues |
+| 6 | `node --check tests/storage-prisma-db.integration.test.mjs` (`I12-DB01..DB04`) | **Not Run (DB); Syntax PASS (Exit 0)** | Dedicated `.env.test` / `TEST_DATABASE_URL` (`community_bot_test`) unavailable in worktree |
+
+## Owner Terminal Verification Command (Live PostgreSQL DB Harness)
+
+Run from `c:\Users\kitti\Community-Bot-Project\.worktrees\issue-12` (with `.env.test` or `TEST_DATABASE_URL` targeting dedicated local `postgresql://...@localhost:5432/community_bot_test`):
+
+```powershell
+node --test --test-concurrency=1 tests/storage-prisma-db.integration.test.mjs
+```
+
+## Artifact Checksums (SHA256)
+
+- `apps/api/prisma/migrations/0001_p0_identity_bots_sessions/migration.sql` (**IMMUTABLE**): `2C8D724BAAE2BAB81F0CC8978EB352215D140DD8CDF86B8D96F21D2DB52D1CB9`
+- `apps/api/prisma/migrations/0002_p0_control_plane_storage/migration.sql`: `55201429E873F72A4C865AB80F56432F8B5F4C187F98B4AD88C1B0CB8662EAB7`
+- `apps/api/prisma/schema.prisma`: `3794DA288FA7E33DD4500752D07BE1501D417B6DED425B516AB53CA524F86B2F`
+- `apps/api/src/identity/prisma-repository.ts`: `0063B8A436ABF1B86D96A17D065913374CFD0FC727B0861B3141E9866D21FA95`
+- `apps/api/src/identity/types.ts`: `C5E34EF12D35FD8F7204954902F844108B851A3BEDAA7F9545A08860C03DE174`
+- `apps/api/src/storage/types.ts`: `67E99CCF38681E051F1172CD6610491BB322EE1586FD6A9B6FDDD1A0034C47A8`
+- `apps/api/src/storage/validator.ts`: `9006F2E26ECA840894384C1797FBD361A1EC18CBBD3C8BC31130ADFB6F65C994`
+- `apps/api/src/storage/pg-store-roles.ts`: `EB432A07237A89972FB7E6A8BD9E855A5B29D7F768172B1702133C6DDFC98766`
+- `apps/api/src/storage/prisma-storage-repository.ts`: `5DD83D54B7154A898F8DA3DF9FAFFBA86CCED5D55D60B11EA4B2601FFA43C499`
+- `apps/api/src/storage/storage-router.ts`: `91CA54C23D79F0A4574CDEDEDEA30495B470428CA61303C8463EF2F1CE0709D8`
+- `apps/api/src/storage/in-memory-adapter.ts`: `A7B40774B1AA789640408C34F5E00A5604E5AC9A54AD3CC1C3F61AD8C0825E26`
+- `apps/api/src/storage/index.ts`: `514918C57387A8605DA4B21925E63A211D9B4326F2F3D5F5AE0865D8D572A409`
+- `tests/fixtures/p1-upgrade-rehearsal.mjs`: `B4BC32B24CE8A5801478C4C7FFCC451F867BB7D757A457083FFE19ABD6CB58EE`
+- `tests/storage-schema-migration.acceptance.test.mjs`: `8E5C2E14A066CCFC85FD567233A02EF5CE85E4F99CD300557B657CBE6E6C7202`
+- `tests/storage-repository.acceptance.test.mjs`: `B4D90AD0A76048B15ABBA8D2C1E82F6900EB2334261253B6A93FB2E3DFE18335`
+- `tests/storage-prisma-db.integration.test.mjs`: `ED21BE3A61CDA286852BF02A20AFF99CF28BAD0C52ECF9B4F729B6D9E17984A8`
+- `docs/test-evidence/issue-12-red.md`: `481884EF23A304CE3602F9F06925DBCA22EE259DE815C1D50C20786DFEDE0865`

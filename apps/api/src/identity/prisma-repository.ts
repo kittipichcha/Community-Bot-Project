@@ -149,7 +149,8 @@ export class PrismaControlPlaneRepository {
         data: {
           id: randomUUID(),
           tenantId: tenant.id,
-          location: 'HOSTED',
+          managedSelected: false,
+          location: null,
           status: 'PENDING',
         },
       });
