@@ -468,21 +468,23 @@ export class PrismaControlPlaneRepository {
         throw new IdentityError(403, 'INSTALLATION_INACTIVE', 'Installation is not active.');
       }
 
-      const existing = await tx.session.findUnique({
-        where: {
-          botId_platform_sourceKind_sourceRef: {
-            botId: bot.id,
-            platform: 'DISCORD',
-            sourceKind: input.sourceKind,
-            sourceRef: input.sourceRef,
-          },
+      const canonicalWhere = {
+        botId_platform_sourceKind_sourceRef: {
+          botId: bot.id,
+          platform: 'DISCORD',
+          sourceKind: input.sourceKind,
+          sourceRef: input.sourceRef,
         },
-      });
+      } satisfies Prisma.SessionWhereUniqueInput;
+      const existing = await tx.session.findUnique({ where: canonicalWhere });
       if (existing) {
         return { session: existing, created: false };
       }
 
-      const session = await tx.session.create({
+      // PostgreSQL waits for a conflicting insert to commit without aborting
+      // the losing transaction; its next ReadCommitted statement sees the winner.
+      const inserted = await tx.session.createMany({
+        skipDuplicates: true,
         data: {
           id: randomUUID(),
           botId: bot.id,
@@ -495,7 +497,10 @@ export class PrismaControlPlaneRepository {
           status: 'ACTIVE',
         },
       });
-      return { session, created: true };
-    });
+      // A collision on an unrelated unique key must not return a session
+      // from another scope or fabricate success when the canonical row is absent.
+      const session = await tx.session.findUniqueOrThrow({ where: canonicalWhere });
+      return { session, created: inserted.count === 1 };
+    }, { isolationLevel: 'ReadCommitted' });
   }
 }
