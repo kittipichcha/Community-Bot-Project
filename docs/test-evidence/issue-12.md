@@ -1,6 +1,6 @@
 # Issue #12 (Planning #6) Test Evidence
 
-- **Captured UTC:** `2026-12-31T10:53:00Z`
+- **Captured UTC:** `2026-12-31T11:15:00Z`
 - **Worktree:** `.worktrees/issue-12` (`c:\Users\kitti\Community-Bot-Project\.worktrees\issue-12`)
 - **Branch:** `feat/12-control-plane-storage`
 - **Tracked Baseline HEAD SHA:** `90365ba0e09677d0034d3bbbed4aef3c07c3729672cb8c78ce1d68da4ce8d775`
@@ -53,21 +53,22 @@
 3. **`NB-01` (Scoped session row lock):** Scoped `admitRequestAtomic` `SELECT id FROM sessions ... FOR UPDATE` in `apps/api/src/storage/prisma-storage-repository.ts` to `id = ${sessionId}::uuid AND tenant_id = ${tenantId}::uuid AND bot_id = ${botId}::uuid`.
 4. **`NB-07` (Raw SQL DB `CHECK` & cross-tenant idempotency probes):** Added explicit raw SQL probes in `I12-DB03` verifying `chk_oauth_tx_tenant_scope`, `chk_form_sessions_expiry`, `chk_form_sessions_invitation_action`, `chk_storage_profiles_p0_state`, `chk_checkpoint_profiles_p0_state`, cross-tenant `idempotency_key` reuse across Tenant A and Tenant B, and same-tenant+bot collision on `uq_action_ledger_tenant_bot_idem`.
 
-### Round 3 (`R3-B01`, `NB-R3-01`)
+### Round 3 (`R3-B01`, `NB-R3-01`) & Live PostgreSQL Execution
 1. **`R3-B01` (`form_sessions` raw SQL probe column fix):** Renamed `id` to `form_session_id` in both `form_sessions` `INSERT` probes (`I12-DB03`) to match `0002` DDL (`form_session_id UUID PRIMARY KEY`).
 2. **`NB-R3-01` (Prisma `42501` SQLSTATE check):** Added `err?.meta?.code === '42501'` check alongside `err?.code === '42501'` and `'permission denied'` in `I12-DB02`.
+3. **Live PostgreSQL `23505` matcher fix (`I12-DB03`):** First owner live run passed 3/4 (`I12-DB01`, `I12-DB02`, `I12-DB04`) and confirmed PostgreSQL rejected duplicate `(tenant_id, bot_id, idempotency_key)` with SQLSTATE `23505`, while Prisma's raw error formatted `(tenant_id, bot_id, idempotency_key)` instead of `uq_action_ledger_tenant_bot_idem`. Updated the assertion to strictly check both SQLSTATE `23505` and `(tenant_id, bot_id, idempotency_key)` / `uq_action_ledger_tenant_bot_idem`. Second owner live run passed **4/4** (`7973.9173ms`, 0 fail, 0 skip). Note: `I12-DB02` skipped its `CREATE ROLE` sub-probe because the test DB user lacked `CREATEROLE` (`INSUFFICIENT_ROLE_PRIVILEGE`).
 
 ## Requirement-to-Test Mapping & Scope Boundaries
 
 | Requirement / Test ID | Mapping | Status | Scope Limits / Deferred Boundaries |
 | --- | --- | --- | --- |
-| `FR-STORE-01`, `TC-STOR-001-S01..S07` | `I12-S02..S04`, `I12-R01..R04`, `I12-DB01..DB03` | **Partial (Static & Repository PASS; Live DB Not Run)** | Static schema/migration (`I12-S02..S04`, `npm run ci:migrations`) and repository/router (`I12-R01..R04`) pass. `I12-DB01..DB03` authored and syntax-checked; live PostgreSQL execution Not Run without `.env.test` / `TEST_DATABASE_URL`. `#29` owns HTTP/CSRF; `#7` owns app-data repo; P3A BYO deferred. |
-| `FR-STORE-02`, `TC-CKPT-001-S01..S07` | `I12-S03`, `I12-R02..R04`, `I12-DB03` | **Partial (Static & Repository PASS; Live DB / Runtime Not Run)** | Static P0 enum/check boundaries (`OFF`/`METADATA_ONLY`, `POSTGRESQL`, no `FULL_CONTENT`) and repository consent/disable-fence (`I12-R02`, `I12-R03`) pass. `#8` owns LangGraph `PostgresSaver` runtime, resume/recovery, and purge execution. |
-| `FR-DATA-02`, `TC-DATA-002-S01..S05`, `TC-DATA-003` | `I12-S03`, `I12-R07`, `I12-DB02..DB04` | **Partial (Static & Repository PASS; Runtime Not Run)** | Static exclusion of legacy content & P1+ tables, `assertNoProhibitedPayload`, and `usage_records` `PROJECT_FUNDED` check constraint verified. `#7`/`#8` own retention purge jobs and runtime backup/restore verification. |
-| `TC-API-000-S01..S09` | `I12-S01..S05`, `npm run ci:contracts`, `tests/contracts.acceptance.test.mjs`, `tests/identity-session-scope.acceptance.test.mjs` | **Partial (`S09` & Contract Suites PASS)** | P0 schema & contract inventory verified (`35/35` contracts, `22/22` identity/session). Live HTTP route/CSRF/middleware (`S01..S08`) owned by `#29` and other route owners. |
-| `TC-API-014`, `TC-API-049` (repository-level only) | `I12-R01..R04`, `I12-DB03` | **Partial (Repository PASS; Live DB & `#29` HTTP Not Run)** | Repository-level DTO/consent/revision/no-fallback contracts verified (`I12-R01..R04`). Live DB (`I12-DB03`) awaits `.env.test`; full HTTP/CSRF/controller endpoints owned by `#29`. |
+| `FR-STORE-01`, `TC-STOR-001-S01..S07` | `I12-S02..S04`, `I12-R01..R04`, `I12-DB01..DB03` | **Partial (Static, Repository & Live DB PASS; `CREATE ROLE` sub-probe & `#29`/`#7` Not Run)** | Static schema/migration (`I12-S02..S04`, `npm run ci:migrations`), repository/router (`I12-R01..R04`), and live PostgreSQL (`I12-DB01..DB03`) pass. `I12-DB02` `CREATE ROLE` sub-probe skipped (`INSUFFICIENT_ROLE_PRIVILEGE` on local test DB user). `#29` owns HTTP/CSRF; `#7` owns app-data repo; P3A BYO deferred. |
+| `FR-STORE-02`, `TC-CKPT-001-S01..S07` | `I12-S03`, `I12-R02..R04`, `I12-DB03` | **Partial (Static, Repository & Live DB PASS; `#8` Runtime Not Run)** | Static P0 enum/check boundaries (`OFF`/`METADATA_ONLY`, `POSTGRESQL`, no `FULL_CONTENT`), repository consent/disable-fence (`I12-R02`, `I12-R03`), and live DB (`I12-DB03`) pass. `#8` owns LangGraph `PostgresSaver` runtime, resume/recovery, and purge execution. |
+| `FR-DATA-02`, `TC-DATA-002-S01..S05`, `TC-DATA-003` | `I12-S03`, `I12-R07`, `I12-DB02..DB04` | **Partial (Static, Repository & Live DB PASS; `#7`/`#8` Runtime Not Run)** | Static exclusion of legacy content & P1+ tables, `assertNoProhibitedPayload`, `usage_records` `PROJECT_FUNDED` check constraint, and live DB legacy fence/P1 rehearsal (`I12-DB02..DB04`) verified. `#7`/`#8` own retention purge jobs and runtime backup/restore verification. |
+| `TC-API-000-S01..S09` | `I12-S01..S05`, `I12-DB01`, `npm run ci:contracts`, `tests/contracts.acceptance.test.mjs`, `tests/identity-session-scope.acceptance.test.mjs` | **Partial (`S09`, Live Clean P0 DB & Contract Suites PASS)** | P0 schema, live clean-install DB (`I12-DB01`), and contract inventory verified (`35/35` contracts, `22/22` identity/session). Live HTTP route/CSRF/middleware (`S01..S08`) owned by `#29` and other route owners. |
+| `TC-API-014`, `TC-API-049` (repository-level only) | `I12-R01..R04`, `I12-DB03` | **Partial (Repository & Live DB PASS; `#29` HTTP Deferred)** | Repository-level DTO/consent/revision/no-fallback contracts verified offline (`I12-R01..R04`) and against live PostgreSQL (`I12-DB03`). Full HTTP/CSRF/controller endpoints owned by `#29`. |
 
-## Executed Command Ledger (After Final R2 Remediation Edit)
+## Executed Command Ledger (After Final Edit)
 
 | Order | Command | Result | Observed Output / Notes |
 | --- | --- | --- | --- |
@@ -76,7 +77,7 @@
 | 3 | `node --test tests/storage-schema-migration.acceptance.test.mjs tests/storage-repository.acceptance.test.mjs tests/contracts.acceptance.test.mjs tests/ci-gates.acceptance.test.mjs tests/identity-session-scope.acceptance.test.mjs` | **PASS (Exit 0)** | `tests 89 | pass 89 | fail 0 | skipped 0` (`5` schema/migration + `7` repository + `35` contracts + `20` ci-gates + `22` identity-session-scope) |
 | 4 | `npm run ci:check` | **PASS (Exit 0)** | All 6 CI gates passed (`ci:format`, `ci:scan:deps`, `ci:scan:secrets`, `ci:contracts`, `ci:migrations`, `ci:types-build`) |
 | 5 | `git diff --check` | **PASS (Exit 0)** | Zero whitespace, EOF, or conflict marker issues |
-| 6 | `node --check tests/storage-prisma-db.integration.test.mjs` (`I12-DB01..DB04`) | **Not Run (DB); Syntax PASS (Exit 0)** | Dedicated `.env.test` / `TEST_DATABASE_URL` (`community_bot_test`) unavailable in worktree |
+| 6 | `node --test --test-concurrency=1 tests/storage-prisma-db.integration.test.mjs` (owner terminal, dedicated `community_bot_test`) | **PASS (4/4, Exit 0)** | `I12-DB01` (`2410.5ms`), `I12-DB02` (`1643.8ms`; `CREATE ROLE` sub-probe skipped due to `INSUFFICIENT_ROLE_PRIVILEGE`), `I12-DB03` (`2017.8ms`), `I12-DB04` (`1700.5ms`); total `7973.9ms`, `0` fail, `0` skipped |
 
 ## Owner Terminal Verification Command (Live PostgreSQL DB Harness)
 
@@ -103,5 +104,5 @@ node --test --test-concurrency=1 tests/storage-prisma-db.integration.test.mjs
 - `tests/fixtures/p1-upgrade-rehearsal.mjs`: `B4BC32B24CE8A5801478C4C7FFCC451F867BB7D757A457083FFE19ABD6CB58EE`
 - `tests/storage-schema-migration.acceptance.test.mjs`: `8E5C2E14A066CCFC85FD567233A02EF5CE85E4F99CD300557B657CBE6E6C7202`
 - `tests/storage-repository.acceptance.test.mjs`: `B4D90AD0A76048B15ABBA8D2C1E82F6900EB2334261253B6A93FB2E3DFE18335`
-- `tests/storage-prisma-db.integration.test.mjs`: `ED21BE3A61CDA286852BF02A20AFF99CF28BAD0C52ECF9B4F729B6D9E17984A8`
+- `tests/storage-prisma-db.integration.test.mjs`: `B83C3D27E4BE39910151FA05300D27C1D8AC5FB4B0D2A1C157DC1B9A242A4B11`
 - `docs/test-evidence/issue-12-red.md`: `481884EF23A304CE3602F9F06925DBCA22EE259DE815C1D50C20786DFEDE0865`

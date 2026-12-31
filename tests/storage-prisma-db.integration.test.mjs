@@ -612,7 +612,10 @@ test('I12-DB03: live PrismaStorageRepository transactional storage/checkpoint, O
           installA.bot.id,
           idemKey,
         ),
-      (err) => String(err?.message || '').includes('uq_action_ledger_tenant_bot_idem'),
+      (err) =>
+        (String(err?.meta?.code || '') === '23505' || String(err?.message || '').includes('23505')) &&
+        (String(err?.message || '').includes('uq_action_ledger_tenant_bot_idem') ||
+          String(err?.message || '').includes('(tenant_id, bot_id, idempotency_key)')),
     );
 
     // NB-07: Raw SQL DB CHECK constraint probes (OAuth scope, form_sessions expiry/invitation, storage/checkpoint state).
