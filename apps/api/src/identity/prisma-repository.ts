@@ -119,6 +119,7 @@ export class PrismaControlPlaneRepository {
         },
       });
 
+      const now = new Date();
       const installation = await tx.platformApplicationInstallation.create({
         data: {
           id: randomUUID(),
@@ -129,6 +130,9 @@ export class PrismaControlPlaneRepository {
           guildName: input.guildName,
           installedByUserId: installer.id,
           status: 'ACTIVE',
+          verifiedAt: now,
+          providerScopeKind: 'GUILD',
+          providerScopeRef: input.guildId,
         },
       });
 
@@ -149,7 +153,8 @@ export class PrismaControlPlaneRepository {
         data: {
           id: randomUUID(),
           tenantId: tenant.id,
-          location: 'HOSTED',
+          managedSelected: false,
+          location: null,
           status: 'PENDING',
         },
       });
@@ -210,6 +215,9 @@ export class PrismaControlPlaneRepository {
       if (!bot) {
         throw new IdentityError(403, 'CROSS_TENANT_ACCESS_DENIED', 'Scoped bot access denied.');
       }
+      if (bot.removedAt !== null || BLOCKED_BOT_STATUSES.has(bot.status)) {
+        throw new IdentityError(403, 'SCOPE_INACTIVE', 'Bot is not active.');
+      }
 
       return tx.botMembership.upsert({
         where: { botId_userId: { botId: input.botId, userId: input.userId } },
@@ -240,16 +248,22 @@ export class PrismaControlPlaneRepository {
       if (!actor || actor.status !== 'ACTIVE') {
         throw new IdentityError(403, 'USER_INACTIVE', 'Actor user is inactive.');
       }
-      if (!bot || !actorMembership || actorMembership.status !== 'ACTIVE' || actorMembership.tenantId !== input.tenantId) {
+      if (
+        !bot ||
+        !actorMembership ||
+        actorMembership.status !== 'ACTIVE' ||
+        actorMembership.leftAt !== null ||
+        actorMembership.tenantId !== input.tenantId
+      ) {
         throw new IdentityError(403, 'CROSS_TENANT_ACCESS_DENIED', 'Scoped bot access denied.');
       }
-      if (!tenant || tenant.status !== 'ACTIVE' || BLOCKED_BOT_STATUSES.has(bot.status)) {
+      if (!tenant || tenant.status !== 'ACTIVE' || BLOCKED_BOT_STATUSES.has(bot.status) || bot.removedAt !== null) {
         throw new IdentityError(403, 'SCOPE_INACTIVE', 'Tenant or bot is not eligible for setup grant.');
       }
       const installation = await tx.platformApplicationInstallation.findUnique({
         where: { id: bot.platformInstallationId },
       });
-      if (!installation || installation.status !== 'ACTIVE') {
+      if (!installation || installation.status !== 'ACTIVE' || installation.revokedAt !== null) {
         throw new IdentityError(403, 'INSTALLATION_INACTIVE', 'Installation is not active.');
       }
       if (actorMembership.role !== 'ADMIN') {
@@ -265,18 +279,34 @@ export class PrismaControlPlaneRepository {
       if (!grantee || grantee.status !== 'ACTIVE') {
         throw new IdentityError(403, 'USER_INACTIVE', 'Grantee user is inactive.');
       }
-      if (!granteeMembership || granteeMembership.status !== 'ACTIVE' || granteeMembership.tenantId !== input.tenantId) {
+      if (
+        !granteeMembership ||
+        granteeMembership.status !== 'ACTIVE' ||
+        granteeMembership.leftAt !== null ||
+        granteeMembership.tenantId !== input.tenantId
+      ) {
         throw new IdentityError(403, 'MEMBERSHIP_REQUIRED', 'Grantee must hold an active membership on this bot.');
       }
 
       const now = new Date();
+      const installationId = bot.platformInstallationId;
+      const prevGrant = await tx.botSetupGrant.findFirst({
+        where: {
+          tenantId: tenant.id,
+          installationId,
+          granteeUserId: grantee.id,
+        },
+        orderBy: { grantRevision: 'desc' },
+        select: { grantRevision: true },
+      });
+      const nextRevision = (prevGrant?.grantRevision ?? 0) + 1;
+
       await tx.botSetupGrant.updateMany({
         where: {
-          botId: bot.id,
           tenantId: tenant.id,
+          installationId,
           granteeUserId: grantee.id,
-          capability: 'community_bot.setup',
-          status: 'ACTIVE',
+          revokedAt: null,
         },
         data: {
           status: 'REVOKED',
@@ -290,11 +320,27 @@ export class PrismaControlPlaneRepository {
           id: randomUUID(),
           botId: bot.id,
           tenantId: tenant.id,
+          installationId,
           granteeUserId: grantee.id,
           grantedByUserId: actor.id,
           capability: 'community_bot.setup',
           status: 'ACTIVE',
+          grantRevision: nextRevision,
+          grantedAt: now,
           expiresAt: input.expiresAt ?? null,
+        },
+      });
+
+      await tx.formSession.updateMany({
+        where: {
+          tenantId: tenant.id,
+          installationId,
+          userId: grantee.id,
+          status: 'ACTIVE',
+          action: { not: 'HISTORY_CONSENT' },
+        },
+        data: {
+          status: 'REVOKED',
         },
       });
 
@@ -328,26 +374,54 @@ export class PrismaControlPlaneRepository {
       if (!actor || actor.status !== 'ACTIVE') {
         throw new IdentityError(403, 'USER_INACTIVE', 'Actor user is inactive.');
       }
-      if (!bot || !actorMembership || actorMembership.status !== 'ACTIVE' || actorMembership.tenantId !== input.tenantId) {
+      if (
+        !bot ||
+        !actorMembership ||
+        actorMembership.status !== 'ACTIVE' ||
+        actorMembership.leftAt !== null ||
+        actorMembership.tenantId !== input.tenantId
+      ) {
         throw new IdentityError(403, 'CROSS_TENANT_ACCESS_DENIED', 'Scoped bot access denied.');
+      }
+      if (bot.removedAt !== null || BLOCKED_BOT_STATUSES.has(bot.status)) {
+        throw new IdentityError(403, 'SCOPE_INACTIVE', 'Bot is not eligible for setup revocation.');
+      }
+      const installation = await tx.platformApplicationInstallation.findUnique({
+        where: { id: bot.platformInstallationId },
+      });
+      if (!installation || installation.status !== 'ACTIVE' || installation.revokedAt !== null) {
+        throw new IdentityError(403, 'INSTALLATION_INACTIVE', 'Installation is not active.');
       }
       if (actorMembership.role !== 'ADMIN') {
         throw new IdentityError(403, 'ADMIN_ROLE_REQUIRED', 'Only verified ADMIN may revoke setup permission.');
       }
 
       const now = new Date();
+      const installationId = bot.platformInstallationId;
       const updated = await tx.botSetupGrant.updateMany({
         where: {
-          botId: bot.id,
           tenantId: input.tenantId,
+          installationId,
           granteeUserId: input.granteeUserId,
-          capability: 'community_bot.setup',
-          status: 'ACTIVE',
+          revokedAt: null,
         },
         data: {
           status: 'REVOKED',
           revokedAt: now,
           revokedByUserId: actor.id,
+        },
+      });
+
+      await tx.formSession.updateMany({
+        where: {
+          tenantId: input.tenantId,
+          installationId,
+          userId: input.granteeUserId,
+          status: 'ACTIVE',
+          action: { not: 'HISTORY_CONSENT' },
+        },
+        data: {
+          status: 'REVOKED',
         },
       });
 
@@ -382,16 +456,22 @@ export class PrismaControlPlaneRepository {
       if (!actor || actor.status !== 'ACTIVE') {
         throw new IdentityError(403, 'USER_INACTIVE', 'Actor user is inactive.');
       }
-      if (!bot || !membership || membership.status !== 'ACTIVE' || membership.tenantId !== input.tenantId) {
+      if (
+        !bot ||
+        !membership ||
+        membership.status !== 'ACTIVE' ||
+        membership.leftAt !== null ||
+        membership.tenantId !== input.tenantId
+      ) {
         throw new IdentityError(403, 'CROSS_TENANT_ACCESS_DENIED', 'Scoped bot access denied.');
       }
-      if (!tenant || tenant.status !== 'ACTIVE' || BLOCKED_BOT_STATUSES.has(bot.status)) {
+      if (!tenant || tenant.status !== 'ACTIVE' || BLOCKED_BOT_STATUSES.has(bot.status) || bot.removedAt !== null) {
         throw new IdentityError(403, 'SCOPE_INACTIVE', 'Tenant or bot is not eligible for configuration.');
       }
       const installation = await tx.platformApplicationInstallation.findUnique({
         where: { id: bot.platformInstallationId },
       });
-      if (!installation || installation.status !== 'ACTIVE') {
+      if (!installation || installation.status !== 'ACTIVE' || installation.revokedAt !== null) {
         throw new IdentityError(403, 'INSTALLATION_INACTIVE', 'Installation is not active.');
       }
 
@@ -400,6 +480,7 @@ export class PrismaControlPlaneRepository {
         where: {
           botId: bot.id,
           tenantId: tenant.id,
+          installationId: bot.platformInstallationId,
           granteeUserId: actor.id,
           capability: 'community_bot.setup',
           status: 'ACTIVE',
@@ -458,13 +539,19 @@ export class PrismaControlPlaneRepository {
       if (!actor || actor.status !== 'ACTIVE') {
         throw new IdentityError(403, 'USER_INACTIVE', 'Actor user is inactive.');
       }
-      if (!tenant || tenant.status !== 'ACTIVE' || !bot || BLOCKED_SESSION_BOT_STATUSES.has(bot.status)) {
+      if (
+        !tenant ||
+        tenant.status !== 'ACTIVE' ||
+        !bot ||
+        BLOCKED_SESSION_BOT_STATUSES.has(bot.status) ||
+        bot.removedAt !== null
+      ) {
         throw new IdentityError(403, 'SCOPE_INACTIVE', 'Tenant or bot is not active for session ingress.');
       }
       const installation = await tx.platformApplicationInstallation.findUnique({
         where: { id: bot.platformInstallationId },
       });
-      if (!installation || installation.status !== 'ACTIVE') {
+      if (!installation || installation.status !== 'ACTIVE' || installation.revokedAt !== null) {
         throw new IdentityError(403, 'INSTALLATION_INACTIVE', 'Installation is not active.');
       }
 

@@ -26,10 +26,24 @@ enum BotStatus {
   SETUP_DISABLED
 }
 
+enum DeploymentMode {
+  MANAGED
+}
+
+enum CommandSyncStatus {
+  PENDING
+  SYNCED
+  FALLBACK
+}
+
 enum SessionSourceKind {
   GUILD_CHANNEL
   THREAD
   DM
+}
+
+enum P0SessionType {
+  CONVERSATION
 }
 
 enum P0ExecutionMode {
@@ -54,6 +68,10 @@ enum StorageStatus {
   UNAVAILABLE
 }
 
+enum StorageConnectionMode {
+  MANAGED
+}
+
 enum CheckpointMode {
   OFF
   METADATA_ONLY
@@ -75,74 +93,310 @@ enum CheckpointPlacement {
   DEDICATED
 }
 
+enum NoticeDeliveryStatus {
+  PENDING
+  SENDING
+  DELIVERED
+  UNCERTAIN
+  FAILED
+}
+
+enum HistoryConsentDecisionState {
+  ALLOW
+  DECLINE
+  WITHDRAWN
+}
+
+enum FormInvitationPurpose {
+  HISTORY_CONSENT
+}
+
+enum FormInvitationLifecycleStatus {
+  OPEN
+  CLOSED
+  EXPIRED
+  REVOKED
+}
+
+enum ConnectedAccountStatus {
+  ACTIVE
+  REVOKED
+  AUTH_REQUIRED
+  UNAVAILABLE
+}
+
+enum Audience {
+  PRIVATE
+  GROUP
+}
+
+enum P0AgentRole {
+  SIMPLE
+}
+
+enum P0ModelAuthMode {
+  MANAGED_API_KEY
+  USER_API_KEY
+}
+
+enum P0RequestStatus {
+  QUEUED
+  RUNNING
+  PAUSE_REQUESTED
+  PAUSED
+  CANCEL_REQUESTED
+  CANCELLED
+  COMPLETED
+  FAILED
+  EXPIRED
+  REJECTED
+  RECOVERY_REQUIRED
+}
+
+enum P0OriginPrincipalType {
+  USER
+  BOT
+}
+
+enum P0ActionOriginType {
+  REQUEST
+  SYSTEM_EVENT
+}
+
+enum P0AuthorizationSource {
+  SYSTEM_AUTHORIZED
+}
+
+enum ProviderOutcome {
+  ACCEPTED
+  COMPLETED
+  RETRYABLE_FAILURE
+  PERMANENT_FAILURE
+  UNKNOWN
+}
+
+enum ActionLedgerState {
+  QUEUED
+  CLAIMED
+  EXECUTING
+  SUCCEEDED
+  FAILED
+  UNCERTAIN
+  CANCELLED
+}
+
+enum OAuthTransactionPurpose {
+  DISCORD_LOGIN
+  DISCORD_SETUP
+  DISCORD_GUILD_BOOTSTRAP
+  DISCORD_DM_ENROLLMENT
+  CONNECTED_ACCOUNT_LINK
+}
+
+enum P0FormAction {
+  SETUP
+  GUILD_BOOTSTRAP
+  DM_ENROLLMENT
+  MODEL_CONFIG
+  STORAGE_CONFIG
+  HISTORY_CONSENT
+}
+
+enum FormSessionStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+  EXPIRED
+  REVOKED
+}
+
+enum P0TraceContentPolicy {
+  OFF
+  METADATA_ONLY
+}
+
+enum TracingValidationStatus {
+  UNCONFIGURED
+  VALID
+  INVALID
+  UNAVAILABLE
+}
+
+enum DeletionJobState {
+  PENDING
+  RUNNING
+  RETRY
+  COMPLETED
+  FAILED
+}
+
+enum ErasureTargetKind {
+  SUBJECT_REQUEST
+  ORPHAN_CONTACT
+}
+
+enum ErasureJobStatus {
+  PENDING
+  RUNNING
+  RETRY
+  COMPLETED
+  CANCELLED
+  FAILED
+}
+
+enum QuotaScopeKind {
+  PROJECT
+  USER
+  PROVIDER_ACCOUNT
+}
+
+enum QuotaMetric {
+  MONEY_SATANG
+  MODEL_CALL
+  PROVIDER_TRANSACTION
+}
+
+enum QuotaReservationStatus {
+  RESERVED
+  SETTLED
+  RELEASED
+  EXPIRED
+}
+
+enum FundingSource {
+  PROJECT_FUNDED
+}
+
+enum CacheStatus {
+  HIT
+  MISS
+  UNSUPPORTED
+  UNKNOWN
+}
+
+enum NotificationSeverity {
+  INFO
+  WARNING
+  ERROR
+  RECOVERY
+}
+
+enum NotificationDeliveryStatus {
+  PENDING
+  DELIVERED
+  UNKNOWN
+  FAILED
+}
+
+enum P0ProviderScopeKind {
+  GUILD
+  DM
+}
+
 model Tenant {
-  id                String                            @id @default(uuid()) @db.Uuid
-  deploymentId      String                            @map("deployment_id")
-  name              String
-  status            String                            @default("ACTIVE")
-  createdAt         DateTime                          @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt         DateTime                          @updatedAt @map("updated_at") @db.Timestamptz(6)
-  installations     PlatformApplicationInstallation[]
-  bots              Bot[]
-  botMemberships    BotMembership[]
-  botSetupGrants    BotSetupGrant[]
-  sessions          Session[]
-  credentialRefs    CredentialRef[]
-  storageProfile    StorageProfile?
-  checkpointProfile CheckpointProfile?
-  securityAudits    SecurityAudit[]
+  id                     String                            @id @default(uuid()) @db.Uuid
+  deploymentId           String                            @map("deployment_id")
+  name                   String
+  status                 String                            @default("ACTIVE")
+  createdAt              DateTime                          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime                          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  installations          PlatformApplicationInstallation[]
+  bots                   Bot[]
+  botMemberships         BotMembership[]
+  botSetupGrants         BotSetupGrant[]
+  sessions               Session[]
+  credentialRefs         CredentialRef[]
+  storageProfile         StorageProfile?
+  checkpointProfile      CheckpointProfile?
+  securityAudits         SecurityAudit[]
+  memberNoticeDeliveries MemberNoticeDelivery[]
+  historyConsents        HistoryConsent[]
+  formInvitations        FormInvitation[]
+  connectedAccounts      ConnectedAccount[]
+  linkedAccountGrants    LinkedAccountGrant[]
+  botModelSettings       BotModelSetting[]
+  requests               Request[]
+  actionExecutionLedger  ActionExecutionLedger[]
+  oauthLoginTransactions OauthLoginTransaction[]
+  formSessions           FormSession[]
+  tracingConfigs         TracingConfig[]
+  botDeletionJobs        BotDeletionJob[]
+  dataErasureJobs        DataErasureJob[]
+  usageRecords           UsageRecord[]
+  notificationOutbox     NotificationOutbox[]
 
   @@map("tenants")
 }
 
 model User {
-  id                  String                            @id @default(uuid()) @db.Uuid
-  displayName         String?                           @map("display_name")
-  status              String                            @default("ACTIVE")
-  createdAt           DateTime                          @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt           DateTime                          @updatedAt @map("updated_at") @db.Timestamptz(6)
-  platformIdentities  PlatformIdentity[]
-  installedApps       PlatformApplicationInstallation[] @relation("InstalledByUser")
-  botMemberships      BotMembership[]
-  setupGrantsReceived BotSetupGrant[]                   @relation("SetupGrantGrantee")
-  setupGrantsIssued   BotSetupGrant[]                   @relation("SetupGrantGrantor")
-  setupGrantsRevoked  BotSetupGrant[]                   @relation("SetupGrantRevoker")
-  webSessions         WebSession[]
-  credentialRefs      CredentialRef[]
-  securityAudits      SecurityAudit[]
+  id                     String                            @id @default(uuid()) @db.Uuid
+  displayName            String?                           @map("display_name")
+  status                 String                            @default("ACTIVE")
+  createdAt              DateTime                          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime                          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  platformIdentities     PlatformIdentity[]
+  installedApps          PlatformApplicationInstallation[] @relation("InstalledByUser")
+  botMemberships         BotMembership[]
+  setupGrantsReceived    BotSetupGrant[]                   @relation("SetupGrantGrantee")
+  setupGrantsIssued      BotSetupGrant[]                   @relation("SetupGrantGrantor")
+  setupGrantsRevoked     BotSetupGrant[]                   @relation("SetupGrantRevoker")
+  sessionsModeUpdated    Session[]                         @relation("SessionModeUpdatedBy")
+  webSessions            WebSession[]
+  credentialRefs         CredentialRef[]
+  securityAudits         SecurityAudit[]
+  memberNoticeDeliveries MemberNoticeDelivery[]
+  historyConsents        HistoryConsent[]
+  connectedAccounts      ConnectedAccount[]
+  linkedAccountGrants    LinkedAccountGrant[]
+  requestsOriginated     Request[]                         @relation("RequestOriginActorUser")
+  oauthTransactions      OauthLoginTransaction[]           @relation("OAuthExpectedUser")
+  formSessions           FormSession[]
+  tracingConfigs         TracingConfig[]
 
   @@map("users")
 }
 
 model PlatformIdentity {
-  id             String   @id @default(uuid()) @db.Uuid
-  userId         String   @map("user_id") @db.Uuid
-  platform       Platform @default(DISCORD)
-  platformUserId String   @map("platform_user_id")
-  displayName    String?  @map("display_name")
-  verifiedAt     DateTime @default(now()) @map("verified_at") @db.Timestamptz(6)
-  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                 String    @id @default(uuid()) @db.Uuid
+  userId             String    @map("user_id") @db.Uuid
+  platform           Platform  @default(DISCORD)
+  platformUserId     String    @map("platform_user_id")
+  displayName        String?   @map("display_name")
+  verifiedAt         DateTime  @default(now()) @map("verified_at") @db.Timestamptz(6)
+  lastVerifiedAt     DateTime? @map("last_verified_at") @db.Timestamptz(6)
+  revokedAt          DateTime? @map("revoked_at") @db.Timestamptz(6)
+  verificationMethod String?   @map("verification_method")
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([platform, platformUserId])
   @@map("platform_identities")
 }
 
 model PlatformApplicationInstallation {
-  id                String   @id @default(uuid()) @db.Uuid
-  tenantId          String   @map("tenant_id") @db.Uuid
-  platform          Platform @default(DISCORD)
-  applicationRef    String   @map("application_ref")
-  guildId           String   @map("guild_id")
-  guildName         String   @map("guild_name")
-  installedByUserId String   @map("installed_by_user_id") @db.Uuid
-  status            String   @default("ACTIVE")
-  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
-  tenant            Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  installedByUser   User     @relation("InstalledByUser", fields: [installedByUserId], references: [id])
-  bots              Bot[]
+  id                     String                  @id @default(uuid()) @db.Uuid
+  tenantId               String                  @map("tenant_id") @db.Uuid
+  platform               Platform                @default(DISCORD)
+  applicationRef         String                  @map("application_ref")
+  guildId                String                  @map("guild_id")
+  guildName              String                  @map("guild_name")
+  installedByUserId      String                  @map("installed_by_user_id") @db.Uuid
+  status                 String                  @default("ACTIVE")
+  verifiedAt             DateTime?               @map("verified_at") @db.Timestamptz(6)
+  revokedAt              DateTime?               @map("revoked_at") @db.Timestamptz(6)
+  providerScopeKind      P0ProviderScopeKind     @default(GUILD) @map("provider_scope_kind")
+  providerScopeRef       String                  @map("provider_scope_ref")
+  createdAt              DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime                @updatedAt @map("updated_at") @db.Timestamptz(6)
+  tenant                 Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  installedByUser        User                    @relation("InstalledByUser", fields: [installedByUserId], references: [id])
+  bots                   Bot[]
+  botSetupGrants         BotSetupGrant[]
+  formInvitations        FormInvitation[]
+  linkedAccountGrants    LinkedAccountGrant[]
+  oauthLoginTransactions OauthLoginTransaction[]
+  formSessions           FormSession[]
 
   @@unique([platform, applicationRef])
   @@unique([tenantId, id])
@@ -158,6 +412,11 @@ model Bot {
   name                   String
   status                 BotStatus                       @default(UNCONFIGURED)
   configRevision         Int                             @default(1) @map("config_revision")
+  commandSyncStatus      CommandSyncStatus               @default(PENDING) @map("command_sync_status")
+  deploymentMode         DeploymentMode                  @default(MANAGED) @map("deployment_mode")
+  removedAt              DateTime?                       @map("removed_at") @db.Timestamptz(6)
+  conversationKind       SessionSourceKind?              @map("conversation_kind")
+  conversationRef        String?                         @map("conversation_ref")
   createdAt              DateTime                        @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt              DateTime                        @updatedAt @map("updated_at") @db.Timestamptz(6)
   tenant                 Tenant                          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
@@ -166,6 +425,18 @@ model Bot {
   setupGrants            BotSetupGrant[]
   sessions               Session[]
   securityAudits         SecurityAudit[]
+  memberNoticeDeliveries MemberNoticeDelivery[]
+  historyConsents        HistoryConsent[]
+  formInvitations        FormInvitation[]
+  modelSettings          BotModelSetting[]
+  requests               Request[]                       @relation("RequestBot")
+  originRequests         Request[]                       @relation("RequestOriginBot")
+  actionExecutionLedger  ActionExecutionLedger[]
+  oauthLoginTransactions OauthLoginTransaction[]
+  formSessions           FormSession[]
+  tracingConfigs         TracingConfig[]
+  usageRecords           UsageRecord[]
+  notificationOutbox     NotificationOutbox[]
 
   @@unique([tenantId, id])
   @@unique([platformInstallationId, guildId])
@@ -173,118 +444,169 @@ model Bot {
 }
 
 model BotMembership {
-  id        String   @id @default(uuid()) @db.Uuid
-  botId     String   @map("bot_id") @db.Uuid
-  tenantId  String   @map("tenant_id") @db.Uuid
-  userId    String   @map("user_id") @db.Uuid
-  role      AppRole  @default(MEMBER)
-  status    String   @default("ACTIVE")
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
-  bot       Bot      @relation(fields: [tenantId, botId], references: [tenantId, id], onDelete: Cascade)
-  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id             String    @id @default(uuid()) @db.Uuid
+  botId          String    @map("bot_id") @db.Uuid
+  tenantId       String    @map("tenant_id") @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  role           AppRole   @default(MEMBER)
+  status         String    @default("ACTIVE")
+  joinedAt       DateTime  @default(now()) @map("joined_at") @db.Timestamptz(6)
+  lastVerifiedAt DateTime  @default(now()) @map("last_verified_at") @db.Timestamptz(6)
+  leftAt         DateTime? @map("left_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  bot            Bot       @relation(fields: [tenantId, botId], references: [tenantId, id], onDelete: Cascade)
+  tenant         Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([botId, userId])
   @@map("bot_memberships")
 }
 
 model BotSetupGrant {
-  id              String           @id @default(uuid()) @db.Uuid
-  botId           String           @map("bot_id") @db.Uuid
-  tenantId        String           @map("tenant_id") @db.Uuid
-  granteeUserId   String           @map("grantee_user_id") @db.Uuid
-  grantedByUserId String           @map("granted_by_user_id") @db.Uuid
-  capability      String           @default("community_bot.setup")
-  status          SetupGrantStatus @default(ACTIVE)
-  expiresAt       DateTime?        @map("expires_at") @db.Timestamptz(6)
-  revokedAt       DateTime?        @map("revoked_at") @db.Timestamptz(6)
-  revokedByUserId String?          @map("revoked_by_user_id") @db.Uuid
-  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
-  bot             Bot              @relation(fields: [tenantId, botId], references: [tenantId, id], onDelete: Cascade)
-  tenant          Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  granteeUser     User             @relation("SetupGrantGrantee", fields: [granteeUserId], references: [id], onDelete: Cascade)
-  grantedByUser   User             @relation("SetupGrantGrantor", fields: [grantedByUserId], references: [id])
-  revokedByUser   User?            @relation("SetupGrantRevoker", fields: [revokedByUserId], references: [id])
+  id                   String                          @id @default(uuid()) @db.Uuid
+  botId                String                          @map("bot_id") @db.Uuid
+  tenantId             String                          @map("tenant_id") @db.Uuid
+  installationId       String                          @map("installation_id") @db.Uuid
+  granteeUserId        String                          @map("grantee_user_id") @db.Uuid
+  grantedByUserId      String                          @map("granted_by_user_id") @db.Uuid
+  capability           String                          @default("community_bot.setup")
+  status               SetupGrantStatus                @default(ACTIVE)
+  grantRevision        Int                             @default(1) @map("grant_revision")
+  authorityEvidenceRef String?                         @map("authority_evidence_ref")
+  grantedAt            DateTime                        @default(now()) @map("granted_at") @db.Timestamptz(6)
+  expiresAt            DateTime?                       @map("expires_at") @db.Timestamptz(6)
+  revokedAt            DateTime?                       @map("revoked_at") @db.Timestamptz(6)
+  revokedByUserId      String?                         @map("revoked_by_user_id") @db.Uuid
+  createdAt            DateTime                        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime                        @updatedAt @map("updated_at") @db.Timestamptz(6)
+  bot                  Bot                             @relation(fields: [tenantId, botId], references: [tenantId, id], onDelete: Cascade)
+  tenant               Tenant                          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  installation         PlatformApplicationInstallation @relation(fields: [tenantId, installationId], references: [tenantId, id], onDelete: Cascade)
+  granteeUser          User                            @relation("SetupGrantGrantee", fields: [granteeUserId], references: [id], onDelete: Cascade)
+  grantedByUser        User                            @relation("SetupGrantGrantor", fields: [grantedByUserId], references: [id])
+  revokedByUser        User?                           @relation("SetupGrantRevoker", fields: [revokedByUserId], references: [id])
 
   @@map("bot_setup_grants")
 }
 
 model Session {
-  id            String            @id @default(uuid()) @db.Uuid
-  botId         String            @map("bot_id") @db.Uuid
-  tenantId      String            @map("tenant_id") @db.Uuid
-  platform      Platform          @default(DISCORD)
-  sourceKind    SessionSourceKind @map("source_kind")
-  sourceRef     String            @map("source_ref")
-  graphThreadId String            @unique @map("graph_thread_id")
-  executionMode P0ExecutionMode   @default(SIMPLE) @map("execution_mode")
-  status        String            @default("ACTIVE")
-  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt     DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
-  bot           Bot               @relation(fields: [tenantId, botId], references: [tenantId, id], onDelete: Cascade)
-  tenant        Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  id                    String                  @id @default(uuid()) @db.Uuid
+  botId                 String                  @map("bot_id") @db.Uuid
+  tenantId              String                  @map("tenant_id") @db.Uuid
+  platform              Platform                @default(DISCORD)
+  sourceKind            SessionSourceKind       @map("source_kind")
+  sourceRef             String                  @map("source_ref")
+  graphThreadId         String                  @unique @map("graph_thread_id")
+  executionMode         P0ExecutionMode         @default(SIMPLE) @map("execution_mode")
+  sessionType           P0SessionType           @default(CONVERSATION) @map("session_type")
+  modeUpdatedAt         DateTime                @default(now()) @map("mode_updated_at") @db.Timestamptz(6)
+  modeUpdatedBy         String?                 @map("mode_updated_by") @db.Uuid
+  consentEffectiveAt    DateTime?               @map("consent_effective_at") @db.Timestamptz(6)
+  consentEpoch          Int                     @default(0) @map("consent_epoch")
+  consentPolicyVersion  String?                 @map("consent_policy_version")
+  status                String                  @default("ACTIVE")
+  createdAt             DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime                @updatedAt @map("updated_at") @db.Timestamptz(6)
+  bot                   Bot                     @relation(fields: [tenantId, botId], references: [tenantId, id], onDelete: Cascade)
+  tenant                Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  modeUpdatedByUser     User?                   @relation("SessionModeUpdatedBy", fields: [modeUpdatedBy], references: [id])
+  historyConsents       HistoryConsent[]
+  formInvitations       FormInvitation[]
+  requests              Request[]
+  actionExecutionLedger ActionExecutionLedger[]
+  notificationOutbox    NotificationOutbox[]
 
   @@unique([botId, platform, sourceKind, sourceRef])
+  @@unique([tenantId, id])
+  @@unique([tenantId, botId, id])
   @@map("sessions")
 }
 
 model WebSession {
-  id        String    @id @default(uuid()) @db.Uuid
-  tokenHash String    @unique @map("token_hash")
-  userId    String    @map("user_id") @db.Uuid
-  platform  Platform  @default(DISCORD)
-  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
-  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                   String        @id @default(uuid()) @db.Uuid
+  tokenHash            String        @unique @map("token_hash")
+  userId               String        @map("user_id") @db.Uuid
+  platform             Platform      @default(DISCORD)
+  expiresAt            DateTime      @map("expires_at") @db.Timestamptz(6)
+  revokedAt            DateTime?     @map("revoked_at") @db.Timestamptz(6)
+  lastSeenAt           DateTime      @default(now()) @map("last_seen_at") @db.Timestamptz(6)
+  authenticationMethod String        @default("DISCORD_OAUTH") @map("authentication_method")
+  authenticatedAt      DateTime      @default(now()) @map("authenticated_at") @db.Timestamptz(6)
+  createdAt            DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  user                 User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  formSessions         FormSession[]
 
+  @@unique([id, userId])
   @@map("web_sessions")
 }
 
 model CredentialRef {
-  id              String   @id @default(uuid()) @db.Uuid
-  deploymentId    String   @map("deployment_id")
-  tenantId        String   @map("tenant_id") @db.Uuid
-  scopeType       String   @map("scope_type")
-  scopeId         String   @map("scope_id")
-  purpose         String
-  openbaoPath     String   @unique @map("openbao_path")
-  createdByUserId String   @map("created_by_user_id") @db.Uuid
-  status          String   @default("ACTIVE")
-  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
-  tenant          Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  createdByUser   User     @relation(fields: [createdByUserId], references: [id])
+  id                String              @id @default(uuid()) @db.Uuid
+  deploymentId      String              @map("deployment_id")
+  tenantId          String              @map("tenant_id") @db.Uuid
+  scopeType         String              @map("scope_type")
+  scopeId           String              @map("scope_id")
+  purpose           String
+  openbaoPath       String              @unique @map("openbao_path")
+  createdByUserId   String              @map("created_by_user_id") @db.Uuid
+  status            String              @default("ACTIVE")
+  keyId             String?             @map("key_id")
+  direction         String?
+  expiresAt         DateTime?           @map("expires_at") @db.Timestamptz(6)
+  rotatedAt         DateTime?           @map("rotated_at") @db.Timestamptz(6)
+  revokedAt         DateTime?           @map("revoked_at") @db.Timestamptz(6)
+  createdAt         DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+  tenant            Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdByUser     User                @relation(fields: [createdByUserId], references: [id])
+  storageProfiles   StorageProfile[]
+  checkpointProfile CheckpointProfile[]
+  connectedAccounts ConnectedAccount[]
+  byokModelSettings BotModelSetting[]   @relation("ByokCredentialRef")
+  authModelSettings BotModelSetting[]   @relation("AuthCredentialRef")
+  tracingConfigs    TracingConfig[]
 
+  @@unique([tenantId, id])
   @@map("credential_refs")
 }
 
 model StorageProfile {
-  id        String          @id @default(uuid()) @db.Uuid
-  tenantId  String          @unique @map("tenant_id") @db.Uuid
-  location  StorageLocation @default(HOSTED)
-  status    StorageStatus   @default(PENDING)
-  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
-  tenant    Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  id                String                @id @default(uuid()) @db.Uuid
+  tenantId          String                @unique @map("tenant_id") @db.Uuid
+  managedSelected   Boolean               @default(false) @map("managed_selected")
+  location          StorageLocation?
+  dbProvider        CheckpointBackend     @default(POSTGRESQL) @map("db_provider")
+  connectionMode    StorageConnectionMode @default(MANAGED) @map("connection_mode")
+  dbCredentialRefId String?               @map("db_credential_ref_id") @db.Uuid
+  status            StorageStatus         @default(PENDING)
+  revision          Int                   @default(1)
+  createdAt         DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  tenant            Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  dbCredentialRef   CredentialRef?        @relation(fields: [tenantId, dbCredentialRefId], references: [tenantId, id])
 
   @@map("storage_profiles")
 }
 
 model CheckpointProfile {
-  id        String              @id @default(uuid()) @db.Uuid
-  tenantId  String              @unique @map("tenant_id") @db.Uuid
-  enabled   Boolean             @default(false)
-  status    CheckpointStatus    @default(OFF)
-  mode      CheckpointMode      @default(OFF)
-  location  StorageLocation?
-  backend   CheckpointBackend   @default(POSTGRESQL)
-  placement CheckpointPlacement @default(SHARED_APP_SCHEMA)
-  createdAt DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
-  tenant    Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  id               String              @id @default(uuid()) @db.Uuid
+  tenantId         String              @unique @map("tenant_id") @db.Uuid
+  enabled          Boolean             @default(false)
+  status           CheckpointStatus    @default(OFF)
+  mode             CheckpointMode      @default(OFF)
+  location         StorageLocation?
+  backend          CheckpointBackend   @default(POSTGRESQL)
+  placement        CheckpointPlacement @default(SHARED_APP_SCHEMA)
+  credentialRefId  String?             @map("credential_ref_id") @db.Uuid
+  selectedAt       DateTime?           @map("selected_at") @db.Timestamptz(6)
+  consentAt        DateTime?           @map("consent_at") @db.Timestamptz(6)
+  consentRevision  Int                 @default(0) @map("consent_revision")
+  retentionSeconds Int?                @map("retention_seconds")
+  createdAt        DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+  tenant           Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  credentialRef    CredentialRef?      @relation(fields: [tenantId, credentialRefId], references: [tenantId, id])
 
   @@map("checkpoint_profiles")
 }
@@ -304,5 +626,443 @@ model SecurityAudit {
   bot          Bot?     @relation(fields: [botId], references: [id], onDelete: SetNull)
   actorUser    User?    @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
 
+  @@index([traceId, occurredAt], map: "idx_security_audit_trace_occurred")
+  @@index([tenantId, occurredAt], map: "idx_security_audit_tenant_occurred")
   @@map("security_audit")
+}
+
+model MemberNoticeDelivery {
+  botId       String               @map("bot_id") @db.Uuid
+  tenantId    String               @map("tenant_id") @db.Uuid
+  userId      String               @map("user_id") @db.Uuid
+  noticeKey   String               @map("notice_key")
+  status      NoticeDeliveryStatus @default(PENDING)
+  createdAt   DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  deliveredAt DateTime?            @map("delivered_at") @db.Timestamptz(6)
+  bot         Bot                  @relation(fields: [tenantId, botId], references: [tenantId, id], onDelete: Cascade)
+  tenant      Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user        User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([botId, userId, noticeKey])
+  @@map("member_notice_deliveries")
+}
+
+model HistoryConsent {
+  sessionId     String                      @map("session_id") @db.Uuid
+  tenantId      String                      @map("tenant_id") @db.Uuid
+  botId         String                      @map("bot_id") @db.Uuid
+  userId        String                      @map("user_id") @db.Uuid
+  platform      Platform                    @default(DISCORD)
+  decision      HistoryConsentDecisionState
+  policyVersion String                      @map("policy_version")
+  revision      Int                         @default(1)
+  decidedAt     DateTime                    @default(now()) @map("decided_at") @db.Timestamptz(6)
+  withdrawnAt   DateTime?                   @map("withdrawn_at") @db.Timestamptz(6)
+  tenant        Tenant                      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  bot           Bot                         @relation(fields: [tenantId, botId], references: [tenantId, id], onDelete: Cascade)
+  session       Session                     @relation(fields: [tenantId, botId, sessionId], references: [tenantId, botId, id], onDelete: Cascade)
+  user          User                        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([sessionId, userId])
+  @@map("history_consent")
+}
+
+model FormInvitation {
+  id                       String                          @id @default(uuid()) @db.Uuid
+  tokenHash                String                          @unique @map("token_hash")
+  tenantId                 String                          @map("tenant_id") @db.Uuid
+  installationId           String                          @map("installation_id") @db.Uuid
+  botId                    String                          @map("bot_id") @db.Uuid
+  sessionId                String                          @map("session_id") @db.Uuid
+  purpose                  FormInvitationPurpose           @default(HISTORY_CONSENT)
+  policyVersion            String                          @map("policy_version")
+  eligibleAudienceRevision Int                             @default(1) @map("eligible_audience_revision")
+  status                   FormInvitationLifecycleStatus   @default(OPEN)
+  finalOutcome             String?                         @map("final_outcome")
+  cooldownUntil            DateTime?                       @map("cooldown_until") @db.Timestamptz(6)
+  createdAt                DateTime                        @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt                DateTime                        @map("expires_at") @db.Timestamptz(6)
+  closedAt                 DateTime?                       @map("closed_at") @db.Timestamptz(6)
+  revokedAt                DateTime?                       @map("revoked_at") @db.Timestamptz(6)
+  tenant                   Tenant                          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  installation             PlatformApplicationInstallation @relation(fields: [tenantId, installationId], references: [tenantId, id], onDelete: Cascade)
+  bot                      Bot                             @relation(fields: [tenantId, botId], references: [tenantId, id], onDelete: Cascade)
+  session                  Session                         @relation(fields: [tenantId, botId, sessionId], references: [tenantId, botId, id], onDelete: Cascade)
+  formSessions             FormSession[]
+
+  @@unique([tenantId, id])
+  @@map("form_invitations")
+}
+
+model ConnectedAccount {
+  id                  String                 @id @default(uuid()) @db.Uuid
+  tenantId            String                 @map("tenant_id") @db.Uuid
+  ownerUserId         String                 @map("owner_user_id") @db.Uuid
+  provider            Platform               @default(DISCORD)
+  providerAccountRef  String                 @map("provider_account_ref")
+  credentialRefId     String?                @map("credential_ref_id") @db.Uuid
+  status              ConnectedAccountStatus @default(ACTIVE)
+  connectedAt         DateTime               @default(now()) @map("connected_at") @db.Timestamptz(6)
+  revokedAt           DateTime?              @map("revoked_at") @db.Timestamptz(6)
+  tenant              Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  ownerUser           User                   @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  credentialRef       CredentialRef?         @relation(fields: [tenantId, credentialRefId], references: [tenantId, id])
+  linkedAccountGrants LinkedAccountGrant[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, ownerUserId, id])
+  @@map("connected_accounts")
+}
+
+model LinkedAccountGrant {
+  id                       String                          @id @default(uuid()) @db.Uuid
+  tenantId                 String                          @map("tenant_id") @db.Uuid
+  installationId           String                          @map("installation_id") @db.Uuid
+  connectedAccountId       String                          @map("connected_account_id") @db.Uuid
+  linkedAccountOwnerId     String                          @map("linked_account_owner_id") @db.Uuid
+  audience                 Audience                        @default(PRIVATE)
+  resourceKind             String                          @map("resource_kind")
+  resourceFilter           Json                            @default("{}") @map("resource_filter")
+  operationSet             String[]                        @default([]) @map("operation_set")
+  futureMemberDisclosureAt DateTime?                       @map("future_member_disclosure_at") @db.Timestamptz(6)
+  consentAt                DateTime                        @default(now()) @map("consent_at") @db.Timestamptz(6)
+  expiresAt                DateTime?                       @map("expires_at") @db.Timestamptz(6)
+  revokedAt                DateTime?                       @map("revoked_at") @db.Timestamptz(6)
+  revision                 Int                             @default(1)
+  tenant                   Tenant                          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  installation             PlatformApplicationInstallation @relation(fields: [tenantId, installationId], references: [tenantId, id], onDelete: Cascade)
+  connectedAccount         ConnectedAccount                @relation(fields: [tenantId, linkedAccountOwnerId, connectedAccountId], references: [tenantId, ownerUserId, id], onDelete: Cascade)
+  linkedAccountOwner       User                            @relation(fields: [linkedAccountOwnerId], references: [id], onDelete: Cascade)
+
+  @@map("linked_account_grants")
+}
+
+model ModelCatalog {
+  id              String            @id @default(uuid()) @db.Uuid
+  provider        String
+  providerModelId String            @map("provider_model_id")
+  displayName     String            @map("display_name")
+  enabled         Boolean           @default(true)
+  capabilities    Json              @default("{}")
+  createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  modelSettings   BotModelSetting[]
+
+  @@unique([provider, providerModelId])
+  @@map("model_catalog")
+}
+
+model BotModelSetting {
+  botId               String          @map("bot_id") @db.Uuid
+  tenantId            String          @map("tenant_id") @db.Uuid
+  agentRole           P0AgentRole     @default(SIMPLE) @map("agent_role")
+  modelCatalogId      String          @map("model_catalog_id") @db.Uuid
+  parameters          Json            @default("{}")
+  byokCredentialRefId String?         @map("byok_credential_ref_id") @db.Uuid
+  authMode            P0ModelAuthMode @default(MANAGED_API_KEY) @map("auth_mode")
+  authCredentialRefId String?         @map("auth_credential_ref_id") @db.Uuid
+  revision            Int             @default(0)
+  updatedAt           DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+  bot                 Bot             @relation(fields: [tenantId, botId], references: [tenantId, id], onDelete: Cascade)
+  tenant              Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  modelCatalog        ModelCatalog    @relation(fields: [modelCatalogId], references: [id])
+  byokCredentialRef   CredentialRef?  @relation("ByokCredentialRef", fields: [tenantId, byokCredentialRefId], references: [tenantId, id])
+  authCredentialRef   CredentialRef?  @relation("AuthCredentialRef", fields: [tenantId, authCredentialRefId], references: [tenantId, id])
+
+  @@id([botId, agentRole])
+  @@map("bot_model_settings")
+}
+
+model Request {
+  id                    String                  @id @default(uuid()) @db.Uuid
+  tenantId              String                  @map("tenant_id") @db.Uuid
+  botId                 String                  @map("bot_id") @db.Uuid
+  sessionId             String                  @map("session_id") @db.Uuid
+  sourceEventKey        String                  @map("source_event_key")
+  seq                   BigInt
+  status                P0RequestStatus         @default(QUEUED)
+  graphThreadId         String                  @unique @map("graph_thread_id")
+  leaseOwner            String?                 @map("lease_owner")
+  leaseFence            Int                     @default(0) @map("lease_fence")
+  leaseExpiresAt        DateTime?               @map("lease_expires_at") @db.Timestamptz(6)
+  createdAt             DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  executionModeSnapshot P0ExecutionMode         @default(SIMPLE) @map("execution_mode_snapshot")
+  attemptCount          Int                     @default(0) @map("attempt_count")
+  nextAttemptAt         DateTime?               @map("next_attempt_at") @db.Timestamptz(6)
+  deadlineAt            DateTime                @map("deadline_at") @db.Timestamptz(6)
+  lastErrorCode         String?                 @map("last_error_code")
+  deadLetteredAt        DateTime?               @map("dead_lettered_at") @db.Timestamptz(6)
+  correlationId         String                  @map("correlation_id") @db.Uuid
+  modelConfigSnapshot   Json?                   @map("model_config_snapshot")
+  originPrincipalType   P0OriginPrincipalType   @default(USER) @map("origin_principal_type")
+  originActorUserId     String?                 @map("origin_actor_user_id") @db.Uuid
+  originBotId           String?                 @map("origin_bot_id") @db.Uuid
+  sourceRef             String?                 @map("source_ref")
+  tenant                Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  bot                   Bot                     @relation("RequestBot", fields: [tenantId, botId], references: [tenantId, id], onDelete: Cascade)
+  session               Session                 @relation(fields: [tenantId, botId, sessionId], references: [tenantId, botId, id], onDelete: Cascade)
+  originActorUser       User?                   @relation("RequestOriginActorUser", fields: [originActorUserId], references: [id])
+  originBot             Bot?                    @relation("RequestOriginBot", fields: [tenantId, originBotId], references: [tenantId, id])
+  actionExecutionLedger ActionExecutionLedger[]
+  quotaReservations     QuotaReservation[]
+  usageRecords          UsageRecord[]
+
+  @@unique([sessionId, seq])
+  @@unique([sessionId, sourceEventKey])
+  @@unique([tenantId, botId, id])
+  @@map("requests")
+}
+
+model ActionExecutionLedger {
+  executionId         String                @id @map("execution_id") @db.Uuid
+  tenantId            String                @map("tenant_id") @db.Uuid
+  botId               String                @map("bot_id") @db.Uuid
+  sessionId           String?               @map("session_id") @db.Uuid
+  requestId           String?               @map("request_id") @db.Uuid
+  originType          P0ActionOriginType    @map("origin_type")
+  originRef           String                @map("origin_ref")
+  recipientRef        String?               @map("recipient_ref")
+  authorizationSource P0AuthorizationSource @default(SYSTEM_AUTHORIZED) @map("authorization_source")
+  actionType          String                @map("action_type")
+  attemptCount        Int                   @default(0) @map("attempt_count")
+  leaseOwner          String?               @map("lease_owner")
+  leaseFence          BigInt                @default(0) @map("lease_fence")
+  leaseExpiresAt      DateTime?             @map("lease_expires_at") @db.Timestamptz(6)
+  nextAttemptAt       DateTime?             @map("next_attempt_at") @db.Timestamptz(6)
+  deadlineAt          DateTime?             @map("deadline_at") @db.Timestamptz(6)
+  providerOutcome     ProviderOutcome?      @map("provider_outcome")
+  eventId             String                @map("event_id")
+  stepId              String                @map("step_id")
+  toolId              String?               @map("tool_id")
+  toolVersion         String?               @map("tool_version")
+  canonicalArgsDigest String                @map("canonical_args_digest")
+  idempotencyKey      String                @map("idempotency_key")
+  state               ActionLedgerState     @default(QUEUED)
+  externalResourceRef String?               @map("external_resource_ref")
+  providerReceipt     Json?                 @map("provider_receipt")
+  attemptedAt         DateTime?             @map("attempted_at") @db.Timestamptz(6)
+  completedAt         DateTime?             @map("completed_at") @db.Timestamptz(6)
+  lastErrorCode       String?               @map("last_error_code")
+  createdAt           DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  tenant              Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  bot                 Bot                   @relation(fields: [tenantId, botId], references: [tenantId, id], onDelete: Cascade)
+  session             Session?              @relation(fields: [tenantId, botId, sessionId], references: [tenantId, botId, id])
+  request             Request?              @relation(fields: [tenantId, botId, requestId], references: [tenantId, botId, id])
+  usageRecords        UsageRecord[]
+  notificationOutbox  NotificationOutbox[]
+
+  @@unique([tenantId, botId, idempotencyKey])
+  @@index([state, nextAttemptAt], map: "idx_action_ledger_state_next_attempt")
+  @@map("action_execution_ledger")
+}
+
+model OauthLoginTransaction {
+  stateHash              String                           @id @map("state_hash")
+  browserBindingHash     String                           @map("browser_binding_hash")
+  purpose                OAuthTransactionPurpose
+  provider               Platform                         @default(DISCORD)
+  tenantId               String?                          @map("tenant_id") @db.Uuid
+  installationId         String?                          @map("installation_id") @db.Uuid
+  botId                  String?                          @map("bot_id") @db.Uuid
+  expectedUserId         String?                          @map("expected_user_id") @db.Uuid
+  continuationRef        String                           @map("continuation_ref")
+  allowedScopes          String[]                         @default([]) @map("allowed_scopes")
+  pkceVerifierCiphertext Bytes?                           @map("pkce_verifier_ciphertext")
+  createdAt              DateTime                         @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt              DateTime                         @map("expires_at") @db.Timestamptz(6)
+  consumedAt             DateTime?                        @map("consumed_at") @db.Timestamptz(6)
+  tenant                 Tenant?                          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  installation           PlatformApplicationInstallation? @relation(fields: [tenantId, installationId], references: [tenantId, id], onDelete: Cascade)
+  bot                    Bot?                             @relation(fields: [tenantId, botId], references: [tenantId, id], onDelete: Cascade)
+  expectedUser           User?                            @relation("OAuthExpectedUser", fields: [expectedUserId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt], map: "idx_oauth_tx_expires_at")
+  @@map("oauth_login_transactions")
+}
+
+model FormSession {
+  formSessionId          String                          @id @map("form_session_id") @db.Uuid
+  webSessionId           String                          @map("web_session_id") @db.Uuid
+  userId                 String                          @map("user_id") @db.Uuid
+  tenantId               String                          @map("tenant_id") @db.Uuid
+  installationId         String                          @map("installation_id") @db.Uuid
+  botId                  String                          @map("bot_id") @db.Uuid
+  action                 P0FormAction
+  resourceId             String?                         @map("resource_id") @db.Uuid
+  status                 FormSessionStatus               @default(ACTIVE)
+  idleExpiresAt          DateTime                        @map("idle_expires_at") @db.Timestamptz(6)
+  absoluteExpiresAt      DateTime                        @map("absolute_expires_at") @db.Timestamptz(6)
+  capturedGrantRevision  Int?                            @map("captured_grant_revision")
+  expectedConfigRevision Int                             @map("expected_config_revision")
+  invitationRef          String?                         @map("invitation_ref") @db.Uuid
+  createdAt              DateTime                        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime                        @updatedAt @map("updated_at") @db.Timestamptz(6)
+  webSession             WebSession                      @relation(fields: [webSessionId, userId], references: [id, userId], onDelete: Cascade)
+  user                   User                            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenant                 Tenant                          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  installation           PlatformApplicationInstallation @relation(fields: [tenantId, installationId], references: [tenantId, id], onDelete: Cascade)
+  bot                    Bot                             @relation(fields: [tenantId, botId], references: [tenantId, id], onDelete: Cascade)
+  invitation             FormInvitation?                 @relation(fields: [tenantId, invitationRef], references: [tenantId, id], onDelete: Cascade)
+
+  @@index([webSessionId, status], map: "idx_form_sessions_web_session")
+  @@map("form_sessions")
+}
+
+model TracingConfig {
+  id                 String                  @id @default(uuid()) @db.Uuid
+  tenantId           String                  @map("tenant_id") @db.Uuid
+  botId              String                  @map("bot_id") @db.Uuid
+  ownerUserId        String                  @map("owner_user_id") @db.Uuid
+  enabled            Boolean                 @default(false)
+  apiKeySecretRef    String?                 @map("api_key_secret_ref") @db.Uuid
+  workspaceId        String?                 @map("workspace_id")
+  projectName        String?                 @map("project_name")
+  endpointRef        String?                 @map("endpoint_ref")
+  traceContentPolicy P0TraceContentPolicy    @default(OFF) @map("trace_content_policy")
+  validationStatus   TracingValidationStatus @default(UNCONFIGURED) @map("validation_status")
+  revision           Int                     @default(0)
+  lastVerifiedAt     DateTime?               @map("last_verified_at") @db.Timestamptz(6)
+  updatedAt          DateTime                @updatedAt @map("updated_at") @db.Timestamptz(6)
+  tenant             Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  bot                Bot                     @relation(fields: [tenantId, botId], references: [tenantId, id], onDelete: Cascade)
+  ownerUser          User                    @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  apiKeyCredential   CredentialRef?          @relation(fields: [tenantId, apiKeySecretRef], references: [tenantId, id])
+
+  @@unique([ownerUserId, botId])
+  @@map("tracing_config")
+}
+
+model BotDeletionJob {
+  id                           String           @id @default(uuid()) @db.Uuid
+  tenantId                     String           @map("tenant_id") @db.Uuid
+  botId                        String           @map("bot_id") @db.Uuid
+  idempotencyKey               String           @map("idempotency_key")
+  verifiedProviderDepartureRef String           @map("verified_provider_departure_ref")
+  state                        DeletionJobState @default(PENDING)
+  cursor                       Json             @default("{}")
+  attempts                     Int              @default(0)
+  lastErrorCode                String?          @map("last_error_code")
+  scheduledAt                  DateTime         @default(now()) @map("scheduled_at") @db.Timestamptz(6)
+  completedAt                  DateTime?        @map("completed_at") @db.Timestamptz(6)
+  tenant                       Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, idempotencyKey])
+  @@map("bot_deletion_jobs")
+}
+
+model DataErasureJob {
+  id             String            @id @default(uuid()) @db.Uuid
+  tenantId       String            @map("tenant_id") @db.Uuid
+  targetKind     ErasureTargetKind @map("target_kind")
+  targetRef      String            @map("target_ref") @db.Uuid
+  idempotencyKey String            @map("idempotency_key")
+  status         ErasureJobStatus  @default(PENDING)
+  requestedAt    DateTime          @default(now()) @map("requested_at") @db.Timestamptz(6)
+  dueAt          DateTime?         @map("due_at") @db.Timestamptz(6)
+  nextAttemptAt  DateTime?         @map("next_attempt_at") @db.Timestamptz(6)
+  completedAt    DateTime?         @map("completed_at") @db.Timestamptz(6)
+  attemptCount   Int               @default(0) @map("attempt_count")
+  lastErrorCode  String?           @map("last_error_code")
+  tenant         Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, idempotencyKey])
+  @@map("data_erasure_jobs")
+}
+
+model QuotaBucket {
+  id            String             @id @default(uuid()) @db.Uuid
+  scopeKind     QuotaScopeKind     @map("scope_kind")
+  scopeKey      String             @map("scope_key")
+  metric        QuotaMetric
+  periodStart   DateTime           @map("period_start") @db.Timestamptz(6)
+  periodEnd     DateTime           @map("period_end") @db.Timestamptz(6)
+  limitUnits    BigInt             @map("limit_units")
+  reservedUnits BigInt             @default(0) @map("reserved_units")
+  settledUnits  BigInt             @default(0) @map("settled_units")
+  reservations  QuotaReservation[]
+
+  @@unique([scopeKind, scopeKey, metric, periodStart])
+  @@map("quota_buckets")
+}
+
+model QuotaReservation {
+  id            String                 @id @default(uuid()) @db.Uuid
+  bucketId      String                 @map("bucket_id") @db.Uuid
+  operationKey  String                 @map("operation_key")
+  invocationKey String?                @map("invocation_key")
+  requestId     String?                @map("request_id") @db.Uuid
+  reservedUnits BigInt                 @map("reserved_units")
+  settledUnits  BigInt?                @map("settled_units")
+  status        QuotaReservationStatus @default(RESERVED)
+  createdAt     DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt     DateTime               @map("expires_at") @db.Timestamptz(6)
+  settledAt     DateTime?              @map("settled_at") @db.Timestamptz(6)
+  bucket        QuotaBucket            @relation(fields: [bucketId], references: [id], onDelete: Cascade)
+  request       Request?               @relation(fields: [requestId], references: [id], onDelete: SetNull)
+
+  @@unique([bucketId, operationKey])
+  @@map("quota_reservations")
+}
+
+model UsageRecord {
+  id                    String                 @id @default(uuid()) @db.Uuid
+  tenantId              String                 @map("tenant_id") @db.Uuid
+  botId                 String                 @map("bot_id") @db.Uuid
+  requestId             String?                @map("request_id") @db.Uuid
+  actionExecutionId     String?                @map("action_execution_id") @db.Uuid
+  invocationKey         String                 @unique @map("invocation_key")
+  fundingOwner          FundingSource          @default(PROJECT_FUNDED) @map("funding_owner")
+  pricingRevision       Int                    @map("pricing_revision")
+  currency              String                 @default("THB")
+  fxRateSnapshot        Decimal?               @map("fx_rate_snapshot") @db.Decimal(18, 8)
+  cacheStatus           CacheStatus            @default(UNKNOWN) @map("cache_status")
+  inputTokens           BigInt                 @default(0) @map("input_tokens")
+  outputTokens          BigInt                 @default(0) @map("output_tokens")
+  cachedInputTokens     BigInt?                @map("cached_input_tokens")
+  cacheWriteTokens      BigInt?                @map("cache_write_tokens")
+  reservedCost          Decimal?               @map("reserved_cost") @db.Decimal(18, 6)
+  settledCost           Decimal?               @map("settled_cost") @db.Decimal(18, 6)
+  cacheWriteCost        Decimal?               @map("cache_write_cost") @db.Decimal(18, 6)
+  estimatedCacheSavings Decimal?               @map("estimated_cache_savings") @db.Decimal(18, 6)
+  ttftMs                Int?                   @map("ttft_ms")
+  cachePolicyRevision   Int?                   @map("cache_policy_revision")
+  outcome               String
+  settlementStatus      String                 @map("settlement_status")
+  createdAt             DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  settledAt             DateTime?              @map("settled_at") @db.Timestamptz(6)
+  tenant                Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  bot                   Bot                    @relation(fields: [tenantId, botId], references: [tenantId, id], onDelete: Cascade)
+  request               Request?               @relation(fields: [tenantId, botId, requestId], references: [tenantId, botId, id])
+  actionExecution       ActionExecutionLedger? @relation(fields: [actionExecutionId], references: [executionId], onDelete: SetNull)
+
+  @@map("usage_records")
+}
+
+model NotificationOutbox {
+  eventId            String                     @id @map("event_id") @db.Uuid
+  tenantId           String                     @map("tenant_id") @db.Uuid
+  botId              String                     @map("bot_id") @db.Uuid
+  sessionId          String?                    @map("session_id") @db.Uuid
+  source             String
+  eventType          String                     @map("event_type")
+  audience           Audience                   @default(PRIVATE)
+  severity           NotificationSeverity       @default(INFO)
+  revision           Int                        @default(1)
+  dedupeKey          String                     @map("dedupe_key")
+  safeCode           String                     @map("safe_code")
+  recipientRef       String?                    @map("recipient_ref")
+  originalMessageRef String?                    @map("original_message_ref")
+  actionRef          String?                    @map("action_ref") @db.Uuid
+  recoveryOfEventId  String?                    @map("recovery_of_event_id") @db.Uuid
+  providerOutcome    ProviderOutcome?           @map("provider_outcome")
+  deliveryStatus     NotificationDeliveryStatus @default(PENDING) @map("delivery_status")
+  occurredAt         DateTime                   @default(now()) @map("occurred_at") @db.Timestamptz(6)
+  tenant             Tenant                     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  bot                Bot                        @relation(fields: [tenantId, botId], references: [tenantId, id], onDelete: Cascade)
+  session            Session?                   @relation(fields: [tenantId, botId, sessionId], references: [tenantId, botId, id])
+  actionExecution    ActionExecutionLedger?     @relation(fields: [actionRef], references: [executionId], onDelete: SetNull)
+
+  @@unique([tenantId, botId, dedupeKey])
+  @@map("notification_outbox")
 }
