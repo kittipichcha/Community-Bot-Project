@@ -75,6 +75,7 @@ CREATE TYPE "FundingSource" AS ENUM ('PROJECT_FUNDED');
 CREATE TYPE "CacheStatus" AS ENUM ('HIT', 'MISS', 'UNSUPPORTED', 'UNKNOWN');
 CREATE TYPE "NotificationSeverity" AS ENUM ('INFO', 'WARNING', 'ERROR', 'RECOVERY');
 CREATE TYPE "NotificationDeliveryStatus" AS ENUM ('PENDING', 'DELIVERED', 'UNKNOWN', 'FAILED');
+CREATE TYPE "P0ProviderScopeKind" AS ENUM ('GUILD', 'DM');
 
 ALTER TABLE platform_identities
   ADD COLUMN last_verified_at TIMESTAMPTZ,
@@ -83,21 +84,64 @@ ALTER TABLE platform_identities
 
 ALTER TABLE platform_application_installations
   ADD COLUMN verified_at TIMESTAMPTZ,
-  ADD COLUMN revoked_at TIMESTAMPTZ;
+  ADD COLUMN revoked_at TIMESTAMPTZ,
+  ADD COLUMN provider_scope_kind "P0ProviderScopeKind" NOT NULL DEFAULT 'GUILD',
+  ADD COLUMN provider_scope_ref TEXT,
+  ADD CONSTRAINT chk_installations_active_not_revoked CHECK (status <> 'ACTIVE' OR revoked_at IS NULL);
+
+UPDATE platform_application_installations
+  SET provider_scope_ref = guild_id
+  WHERE provider_scope_ref IS NULL;
+
+ALTER TABLE platform_application_installations
+  ALTER COLUMN provider_scope_ref SET NOT NULL;
+
+CREATE UNIQUE INDEX uq_installations_active_scope
+  ON platform_application_installations (platform, application_ref, provider_scope_kind, provider_scope_ref)
+  WHERE revoked_at IS NULL AND verified_at IS NOT NULL;
 
 ALTER TABLE bots
   ADD COLUMN command_sync_status "CommandSyncStatus" NOT NULL DEFAULT 'PENDING',
   ADD COLUMN deployment_mode "DeploymentMode" NOT NULL DEFAULT 'MANAGED',
-  ADD COLUMN removed_at TIMESTAMPTZ;
+  ADD COLUMN removed_at TIMESTAMPTZ,
+  ADD COLUMN conversation_kind "SessionSourceKind",
+  ADD COLUMN conversation_ref TEXT,
+  ADD CONSTRAINT chk_bots_active_not_removed CHECK (status = 'REMOVED' OR removed_at IS NULL);
+
+CREATE UNIQUE INDEX uq_bots_active_conversation
+  ON bots (platform, conversation_kind, conversation_ref)
+  WHERE removed_at IS NULL AND conversation_kind IS NOT NULL AND conversation_ref IS NOT NULL;
 
 ALTER TABLE bot_memberships
   ADD COLUMN joined_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   ADD COLUMN last_verified_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  ADD COLUMN left_at TIMESTAMPTZ;
+  ADD COLUMN left_at TIMESTAMPTZ,
+  ADD CONSTRAINT chk_bot_memberships_active_not_left CHECK (status <> 'ACTIVE' OR left_at IS NULL);
 
 ALTER TABLE bot_setup_grants
+  ADD COLUMN installation_id UUID,
   ADD COLUMN grant_revision INTEGER NOT NULL DEFAULT 1 CHECK (grant_revision >= 0),
-  ADD COLUMN authority_evidence_ref TEXT;
+  ADD COLUMN authority_evidence_ref TEXT,
+  ADD COLUMN granted_at TIMESTAMPTZ NOT NULL DEFAULT now();
+
+UPDATE bot_setup_grants g
+  SET installation_id = b.platform_installation_id
+  FROM bots b
+  WHERE b.id = g.bot_id AND b.tenant_id = g.tenant_id;
+
+UPDATE bot_setup_grants
+  SET granted_at = created_at;
+
+ALTER TABLE bot_setup_grants
+  ALTER COLUMN installation_id SET NOT NULL;
+
+ALTER TABLE bot_setup_grants
+  ADD CONSTRAINT fk_bot_setup_grants_tenant_install FOREIGN KEY (tenant_id, installation_id) REFERENCES platform_application_installations (tenant_id, id) ON DELETE CASCADE,
+  ADD CONSTRAINT chk_bot_setup_grants_status_revoked CHECK ((status <> 'REVOKED' OR revoked_at IS NOT NULL) AND (status <> 'ACTIVE' OR revoked_at IS NULL));
+
+CREATE UNIQUE INDEX uq_bot_setup_grants_install_active
+  ON bot_setup_grants (installation_id, grantee_user_id)
+  WHERE revoked_at IS NULL;
 
 ALTER TABLE sessions
   ADD COLUMN session_type "P0SessionType" NOT NULL DEFAULT 'CONVERSATION',
@@ -222,6 +266,7 @@ CREATE TABLE connected_accounts (
   connected_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   revoked_at TIMESTAMPTZ,
   CONSTRAINT uq_connected_accounts_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT uq_connected_accounts_tenant_owner_id UNIQUE (tenant_id, owner_user_id, id),
   CONSTRAINT fk_connected_accounts_tenant_cred FOREIGN KEY (tenant_id, credential_ref_id) REFERENCES credential_refs (tenant_id, id)
 );
 
@@ -245,7 +290,9 @@ CREATE TABLE linked_account_grants (
   revoked_at TIMESTAMPTZ,
   revision INTEGER NOT NULL DEFAULT 1 CHECK (revision >= 0),
   CONSTRAINT fk_linked_account_grants_tenant_install FOREIGN KEY (tenant_id, installation_id) REFERENCES platform_application_installations (tenant_id, id) ON DELETE CASCADE,
-  CONSTRAINT fk_linked_account_grants_tenant_account FOREIGN KEY (tenant_id, connected_account_id) REFERENCES connected_accounts (tenant_id, id) ON DELETE CASCADE
+  CONSTRAINT fk_linked_account_grants_tenant_owner_account FOREIGN KEY (tenant_id, linked_account_owner_id, connected_account_id) REFERENCES connected_accounts (tenant_id, owner_user_id, id) ON DELETE CASCADE,
+  CONSTRAINT chk_linked_account_grants_group_disclosure CHECK (audience <> 'GROUP' OR future_member_disclosure_at IS NOT NULL),
+  CONSTRAINT chk_linked_account_grants_expiry CHECK (expires_at IS NULL OR expires_at > consent_at)
 );
 
 CREATE TABLE model_catalog (
@@ -546,6 +593,7 @@ CREATE TABLE notification_outbox (
   original_message_ref TEXT,
   action_ref UUID REFERENCES action_execution_ledger(execution_id) ON DELETE SET NULL,
   recovery_of_event_id UUID,
+  provider_outcome "ProviderOutcome",
   delivery_status "NotificationDeliveryStatus" NOT NULL DEFAULT 'PENDING',
   occurred_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   CONSTRAINT uq_notification_outbox_dedupe UNIQUE (tenant_id, bot_id, dedupe_key),

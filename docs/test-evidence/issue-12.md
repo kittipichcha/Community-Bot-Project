@@ -58,6 +58,17 @@
 2. **`NB-R3-01` (Prisma `42501` SQLSTATE check):** Added `err?.meta?.code === '42501'` check alongside `err?.code === '42501'` and `'permission denied'` in `I12-DB02`.
 3. **Live PostgreSQL `23505` matcher fix (`I12-DB03`):** First owner live run passed 3/4 (`I12-DB01`, `I12-DB02`, `I12-DB04`) and confirmed PostgreSQL rejected duplicate `(tenant_id, bot_id, idempotency_key)` with SQLSTATE `23505`, while Prisma's raw error formatted `(tenant_id, bot_id, idempotency_key)` instead of `uq_action_ledger_tenant_bot_idem`. Updated the assertion to strictly check both SQLSTATE `23505` and `(tenant_id, bot_id, idempotency_key)` / `uq_action_ledger_tenant_bot_idem`. Second owner live run passed **4/4** (`7973.9173ms`, 0 fail, 0 skip). Note: `I12-DB02` skipped its `CREATE ROLE` sub-probe because the test DB user lacked `CREATEROLE` (`INSUFFICIENT_ROLE_PRIVILEGE`).
 
+### Audit Remediation (`PKT-I12-AUDIT-FIX-01`, `AUD-B01`–`AUD-B08` on baseline `a91ef0c`)
+- **Genuine Red (before product/schema edits):** `node --test tests/storage-schema-migration.acceptance.test.mjs tests/storage-repository.acceptance.test.mjs` exited `1` (`12` pass, `2` fail: `I12-S06` failed on missing `bot_setup_grants.installation_id` in `0002`; `I12-R08` failed on `installation.providerScopeKind` being `undefined`).
+1. **`AUD-B01` (`bot_setup_grants` scope, partial unique, `grant_revision` increment & `form_sessions` revocation):** Added `installation_id UUID NOT NULL` (backfilled from `bots.platform_installation_id`), `granted_at TIMESTAMPTZ NOT NULL DEFAULT now()`, `fk_bot_setup_grants_tenant_install`, `chk_bot_setup_grants_status_revoked`, and `uq_bot_setup_grants_install_active` (`WHERE revoked_at IS NULL`) to `0002` + `schema.prisma`; updated `grantSetupPermissionAtomic` & `revokeSetupPermissionAtomic` in `apps/api/src/identity/prisma-repository.ts` to compute `nextRevision`, supersede all `revokedAt: null` grants (including `EXPIRED`), revoke active non-`HISTORY_CONSENT` `form_sessions`, and filter setup lookups by `(installationId, revokedAt: null)` across `prisma-repository.ts`, `prisma-storage-repository.ts`, and `in-memory-adapter.ts`.
+2. **`AUD-B02` (`platform_application_installations` scope & partial unique):** Added `P0ProviderScopeKind` (`GUILD`, `DM`), `provider_scope_kind`, backfilled `provider_scope_ref`, and `uq_installations_active_scope` (`WHERE revoked_at IS NULL AND verified_at IS NOT NULL`) to `0002` + `schema.prisma`; populated `providerScopeKind: 'GUILD'`, `providerScopeRef: input.guildId`, and `verifiedAt` in `installDiscordApplicationAtomic` and `in-memory-adapter.ts`.
+3. **`AUD-B03` (`bots` nullable conversation identity & partial unique):** Added nullable `conversation_kind` (`SessionSourceKind`) and `conversation_ref` (`TEXT`) plus `uq_bots_active_conversation` (`WHERE removed_at IS NULL AND conversation_kind IS NOT NULL AND conversation_ref IS NOT NULL`) to `0002` + `schema.prisma`.
+4. **`AUD-B04` (`linked_account_grants` owner-matched FK & `GROUP` disclosure CHECKs):** Added `uq_connected_accounts_tenant_owner_id UNIQUE (tenant_id, owner_user_id, id)` on `connected_accounts`; upgraded `linked_account_grants` FK to `fk_linked_account_grants_tenant_owner_account` referencing `(tenant_id, owner_user_id, id)`, and added `chk_linked_account_grants_group_disclosure` and `chk_linked_account_grants_expiry`.
+5. **`AUD-B05` (`action_execution_ledger` slot conflict):** Replaced `findUniqueOrThrow` in `reserveActionLedgerAtomic` (`prisma-storage-repository.ts`) with `findUnique` throwing typed `409 ACTION_SLOT_CONFLICT` when another `idempotencyKey` owns the `(tenantId, botId, originType, originRef, actionType, stepId, recipientRef ?? '')` slot; mirrored `uq_action_ledger_origin_slot` in `in-memory-adapter.ts`.
+6. **`AUD-B06` (`security_audit` append-only):** Appended `REVOKE UPDATE, DELETE, TRUNCATE ON TABLE "${cpSchema}".security_audit FROM "${cpRole}";` in `apps/api/src/storage/pg-store-roles.ts` and added `DELETE`/`UPDATE` denial probes in `I12-DB02`.
+7. **`AUD-B07` (`notification_outbox.provider_outcome`):** Added nullable `provider_outcome "ProviderOutcome"` to `notification_outbox` in `0002` and `schema.prisma`.
+8. **`AUD-B08` (Lifecycle timestamp guards):** Added `chk_installations_active_not_revoked`, `chk_bots_active_not_removed`, and `chk_bot_memberships_active_not_left` in `0002`, and rejected `installation.revokedAt !== null`, `bot.removedAt !== null`, and `membership.leftAt !== null` across `prisma-repository.ts` and `prisma-storage-repository.ts`.
+
 ## Requirement-to-Test Mapping & Scope Boundaries
 
 | Requirement / Test ID | Mapping | Status | Scope Limits / Deferred Boundaries |
@@ -68,16 +79,18 @@
 | `TC-API-000-S01..S09` | `I12-S01..S05`, `I12-DB01`, `npm run ci:contracts`, `tests/contracts.acceptance.test.mjs`, `tests/identity-session-scope.acceptance.test.mjs` | **Partial (`S09`, Live Clean P0 DB & Contract Suites PASS)** | P0 schema, live clean-install DB (`I12-DB01`), and contract inventory verified (`35/35` contracts, `22/22` identity/session). Live HTTP route/CSRF/middleware (`S01..S08`) owned by `#29` and other route owners. |
 | `TC-API-014`, `TC-API-049` (repository-level only) | `I12-R01..R04`, `I12-DB03` | **Partial (Repository & Live DB PASS; `#29` HTTP Deferred)** | Repository-level DTO/consent/revision/no-fallback contracts verified offline (`I12-R01..R04`) and against live PostgreSQL (`I12-DB03`). Full HTTP/CSRF/controller endpoints owned by `#29`. |
 
-## Executed Command Ledger (After Final Edit)
+## Executed Command Ledger (After Final Edit — `PKT-I12-AUDIT-FIX-01` on baseline `a91ef0c`)
 
 | Order | Command | Result | Observed Output / Notes |
 | --- | --- | --- | --- |
 | 1 | `npm exec -w @community-bot/api -- prisma validate` | **PASS (Exit 0)** | `The schema at prisma\schema.prisma is valid 🚀` (**0 warnings, 0 errors**) |
 | 2 | `npm run build` | **PASS (Exit 0)** | Built `@community-bot/api` (`prisma generate` v6.12.0 + `tsc`), `@community-bot/web` (`tsc --noEmit && vite build`), `@community-bot/shared-types` (`tsc`) |
-| 3 | `node --test tests/storage-schema-migration.acceptance.test.mjs tests/storage-repository.acceptance.test.mjs tests/contracts.acceptance.test.mjs tests/ci-gates.acceptance.test.mjs tests/identity-session-scope.acceptance.test.mjs` | **PASS (Exit 0)** | `tests 89 | pass 89 | fail 0 | skipped 0` (`5` schema/migration + `7` repository + `35` contracts + `20` ci-gates + `22` identity-session-scope) |
-| 4 | `npm run ci:check` | **PASS (Exit 0)** | All 6 CI gates passed (`ci:format`, `ci:scan:deps`, `ci:scan:secrets`, `ci:contracts`, `ci:migrations`, `ci:types-build`) |
-| 5 | `git diff --check` | **PASS (Exit 0)** | Zero whitespace, EOF, or conflict marker issues |
-| 6 | `node --test --test-concurrency=1 tests/storage-prisma-db.integration.test.mjs` (owner terminal, dedicated `community_bot_test`) | **PASS (4/4, Exit 0)** | `I12-DB01` (`2410.5ms`), `I12-DB02` (`1643.8ms`; `CREATE ROLE` sub-probe skipped due to `INSUFFICIENT_ROLE_PRIVILEGE`), `I12-DB03` (`2017.8ms`), `I12-DB04` (`1700.5ms`); total `7973.9ms`, `0` fail, `0` skipped |
+| 3 | `node --test tests/storage-schema-migration.acceptance.test.mjs tests/storage-repository.acceptance.test.mjs tests/contracts.acceptance.test.mjs tests/ci-gates.acceptance.test.mjs tests/identity-session-scope.acceptance.test.mjs` | **90/91 PASS (Exit 1 on untracked `.env`)** | `I12-S01..S06` (`6/6`), `I12-R01..R08` (`8/8`), `contracts` (`35/35`), `identity-session-scope` (`22/22`), `ci-gates` (`19/20`; `I3-AC1` line 711 failed solely on untracked `.env` `MISSING_EOF_NEWLINE`, untouched per guardrail) |
+| 4 | `npm run ci:check` / individual CI gates (`ci:scan:deps`, `ci:scan:secrets`, `ci:contracts`, `ci:migrations`, `ci:types-build`) | **5/6 CI Gates PASS (`ci:format` blocked by untracked `.env`)** | `ci:scan:deps`, `ci:scan:secrets`, `ci:contracts`, `ci:migrations`, `ci:types-build` all PASS (`Exit 0`); `ci:format` reported only `MISSING_EOF_NEWLINE [.env:1]` (untouched per guardrail) |
+| 5 | `git diff --check` | **PASS (Exit 0)** | Zero whitespace, EOF, or conflict marker issues across all tracked changes |
+| 6 | `node --check tests/storage-prisma-db.integration.test.mjs` | **PASS (Exit 0)** | Syntax validated cleanly after `AUD-B01`–`AUD-B08` live probe additions |
+| 7 | `node --test --test-concurrency=1 tests/storage-prisma-db.integration.test.mjs` (owner terminal, dedicated `community_bot_test`) | **PASS (4/4, Exit 0)** | `I12-DB01` (`3704.5ms`), `I12-DB02` (`1723.3ms`; `CREATE ROLE` sub-probe skipped due to `INSUFFICIENT_ROLE_PRIVILEGE`), `I12-DB03` (`2250.3ms`), `I12-DB04` (`1700.5ms`); total `9639.1ms`, `0` fail, `0` skipped |
+| 8 | `node --test --test-concurrency=1 tests/identity-prisma-db-variants.test.mjs tests/session-prisma-db-variants.test.mjs tests/prisma-control-plane.integration.test.mjs` (owner terminal, dedicated `community_bot_test`) | **PASS (10/10, Exit 0)** | `#5` live PostgreSQL 18.1 / Prisma 6.12.0 regressions: `TC-ID-001/DB01..DB04` (`4/4`), `prisma-control-plane` (`2/2`), `TC-SESSION-003/DB01..DB04` (`4/4`); total `32803.9ms`, `0` fail, `0` skipped |
 
 ## Owner Terminal Verification Command (Live PostgreSQL DB Harness)
 
@@ -90,19 +103,19 @@ node --test --test-concurrency=1 tests/storage-prisma-db.integration.test.mjs
 ## Artifact Checksums (SHA256)
 
 - `apps/api/prisma/migrations/0001_p0_identity_bots_sessions/migration.sql` (**IMMUTABLE**): `2C8D724BAAE2BAB81F0CC8978EB352215D140DD8CDF86B8D96F21D2DB52D1CB9`
-- `apps/api/prisma/migrations/0002_p0_control_plane_storage/migration.sql`: `55201429E873F72A4C865AB80F56432F8B5F4C187F98B4AD88C1B0CB8662EAB7`
-- `apps/api/prisma/schema.prisma`: `3794DA288FA7E33DD4500752D07BE1501D417B6DED425B516AB53CA524F86B2F`
-- `apps/api/src/identity/prisma-repository.ts`: `0063B8A436ABF1B86D96A17D065913374CFD0FC727B0861B3141E9866D21FA95`
+- `apps/api/prisma/migrations/0002_p0_control_plane_storage/migration.sql`: `7BF5F8341C0EDB2232A7255D09423767A0627B6329233D4EB859FED4EF7C3CBA`
+- `apps/api/prisma/schema.prisma`: `43BC81FD697D37F99D7D2D03D88D00B321C755B811827C9D4C59BFC635277DA0`
+- `apps/api/src/identity/prisma-repository.ts`: `BF459D3EAB7256FF1562B0E394B780D9C1DEEF3530E8F2547BE5AEC2286FA4D4`
 - `apps/api/src/identity/types.ts`: `C5E34EF12D35FD8F7204954902F844108B851A3BEDAA7F9545A08860C03DE174`
 - `apps/api/src/storage/types.ts`: `67E99CCF38681E051F1172CD6610491BB322EE1586FD6A9B6FDDD1A0034C47A8`
 - `apps/api/src/storage/validator.ts`: `9006F2E26ECA840894384C1797FBD361A1EC18CBBD3C8BC31130ADFB6F65C994`
-- `apps/api/src/storage/pg-store-roles.ts`: `EB432A07237A89972FB7E6A8BD9E855A5B29D7F768172B1702133C6DDFC98766`
-- `apps/api/src/storage/prisma-storage-repository.ts`: `5DD83D54B7154A898F8DA3DF9FAFFBA86CCED5D55D60B11EA4B2601FFA43C499`
+- `apps/api/src/storage/pg-store-roles.ts`: `B58663E6433162208A9EF5162A636064A1A88EE27DC8DEE6A6CEC9A7BB93481F`
+- `apps/api/src/storage/prisma-storage-repository.ts`: `370B3A0A2B9EFF81B644933F4240C39640E501E78A1CC3EA0CABE283AD14B1BC`
 - `apps/api/src/storage/storage-router.ts`: `91CA54C23D79F0A4574CDEDEDEA30495B470428CA61303C8463EF2F1CE0709D8`
-- `apps/api/src/storage/in-memory-adapter.ts`: `A7B40774B1AA789640408C34F5E00A5604E5AC9A54AD3CC1C3F61AD8C0825E26`
+- `apps/api/src/storage/in-memory-adapter.ts`: `9C839648EDCF20B854DD5CD411BB923BBA932532EA7DE9D533D278675D806483`
 - `apps/api/src/storage/index.ts`: `514918C57387A8605DA4B21925E63A211D9B4326F2F3D5F5AE0865D8D572A409`
 - `tests/fixtures/p1-upgrade-rehearsal.mjs`: `B4BC32B24CE8A5801478C4C7FFCC451F867BB7D757A457083FFE19ABD6CB58EE`
-- `tests/storage-schema-migration.acceptance.test.mjs`: `8E5C2E14A066CCFC85FD567233A02EF5CE85E4F99CD300557B657CBE6E6C7202`
-- `tests/storage-repository.acceptance.test.mjs`: `B4D90AD0A76048B15ABBA8D2C1E82F6900EB2334261253B6A93FB2E3DFE18335`
-- `tests/storage-prisma-db.integration.test.mjs`: `B83C3D27E4BE39910151FA05300D27C1D8AC5FB4B0D2A1C157DC1B9A242A4B11`
+- `tests/storage-schema-migration.acceptance.test.mjs`: `94EAD96F1A1A4D89EF9E1D5EB9AFD11DA6765751C46898FE1F1ACD26CAAB581B`
+- `tests/storage-repository.acceptance.test.mjs`: `2166BAA931E09384D4E3CF18301F1B72969693300399AE2FA72B94FA36B6D972`
+- `tests/storage-prisma-db.integration.test.mjs`: `FC0E4BE2F742715EC864875E4B0EB6B55F1694FB89EF53F31859F474EEAFE5C3`
 - `docs/test-evidence/issue-12-red.md`: `481884EF23A304CE3602F9F06925DBCA22EE259DE815C1D50C20786DFEDE0865`

@@ -25,6 +25,7 @@ const MIGRATION_0001_PATH = path.join(
   'migration.sql',
 );
 const MIGRATIONS_CHECK_URL = new URL('../scripts/ci/check-migrations.mjs', import.meta.url);
+const STORAGE_ROLES_DIST_URL = new URL('../apps/api/dist/storage/pg-store-roles.js', import.meta.url);
 
 function collectSqlFiles(dirPath) {
   const out = [];
@@ -463,4 +464,76 @@ test('I12-S05 [Approach B]: isolated P1 additive upgrade rehearsal passes checkM
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test('I12-S06 [AUD-B01..B08]: P0 DDL, Prisma schema, and role bootstrap enforce audit remediation invariants', async () => {
+  const sqlFiles = collectSqlFiles(MIGRATIONS_DIR);
+  const combinedSql = stripSqlComments(sqlFiles.map((f) => fs.readFileSync(f, 'utf8')).join('\n'));
+  const schemaText = fs.readFileSync(PRISMA_SCHEMA_PATH, 'utf8');
+
+  // AUD-B01: bot_setup_grants installation scope, granted_at, status CHECK, and partial unique index.
+  assert.match(combinedSql, /ALTER\s+TABLE\s+bot_setup_grants[\s\S]*ADD\s+COLUMN\s+installation_id\s+UUID/i);
+  assert.match(combinedSql, /ALTER\s+TABLE\s+bot_setup_grants[\s\S]*ALTER\s+COLUMN\s+installation_id\s+SET\s+NOT\s+NULL/i);
+  assert.match(combinedSql, /ALTER\s+TABLE\s+bot_setup_grants[\s\S]*granted_at\s+TIMESTAMPTZ\s+NOT\s+NULL\s+DEFAULT\s+now\(\)/i);
+  assert.match(combinedSql, /fk_bot_setup_grants_tenant_install/i);
+  assert.match(combinedSql, /chk_bot_setup_grants_status_revoked/i);
+  assert.match(
+    combinedSql,
+    /CREATE\s+UNIQUE\s+INDEX\s+uq_bot_setup_grants_install_active\s+ON\s+bot_setup_grants\s*\(\s*installation_id\s*,\s*grantee_user_id\s*\)\s*WHERE\s+revoked_at\s+IS\s+NULL/i,
+  );
+  assert.match(schemaText, /model\s+BotSetupGrant\s*\{[\s\S]*installationId\s+String\s+@map\("installation_id"\)/);
+  assert.match(schemaText, /model\s+BotSetupGrant\s*\{[\s\S]*grantedAt\s+DateTime[\s\S]*@map\("granted_at"\)/);
+
+  // AUD-B02: P0ProviderScopeKind (no LINE), installation scope columns, and active scope partial unique.
+  const enums = extractCreateEnumMap(combinedSql);
+  assert.deepEqual(enums.get('P0ProviderScopeKind'), ['GUILD', 'DM']);
+  assert.match(combinedSql, /provider_scope_kind\s+"P0ProviderScopeKind"\s+NOT\s+NULL\s+DEFAULT\s+'GUILD'/i);
+  assert.match(combinedSql, /provider_scope_ref\s+TEXT/i);
+  assert.match(
+    combinedSql,
+    /CREATE\s+UNIQUE\s+INDEX\s+uq_installations_active_scope\s+ON\s+platform_application_installations\s*\(\s*platform\s*,\s*application_ref\s*,\s*provider_scope_kind\s*,\s*provider_scope_ref\s*\)\s*WHERE\s+revoked_at\s+IS\s+NULL\s+AND\s+verified_at\s+IS\s+NOT\s+NULL/i,
+  );
+
+  // AUD-B03: bots nullable conversation_kind / conversation_ref and partial unique index.
+  assert.match(combinedSql, /ALTER\s+TABLE\s+bots[\s\S]*conversation_kind\s+"SessionSourceKind"/i);
+  assert.match(combinedSql, /ALTER\s+TABLE\s+bots[\s\S]*conversation_ref\s+TEXT/i);
+  assert.match(
+    combinedSql,
+    /CREATE\s+UNIQUE\s+INDEX\s+uq_bots_active_conversation\s+ON\s+bots\s*\(\s*platform\s*,\s*conversation_kind\s*,\s*conversation_ref\s*\)\s*WHERE\s+removed_at\s+IS\s+NULL\s+AND\s+conversation_kind\s+IS\s+NOT\s+NULL\s+AND\s+conversation_ref\s+IS\s+NOT\s+NULL/i,
+  );
+  assert.match(schemaText, /model\s+Bot\s*\{[\s\S]*conversationKind\s+SessionSourceKind\?\s+@map\("conversation_kind"\)/);
+  assert.match(schemaText, /model\s+Bot\s*\{[\s\S]*conversationRef\s+String\?\s+@map\("conversation_ref"\)/);
+
+  // AUD-B04: linked_account_grants owner-matching composite FK and GROUP disclosure / expiry CHECKs.
+  assert.match(combinedSql, /uq_connected_accounts_tenant_owner_id\s+UNIQUE\s*\(\s*tenant_id\s*,\s*owner_user_id\s*,\s*id\s*\)/i);
+  assert.match(
+    combinedSql,
+    /fk_linked_account_grants_tenant_owner_account\s+FOREIGN\s+KEY\s*\(\s*tenant_id\s*,\s*linked_account_owner_id\s*,\s*connected_account_id\s*\)\s*REFERENCES\s+connected_accounts\s*\(\s*tenant_id\s*,\s*owner_user_id\s*,\s*id\s*\)/i,
+  );
+  assert.match(combinedSql, /chk_linked_account_grants_group_disclosure/i);
+  assert.match(combinedSql, /chk_linked_account_grants_expiry/i);
+
+  // AUD-B06: security_audit append-only REVOKE in pg-store-roles.
+  const { buildLeastPrivilegeStoreRoleStatements } = await import(STORAGE_ROLES_DIST_URL.href);
+  const stmts = buildLeastPrivilegeStoreRoleStatements({
+    controlPlaneSchema: 'public',
+    appDataSchema: 'app_data',
+    controlPlaneRole: 'cb_cp_role',
+    appDataRole: 'cb_app_role',
+  });
+  assert.ok(
+    stmts.some((s) =>
+      /REVOKE\s+UPDATE,\s*DELETE,\s*TRUNCATE\s+ON\s+TABLE\s+"public"\.security_audit\s+FROM\s+"cb_cp_role"/i.test(s),
+    ),
+    'Expected REVOKE UPDATE, DELETE, TRUNCATE ON security_audit from control-plane role',
+  );
+
+  // AUD-B07: notification_outbox.provider_outcome.
+  assert.match(combinedSql, /CREATE\s+TABLE\s+notification_outbox[\s\S]*provider_outcome\s+"ProviderOutcome"/i);
+  assert.match(schemaText, /model\s+NotificationOutbox\s*\{[\s\S]*providerOutcome\s+ProviderOutcome\?\s+@map\("provider_outcome"\)/);
+
+  // AUD-B08: lifecycle timestamp CHECKs.
+  assert.match(combinedSql, /chk_installations_active_not_revoked/i);
+  assert.match(combinedSql, /chk_bots_active_not_removed/i);
+  assert.match(combinedSql, /chk_bot_memberships_active_not_left/i);
 });

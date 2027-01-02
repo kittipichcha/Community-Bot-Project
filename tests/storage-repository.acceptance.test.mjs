@@ -28,7 +28,9 @@ function loadStorageHarness() {
   }
 
   const adapter = new storageMod.InMemoryControlPlaneStorageAdapter();
-  const repo = new storageMod.PrismaStorageRepository(adapter.asPrismaClient());
+  const client = adapter.asPrismaClient();
+  const repo = new storageMod.PrismaStorageRepository(client);
+  const cpRepo = new identityMod.PrismaControlPlaneRepository(client);
   const router = new storageMod.StorageRouter(repo);
 
   return {
@@ -37,6 +39,7 @@ function loadStorageHarness() {
     contracts,
     adapter,
     repo,
+    cpRepo,
     router,
   };
 }
@@ -1254,5 +1257,339 @@ test('I12-R07 [FR-DATA-02 / P0 Origin / B-04 / NB-03]: requests & action_executi
         now,
       }),
     (err) => err.statusCode === 403 && err.code === 'FEATURE_DISABLED_IN_P0',
+  );
+});
+
+test('I12-R08 [AUD-B01 / AUD-B02 / AUD-B05 / AUD-B08]: grantRevision increment + form revocation, EXPIRED supersede, 409 ACTION_SLOT_CONFLICT, and lifecycle timestamp denials', async () => {
+  const h = loadStorageHarness();
+  const now = '2026-12-31T05:00:00.000Z';
+
+  // AUD-B02 + AUD-B01 via PrismaControlPlaneRepository backed by InMemoryControlPlaneStorageAdapter.
+  const admin = await h.cpRepo.createUser({ displayName: 'Audit Admin' });
+  const grantee = await h.cpRepo.createUser({ displayName: 'Audit Grantee' });
+  const install = await h.cpRepo.installDiscordApplicationAtomic({
+    deploymentId: 'dep-audit',
+    tenantName: 'Audit Guild',
+    applicationRef: 'app-audit-1',
+    guildId: 'guild-audit-1',
+    guildName: 'Audit Guild',
+    botName: 'Audit Bot',
+    installedByUserId: admin.id,
+  });
+  assert.equal(install.installation.providerScopeKind, 'GUILD');
+  assert.equal(install.installation.providerScopeRef, 'guild-audit-1');
+  assert.ok(install.installation.verifiedAt instanceof Date);
+
+  await h.cpRepo.upsertMembership({
+    tenantId: install.tenant.id,
+    botId: install.bot.id,
+    userId: admin.id,
+    role: 'ADMIN',
+  });
+  await h.cpRepo.upsertMembership({
+    tenantId: install.tenant.id,
+    botId: install.bot.id,
+    userId: grantee.id,
+    role: 'MEMBER',
+  });
+
+  const g1 = await h.cpRepo.grantSetupPermissionAtomic({
+    tenantId: install.tenant.id,
+    botId: install.bot.id,
+    actorUserId: admin.id,
+    granteeUserId: grantee.id,
+  });
+  assert.equal(g1.installationId, install.installation.id);
+  assert.equal(g1.grantRevision, 1);
+  assert.ok(g1.grantedAt instanceof Date);
+
+  const webSession = h.adapter.seedWebSession({
+    userId: grantee.id,
+    expiresAt: '2026-12-31T09:00:00.000Z',
+    now,
+  });
+  const session = h.adapter.seedSession({
+    tenantId: install.tenant.id,
+    botId: install.bot.id,
+    sourceKind: 'GUILD_CHANNEL',
+    sourceRef: 'chan-audit',
+    now,
+  });
+  const invitation = h.adapter.seedFormInvitation({
+    tenantId: install.tenant.id,
+    installationId: install.installation.id,
+    botId: install.bot.id,
+    sessionId: session.id,
+    policyVersion: '2026-12-22',
+    expiresAt: '2026-12-31T09:00:00.000Z',
+    now,
+  });
+
+  const setupForm1 = await h.repo.createFormSessionAtomic({
+    role: 'CONTROL_PLANE_ROLE',
+    webSessionId: webSession.id,
+    userId: grantee.id,
+    tenantId: install.tenant.id,
+    installationId: install.installation.id,
+    botId: install.bot.id,
+    action: 'STORAGE_CONFIG',
+    expectedConfigRevision: install.bot.configRevision,
+    idleExpiresAt: '2026-12-31T05:15:00.000Z',
+    absoluteExpiresAt: '2026-12-31T06:00:00.000Z',
+    now,
+  });
+  assert.equal(setupForm1.capturedGrantRevision, 1);
+
+  const consentForm = await h.repo.createFormSessionAtomic({
+    role: 'CONTROL_PLANE_ROLE',
+    webSessionId: webSession.id,
+    userId: grantee.id,
+    tenantId: install.tenant.id,
+    installationId: install.installation.id,
+    botId: install.bot.id,
+    action: 'HISTORY_CONSENT',
+    invitationRef: invitation.id,
+    expectedConfigRevision: install.bot.configRevision,
+    idleExpiresAt: '2026-12-31T05:15:00.000Z',
+    absoluteExpiresAt: '2026-12-31T06:00:00.000Z',
+    now,
+  });
+
+  // Simulate g1 expiring without revocation; re-grant must supersede EXPIRED row, increment grantRevision -> 2,
+  // and revoke active non-HISTORY_CONSENT form_sessions while preserving HISTORY_CONSENT.
+  await h.adapter.asPrismaClient().botSetupGrant.update({
+    where: { id: g1.id },
+    data: { status: 'EXPIRED', revokedAt: null },
+  });
+  const g2 = await h.cpRepo.grantSetupPermissionAtomic({
+    tenantId: install.tenant.id,
+    botId: install.bot.id,
+    actorUserId: admin.id,
+    granteeUserId: grantee.id,
+  });
+  assert.equal(g2.grantRevision, 2);
+  assert.equal(g2.installationId, install.installation.id);
+
+  const g1After = h.adapter.snapshot().botSetupGrants.find((g) => g.id === g1.id);
+  assert.equal(g1After.status, 'REVOKED');
+  assert.ok(g1After.revokedAt instanceof Date);
+
+  const setupForm1Snap = h.adapter.snapshot().formSessions.find((f) => f.formSessionId === setupForm1.formSessionId);
+  const consentFormSnap = h.adapter.snapshot().formSessions.find((f) => f.formSessionId === consentForm.formSessionId);
+  assert.equal(setupForm1Snap.status, 'REVOKED');
+  assert.equal(consentFormSnap.status, 'ACTIVE');
+
+  await assert.rejects(
+    () =>
+      h.repo.authorizeFormSessionAtomic({
+        role: 'CONTROL_PLANE_ROLE',
+        formSessionId: setupForm1.formSessionId,
+        webSessionId: webSession.id,
+        userId: grantee.id,
+        expectedConfigRevision: install.bot.configRevision,
+        now,
+      }),
+    (err) => err.statusCode === 403 && err.code === 'FORM_SESSION_INVALID',
+  );
+
+  // Create a new non-HISTORY_CONSENT form under grant_revision=2, then revoke setup permission -> form revoked too.
+  const setupForm2 = await h.repo.createFormSessionAtomic({
+    role: 'CONTROL_PLANE_ROLE',
+    webSessionId: webSession.id,
+    userId: grantee.id,
+    tenantId: install.tenant.id,
+    installationId: install.installation.id,
+    botId: install.bot.id,
+    action: 'MODEL_CONFIG',
+    expectedConfigRevision: install.bot.configRevision,
+    idleExpiresAt: '2026-12-31T05:15:00.000Z',
+    absoluteExpiresAt: '2026-12-31T06:00:00.000Z',
+    now,
+  });
+  assert.equal(setupForm2.capturedGrantRevision, 2);
+
+  const rev = await h.cpRepo.revokeSetupPermissionAtomic({
+    tenantId: install.tenant.id,
+    botId: install.bot.id,
+    actorUserId: admin.id,
+    granteeUserId: grantee.id,
+  });
+  assert.equal(rev.revokedCount, 1);
+
+  const setupForm2Snap = h.adapter.snapshot().formSessions.find((f) => f.formSessionId === setupForm2.formSessionId);
+  const consentFormAfterRev = h.adapter.snapshot().formSessions.find((f) => f.formSessionId === consentForm.formSessionId);
+  assert.equal(setupForm2Snap.status, 'REVOKED');
+  assert.equal(consentFormAfterRev.status, 'ACTIVE');
+
+  // Re-grant for downstream checks -> grantRevision increments to 3.
+  const g3 = await h.cpRepo.grantSetupPermissionAtomic({
+    tenantId: install.tenant.id,
+    botId: install.bot.id,
+    actorUserId: admin.id,
+    granteeUserId: grantee.id,
+  });
+  assert.equal(g3.grantRevision, 3);
+
+  // AUD-B05: same action slot with different idempotencyKey returns typed 409 ACTION_SLOT_CONFLICT.
+  await h.repo.reserveActionLedgerAtomic({
+    role: 'CONTROL_PLANE_ROLE',
+    tenantId: install.tenant.id,
+    botId: install.bot.id,
+    sessionId: session.id,
+    requestId: null,
+    originType: 'SYSTEM_EVENT',
+    originRef: 'notice:slot-collision',
+    recipientRef: null,
+    authorizationSource: 'SYSTEM_AUTHORIZED',
+    actionType: 'MESSAGE_SEND',
+    eventId: 'evt-slot-1',
+    stepId: 'step-slot-1',
+    canonicalArgsDigest: 'sha256:slot1',
+    idempotencyKey: 'idem-slot-first',
+    now,
+  });
+  await assert.rejects(
+    () =>
+      h.repo.reserveActionLedgerAtomic({
+        role: 'CONTROL_PLANE_ROLE',
+        tenantId: install.tenant.id,
+        botId: install.bot.id,
+        sessionId: session.id,
+        requestId: null,
+        originType: 'SYSTEM_EVENT',
+        originRef: 'notice:slot-collision',
+        recipientRef: null,
+        authorizationSource: 'SYSTEM_AUTHORIZED',
+        actionType: 'MESSAGE_SEND',
+        eventId: 'evt-slot-2',
+        stepId: 'step-slot-1',
+        canonicalArgsDigest: 'sha256:slot2',
+        idempotencyKey: 'idem-slot-second',
+        now,
+      }),
+    (err) => err.statusCode === 409 && err.code === 'ACTION_SLOT_CONFLICT',
+  );
+
+  // AUD-B08: installation.revokedAt, bot.removedAt, and membership.leftAt reject even when status remains ACTIVE/UNCONFIGURED.
+  const activeSetupForm = await h.repo.createFormSessionAtomic({
+    role: 'CONTROL_PLANE_ROLE',
+    webSessionId: webSession.id,
+    userId: grantee.id,
+    tenantId: install.tenant.id,
+    installationId: install.installation.id,
+    botId: install.bot.id,
+    action: 'STORAGE_CONFIG',
+    expectedConfigRevision: install.bot.configRevision,
+    idleExpiresAt: '2026-12-31T05:15:00.000Z',
+    absoluteExpiresAt: '2026-12-31T06:00:00.000Z',
+    now,
+  });
+
+  // 1. installation.revokedAt !== null
+  await h.adapter.asPrismaClient().platformApplicationInstallation.update({
+    where: { id: install.installation.id },
+    data: { revokedAt: new Date(now) },
+  });
+  await assert.rejects(
+    () =>
+      h.router.getStorageProfile({
+        tenantId: install.tenant.id,
+        botId: install.bot.id,
+        actorUserId: grantee.id,
+        role: 'CONTROL_PLANE_ROLE',
+        now,
+      }),
+    (err) => err.statusCode === 403 && err.code === 'INSTALLATION_INACTIVE',
+  );
+  await assert.rejects(
+    () =>
+      h.repo.authorizeFormSessionAtomic({
+        role: 'CONTROL_PLANE_ROLE',
+        formSessionId: activeSetupForm.formSessionId,
+        webSessionId: webSession.id,
+        userId: grantee.id,
+        expectedConfigRevision: install.bot.configRevision,
+        now,
+      }),
+    (err) => err.statusCode === 403 && err.code === 'FORM_SESSION_INVALID',
+  );
+  await assert.rejects(
+    () =>
+      h.repo.admitRequestAtomic({
+        role: 'CONTROL_PLANE_ROLE',
+        tenantId: install.tenant.id,
+        botId: install.bot.id,
+        sessionId: session.id,
+        sourceEventKey: 'evt-revoked-inst',
+        originPrincipalType: 'USER',
+        originActorUserId: grantee.id,
+        deadlineAt: '2026-12-31T05:10:00.000Z',
+        now,
+      }),
+    (err) => err.statusCode === 403 && err.code === 'INSTALLATION_INACTIVE',
+  );
+  await h.adapter.asPrismaClient().platformApplicationInstallation.update({
+    where: { id: install.installation.id },
+    data: { revokedAt: null },
+  });
+
+  // 2. bot.removedAt !== null
+  await h.adapter.asPrismaClient().bot.update({
+    where: { id: install.bot.id },
+    data: { removedAt: new Date(now) },
+  });
+  await assert.rejects(
+    () =>
+      h.router.getStorageProfile({
+        tenantId: install.tenant.id,
+        botId: install.bot.id,
+        actorUserId: grantee.id,
+        role: 'CONTROL_PLANE_ROLE',
+        now,
+      }),
+    (err) => err.statusCode === 403 && err.code === 'SCOPE_INACTIVE',
+  );
+  await assert.rejects(
+    () =>
+      h.cpRepo.updateBotConfigAtomic({
+        tenantId: install.tenant.id,
+        botId: install.bot.id,
+        actorUserId: grantee.id,
+        expectedConfigRevision: install.bot.configRevision,
+        name: 'Removed Bot',
+      }),
+    (err) => err.statusCode === 403 && err.code === 'SCOPE_INACTIVE',
+  );
+  await h.adapter.asPrismaClient().bot.update({
+    where: { id: install.bot.id },
+    data: { removedAt: null },
+  });
+
+  // 3. membership.leftAt !== null
+  await h.adapter.asPrismaClient().botMembership.updateMany({
+    where: { botId: install.bot.id, userId: grantee.id },
+    data: { leftAt: new Date(now) },
+  });
+  await assert.rejects(
+    () =>
+      h.router.getStorageProfile({
+        tenantId: install.tenant.id,
+        botId: install.bot.id,
+        actorUserId: grantee.id,
+        role: 'CONTROL_PLANE_ROLE',
+        now,
+      }),
+    (err) => err.statusCode === 403 && err.code === 'CROSS_TENANT_ACCESS_DENIED',
+  );
+  await assert.rejects(
+    () =>
+      h.cpRepo.updateBotConfigAtomic({
+        tenantId: install.tenant.id,
+        botId: install.bot.id,
+        actorUserId: grantee.id,
+        expectedConfigRevision: install.bot.configRevision,
+        name: 'Left Member Bot',
+      }),
+    (err) => err.statusCode === 403 && err.code === 'CROSS_TENANT_ACCESS_DENIED',
   );
 });

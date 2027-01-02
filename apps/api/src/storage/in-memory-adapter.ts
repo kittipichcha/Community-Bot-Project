@@ -23,6 +23,10 @@ interface InMemoryState {
     guildName: string;
     installedByUserId: string;
     status: string;
+    verifiedAt: Date | null;
+    revokedAt: Date | null;
+    providerScopeKind: 'GUILD' | 'DM';
+    providerScopeRef: string;
   }>;
   bots: Array<{
     id: string;
@@ -33,6 +37,9 @@ interface InMemoryState {
     name: string;
     status: string;
     configRevision: number;
+    removedAt: Date | null;
+    conversationKind: string | null;
+    conversationRef: string | null;
   }>;
   botMemberships: Array<{
     id: string;
@@ -41,18 +48,22 @@ interface InMemoryState {
     userId: string;
     role: AppRole;
     status: string;
+    leftAt: Date | null;
   }>;
   botSetupGrants: Array<{
     id: string;
     botId: string;
     tenantId: string;
+    installationId: string;
     granteeUserId: string;
     grantedByUserId: string;
     capability: string;
     status: string;
     grantRevision: number;
+    grantedAt: Date;
     expiresAt: Date | null;
     revokedAt: Date | null;
+    revokedByUserId?: string | null;
   }>;
   sessions: Array<{
     id: string;
@@ -133,6 +144,9 @@ function matchesWhere(row: Record<string, unknown>, where: Record<string, unknow
       if ('gt' in c) {
         if (!(val instanceof Date) || !(c.gt instanceof Date) || val.getTime() <= c.gt.getTime()) return false;
       }
+      if ('not' in c) {
+        if (val === c.not) return false;
+      }
     } else if (val !== cond) {
       return false;
     }
@@ -211,6 +225,10 @@ export class InMemoryControlPlaneStorageAdapter {
       guildName: input.tenantName,
       installedByUserId: input.actorUserId,
       status: 'ACTIVE',
+      verifiedAt: new Date(input.now ?? Date.now()),
+      revokedAt: null,
+      providerScopeKind: 'GUILD' as const,
+      providerScopeRef: input.guildId,
     };
     const bot = {
       id: randomUUID(),
@@ -221,6 +239,9 @@ export class InMemoryControlPlaneStorageAdapter {
       name: input.botName,
       status: 'UNCONFIGURED',
       configRevision: 1,
+      removedAt: null,
+      conversationKind: null,
+      conversationRef: null,
     };
     const storageProfile = {
       id: randomUUID(),
@@ -259,11 +280,13 @@ export class InMemoryControlPlaneStorageAdapter {
         id: randomUUID(),
         botId: bot.id,
         tenantId: tenant.id,
+        installationId: installation.id,
         granteeUserId: input.actorUserId,
         grantedByUserId: input.actorUserId,
         capability: 'community_bot.setup',
         status: 'ACTIVE',
         grantRevision: 1,
+        grantedAt: new Date(input.now ?? Date.now()),
         expiresAt: null,
         revokedAt: null,
       });
@@ -283,6 +306,7 @@ export class InMemoryControlPlaneStorageAdapter {
       userId: input.userId,
       role: input.role,
       status: 'ACTIVE',
+      leftAt: null,
     };
     this.state.botMemberships.push(row);
     return structuredClone(row);
@@ -399,6 +423,46 @@ export class InMemoryControlPlaneStorageAdapter {
       return out;
     };
 
+    const applyRowDefaults = (copy: Record<string, unknown>) => {
+      if (copy.createdAt === undefined) copy.createdAt = new Date();
+      if (copy.updatedAt === undefined) copy.updatedAt = new Date();
+      if (rowsKey === 'installations') {
+        if (copy.verifiedAt === undefined) copy.verifiedAt = null;
+        if (copy.revokedAt === undefined) copy.revokedAt = null;
+        if (copy.providerScopeKind === undefined) copy.providerScopeKind = 'GUILD';
+      } else if (rowsKey === 'bots') {
+        if (copy.removedAt === undefined) copy.removedAt = null;
+        if (copy.conversationKind === undefined) copy.conversationKind = null;
+        if (copy.conversationRef === undefined) copy.conversationRef = null;
+      } else if (rowsKey === 'botMemberships') {
+        if (copy.leftAt === undefined) copy.leftAt = null;
+      } else if (rowsKey === 'botSetupGrants') {
+        if (copy.grantRevision === undefined) copy.grantRevision = 1;
+        if (copy.grantedAt === undefined) copy.grantedAt = new Date();
+        if (copy.expiresAt === undefined) copy.expiresAt = null;
+        if (copy.revokedAt === undefined) copy.revokedAt = null;
+      }
+    };
+
+    const assertUniqueConstraints = (candidate: Record<string, unknown>) => {
+      if (rowsKey === 'botSetupGrants' && candidate.revokedAt === null) {
+        const collision = getRows().some(
+          (r) =>
+            r.id !== candidate.id &&
+            r.installationId === candidate.installationId &&
+            r.granteeUserId === candidate.granteeUserId &&
+            r.revokedAt === null,
+        );
+        if (collision) {
+          const err = new Error('Unique constraint failed on uq_bot_setup_grants_install_active') as Error & {
+            code?: string;
+          };
+          err.code = 'P2002';
+          throw err;
+        }
+      }
+    };
+
     return {
       findUnique: async ({ where }: { where: Record<string, unknown> }) => {
         const w = normalizeWhere(where);
@@ -430,10 +494,29 @@ export class InMemoryControlPlaneStorageAdapter {
         }
         return matched[0] ? structuredClone(matched[0]) : null;
       },
+      findMany: async ({
+        where,
+        orderBy,
+      }: {
+        where?: Record<string, unknown>;
+        orderBy?: Record<string, 'asc' | 'desc'>;
+      } = {}) => {
+        const matched = getRows().filter((r) => matchesWhere(r, where));
+        if (orderBy) {
+          const [[field, dir]] = Object.entries(orderBy);
+          matched.sort((a, b) => {
+            const av = a[field] as bigint | number;
+            const bv = b[field] as bigint | number;
+            if (av === bv) return 0;
+            return dir === 'desc' ? (av > bv ? -1 : 1) : (av < bv ? -1 : 1);
+          });
+        }
+        return structuredClone(matched);
+      },
       create: async ({ data }: { data: Record<string, unknown> }) => {
         const copy = { ...data };
-        if (copy.createdAt === undefined) copy.createdAt = new Date();
-        if (copy.updatedAt === undefined) copy.updatedAt = new Date();
+        applyRowDefaults(copy);
+        assertUniqueConstraints(copy);
         getRows().push(copy);
         return structuredClone(copy);
       },
@@ -448,8 +531,7 @@ export class InMemoryControlPlaneStorageAdapter {
         let count = 0;
         for (const item of items) {
           const copy = { ...item };
-          if (copy.createdAt === undefined) copy.createdAt = new Date();
-          if (copy.updatedAt === undefined) copy.updatedAt = new Date();
+          applyRowDefaults(copy);
           const duplicate =
             skipDuplicates &&
             ((rowsKey === 'requests' &&
@@ -459,21 +541,52 @@ export class InMemoryControlPlaneStorageAdapter {
               (rowsKey === 'actionExecutionLedger' &&
                 getRows().some(
                   (r) =>
-                    r.tenantId === copy.tenantId &&
-                    r.botId === copy.botId &&
-                    r.idempotencyKey === copy.idempotencyKey,
+                    (r.tenantId === copy.tenantId &&
+                      r.botId === copy.botId &&
+                      r.idempotencyKey === copy.idempotencyKey) ||
+                    (r.tenantId === copy.tenantId &&
+                      r.botId === copy.botId &&
+                      r.originType === copy.originType &&
+                      r.originRef === copy.originRef &&
+                      r.actionType === copy.actionType &&
+                      r.stepId === copy.stepId &&
+                      (r.recipientRef ?? '') === (copy.recipientRef ?? '')),
                 )));
           if (duplicate) continue;
+          assertUniqueConstraints(copy);
           getRows().push(copy);
           count += 1;
         }
         return { count };
+      },
+      upsert: async ({
+        where,
+        update,
+        create,
+      }: {
+        where: Record<string, unknown>;
+        update: Record<string, unknown>;
+        create: Record<string, unknown>;
+      }) => {
+        const w = normalizeWhere(where);
+        const found = getRows().find((r) => matchesWhere(r, w));
+        if (found) {
+          applyData(found, update);
+          assertUniqueConstraints(found);
+          return structuredClone(found);
+        }
+        const copy = { ...create };
+        applyRowDefaults(copy);
+        assertUniqueConstraints(copy);
+        getRows().push(copy);
+        return structuredClone(copy);
       },
       update: async ({ where, data }: { where: Record<string, unknown>; data: Record<string, unknown> }) => {
         const w = normalizeWhere(where);
         const found = getRows().find((r) => matchesWhere(r, w));
         if (!found) throw new Error(`Record not found in ${String(rowsKey)}`);
         applyData(found, data);
+        assertUniqueConstraints(found);
         return structuredClone(found);
       },
       updateMany: async ({ where, data }: { where: Record<string, unknown>; data: Record<string, unknown> }) => {
@@ -482,6 +595,7 @@ export class InMemoryControlPlaneStorageAdapter {
         for (const r of getRows()) {
           if (matchesWhere(r, w)) {
             applyData(r, data);
+            assertUniqueConstraints(r);
             count += 1;
           }
         }

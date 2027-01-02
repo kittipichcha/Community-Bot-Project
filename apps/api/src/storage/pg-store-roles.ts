@@ -47,6 +47,7 @@ export function buildLeastPrivilegeStoreRoleStatements(params: {
     `REVOKE ALL ON ALL TABLES IN SCHEMA "${appSchema}" FROM PUBLIC, "${cpRole}";`,
     `GRANT USAGE ON SCHEMA "${cpSchema}" TO "${cpRole}";`,
     `GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA "${cpSchema}" TO "${cpRole}";`,
+    `REVOKE UPDATE, DELETE, TRUNCATE ON TABLE "${cpSchema}".security_audit FROM "${cpRole}";`,
     `GRANT USAGE, CREATE ON SCHEMA "${appSchema}" TO "${appRole}";`,
     `GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA "${appSchema}" TO "${appRole}";`,
   ];

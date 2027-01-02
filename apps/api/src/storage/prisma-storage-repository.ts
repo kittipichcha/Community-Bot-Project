@@ -121,7 +121,7 @@ export class PrismaStorageRepository {
           throw new IdentityError(403, 'USER_INACTIVE', 'Actor user is inactive.');
         }
         const membership = await tx.botMembership.findFirst({
-          where: { tenantId, userId: actorUserId, status: 'ACTIVE' },
+          where: { tenantId, userId: actorUserId, status: 'ACTIVE', leftAt: null },
         });
         if (!membership || !tenant || tenant.status !== 'ACTIVE') {
           throw new IdentityError(403, 'CROSS_TENANT_ACCESS_DENIED', 'Tenant access denied.');
@@ -148,16 +148,22 @@ export class PrismaStorageRepository {
     if (!actor || actor.status !== 'ACTIVE') {
       throw new IdentityError(403, 'USER_INACTIVE', 'Actor user is inactive.');
     }
-    if (!bot || !membership || membership.status !== 'ACTIVE' || membership.tenantId !== params.tenantId) {
+    if (
+      !bot ||
+      !membership ||
+      membership.status !== 'ACTIVE' ||
+      membership.leftAt !== null ||
+      membership.tenantId !== params.tenantId
+    ) {
       throw new IdentityError(403, 'CROSS_TENANT_ACCESS_DENIED', 'Scoped bot access denied.');
     }
-    if (!tenant || tenant.status !== 'ACTIVE' || BLOCKED_BOT_STATUSES.has(bot.status)) {
+    if (!tenant || tenant.status !== 'ACTIVE' || BLOCKED_BOT_STATUSES.has(bot.status) || bot.removedAt !== null) {
       throw new IdentityError(403, 'SCOPE_INACTIVE', 'Tenant or bot is not eligible for storage access.');
     }
     const installation = await tx.platformApplicationInstallation.findUnique({
       where: { id: bot.platformInstallationId },
     });
-    if (!installation || installation.status !== 'ACTIVE') {
+    if (!installation || installation.status !== 'ACTIVE' || installation.revokedAt !== null) {
       throw new IdentityError(403, 'INSTALLATION_INACTIVE', 'Installation is not active.');
     }
 
@@ -166,6 +172,7 @@ export class PrismaStorageRepository {
       where: {
         botId: bot.id,
         tenantId: tenant.id,
+        installationId: bot.platformInstallationId,
         granteeUserId: actor.id,
         capability: 'community_bot.setup',
         status: 'ACTIVE',
@@ -556,13 +563,13 @@ export class PrismaStorageRepository {
         const inst = await tx.platformApplicationInstallation.findUnique({
           where: { id: input.installationId },
         });
-        if (!inst || inst.status !== 'ACTIVE' || inst.tenantId !== input.tenantId) {
+        if (!inst || inst.status !== 'ACTIVE' || inst.revokedAt !== null || inst.tenantId !== input.tenantId) {
           throw new IdentityError(403, 'INSTALLATION_SCOPE_DENIED', 'Installation scope mismatch.');
         }
       }
       if (input.botId) {
         const bot = await tx.bot.findUnique({ where: { id: input.botId } });
-        if (!bot || bot.tenantId !== input.tenantId || BLOCKED_BOT_STATUSES.has(bot.status)) {
+        if (!bot || bot.tenantId !== input.tenantId || BLOCKED_BOT_STATUSES.has(bot.status) || bot.removedAt !== null) {
           throw new IdentityError(403, 'BOT_SCOPE_DENIED', 'Bot scope mismatch or inactive.');
         }
         if (input.installationId && bot.platformInstallationId !== input.installationId) {
@@ -571,6 +578,14 @@ export class PrismaStorageRepository {
             'BOT_INSTALLATION_MISMATCH',
             'Bot does not belong to the specified installation.',
           );
+        }
+        if (!input.installationId) {
+          const botInst = await tx.platformApplicationInstallation.findUnique({
+            where: { id: bot.platformInstallationId },
+          });
+          if (!botInst || botInst.status !== 'ACTIVE' || botInst.revokedAt !== null) {
+            throw new IdentityError(403, 'INSTALLATION_SCOPE_DENIED', 'Bot installation is inactive.');
+          }
         }
       }
       if (purpose === 'CONNECTED_ACCOUNT_LINK') {
@@ -747,10 +762,13 @@ export class PrismaStorageRepository {
       if (
         !installation ||
         installation.status !== 'ACTIVE' ||
+        installation.revokedAt !== null ||
         !bot ||
         BLOCKED_BOT_STATUSES.has(bot.status) ||
+        bot.removedAt !== null ||
         !membership ||
-        membership.status !== 'ACTIVE'
+        membership.status !== 'ACTIVE' ||
+        membership.leftAt !== null
       ) {
         throw new IdentityError(403, 'CROSS_TENANT_ACCESS_DENIED', 'Scoped bot/installation membership denied.');
       }
@@ -784,6 +802,7 @@ export class PrismaStorageRepository {
           where: {
             botId,
             tenantId,
+            installationId: bot.platformInstallationId,
             granteeUserId: userId,
             capability: 'community_bot.setup',
             status: 'ACTIVE',
@@ -874,10 +893,13 @@ export class PrismaStorageRepository {
         tenant.status !== 'ACTIVE' ||
         !installation ||
         installation.status !== 'ACTIVE' ||
+        installation.revokedAt !== null ||
         !bot ||
         BLOCKED_BOT_STATUSES.has(bot.status) ||
+        bot.removedAt !== null ||
         !membership ||
         membership.status !== 'ACTIVE' ||
+        membership.leftAt !== null ||
         membership.tenantId !== form.tenantId
       ) {
         throw new IdentityError(403, 'FORM_SESSION_INVALID', 'Bound actor, tenant, installation, or bot scope is inactive.');
@@ -909,6 +931,7 @@ export class PrismaStorageRepository {
           where: {
             botId: form.botId,
             tenantId: form.tenantId,
+            installationId: form.installationId,
             granteeUserId: userId,
             capability: 'community_bot.setup',
             status: 'ACTIVE',
@@ -1015,13 +1038,13 @@ export class PrismaStorageRepository {
         if (!session || session.status !== 'ACTIVE') {
           throw new IdentityError(403, 'CROSS_TENANT_ACCESS_DENIED', 'Active scoped session not found.');
         }
-        if (!tenant || tenant.status !== 'ACTIVE' || !bot || BLOCKED_BOT_STATUSES.has(bot.status)) {
+        if (!tenant || tenant.status !== 'ACTIVE' || !bot || BLOCKED_BOT_STATUSES.has(bot.status) || bot.removedAt !== null) {
           throw new IdentityError(403, 'SCOPE_INACTIVE', 'Tenant or bot is inactive for request admission.');
         }
         const installation = await tx.platformApplicationInstallation.findUnique({
           where: { id: bot.platformInstallationId },
         });
-        if (!installation || installation.status !== 'ACTIVE') {
+        if (!installation || installation.status !== 'ACTIVE' || installation.revokedAt !== null) {
           throw new IdentityError(403, 'INSTALLATION_INACTIVE', 'Installation is inactive.');
         }
         if (originPrincipalType === 'USER') {
@@ -1107,13 +1130,13 @@ export class PrismaStorageRepository {
           tx.tenant.findUnique({ where: { id: tenantId } }),
           tx.bot.findFirst({ where: { id: botId, tenantId } }),
         ]);
-        if (!tenant || tenant.status !== 'ACTIVE' || !bot || BLOCKED_BOT_STATUSES.has(bot.status)) {
+        if (!tenant || tenant.status !== 'ACTIVE' || !bot || BLOCKED_BOT_STATUSES.has(bot.status) || bot.removedAt !== null) {
           throw new IdentityError(403, 'CROSS_TENANT_ACCESS_DENIED', 'Active scoped bot not found.');
         }
         const installation = await tx.platformApplicationInstallation.findUnique({
           where: { id: bot.platformInstallationId },
         });
-        if (!installation || installation.status !== 'ACTIVE') {
+        if (!installation || installation.status !== 'ACTIVE' || installation.revokedAt !== null) {
           throw new IdentityError(403, 'INSTALLATION_INACTIVE', 'Installation is inactive.');
         }
         if (input.sessionId) {
@@ -1165,7 +1188,15 @@ export class PrismaStorageRepository {
             providerReceipt: (input.providerReceipt as Prisma.InputJsonValue) ?? undefined,
           },
         });
-        return tx.actionExecutionLedger.findUniqueOrThrow({ where: canonicalWhere });
+        const reserved = await tx.actionExecutionLedger.findUnique({ where: canonicalWhere });
+        if (!reserved) {
+          throw new IdentityError(
+            409,
+            'ACTION_SLOT_CONFLICT',
+            'Action execution slot already reserved with a different idempotency key.',
+          );
+        }
+        return reserved;
       },
       { isolationLevel: 'ReadCommitted' },
     );

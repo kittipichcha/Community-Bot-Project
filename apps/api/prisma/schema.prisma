@@ -288,6 +288,11 @@ enum NotificationDeliveryStatus {
   FAILED
 }
 
+enum P0ProviderScopeKind {
+  GUILD
+  DM
+}
+
 model Tenant {
   id                     String                            @id @default(uuid()) @db.Uuid
   deploymentId           String                            @map("deployment_id")
@@ -380,11 +385,14 @@ model PlatformApplicationInstallation {
   status                 String                  @default("ACTIVE")
   verifiedAt             DateTime?               @map("verified_at") @db.Timestamptz(6)
   revokedAt              DateTime?               @map("revoked_at") @db.Timestamptz(6)
+  providerScopeKind      P0ProviderScopeKind     @default(GUILD) @map("provider_scope_kind")
+  providerScopeRef       String                  @map("provider_scope_ref")
   createdAt              DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt              DateTime                @updatedAt @map("updated_at") @db.Timestamptz(6)
   tenant                 Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   installedByUser        User                    @relation("InstalledByUser", fields: [installedByUserId], references: [id])
   bots                   Bot[]
+  botSetupGrants         BotSetupGrant[]
   formInvitations        FormInvitation[]
   linkedAccountGrants    LinkedAccountGrant[]
   oauthLoginTransactions OauthLoginTransaction[]
@@ -407,6 +415,8 @@ model Bot {
   commandSyncStatus      CommandSyncStatus               @default(PENDING) @map("command_sync_status")
   deploymentMode         DeploymentMode                  @default(MANAGED) @map("deployment_mode")
   removedAt              DateTime?                       @map("removed_at") @db.Timestamptz(6)
+  conversationKind       SessionSourceKind?              @map("conversation_kind")
+  conversationRef        String?                         @map("conversation_ref")
   createdAt              DateTime                        @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt              DateTime                        @updatedAt @map("updated_at") @db.Timestamptz(6)
   tenant                 Tenant                          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
@@ -454,25 +464,28 @@ model BotMembership {
 }
 
 model BotSetupGrant {
-  id                   String           @id @default(uuid()) @db.Uuid
-  botId                String           @map("bot_id") @db.Uuid
-  tenantId             String           @map("tenant_id") @db.Uuid
-  granteeUserId        String           @map("grantee_user_id") @db.Uuid
-  grantedByUserId      String           @map("granted_by_user_id") @db.Uuid
-  capability           String           @default("community_bot.setup")
-  status               SetupGrantStatus @default(ACTIVE)
-  grantRevision        Int              @default(1) @map("grant_revision")
-  authorityEvidenceRef String?          @map("authority_evidence_ref")
-  expiresAt            DateTime?        @map("expires_at") @db.Timestamptz(6)
-  revokedAt            DateTime?        @map("revoked_at") @db.Timestamptz(6)
-  revokedByUserId      String?          @map("revoked_by_user_id") @db.Uuid
-  createdAt            DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt            DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
-  bot                  Bot              @relation(fields: [tenantId, botId], references: [tenantId, id], onDelete: Cascade)
-  tenant               Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  granteeUser          User             @relation("SetupGrantGrantee", fields: [granteeUserId], references: [id], onDelete: Cascade)
-  grantedByUser        User             @relation("SetupGrantGrantor", fields: [grantedByUserId], references: [id])
-  revokedByUser        User?            @relation("SetupGrantRevoker", fields: [revokedByUserId], references: [id])
+  id                   String                          @id @default(uuid()) @db.Uuid
+  botId                String                          @map("bot_id") @db.Uuid
+  tenantId             String                          @map("tenant_id") @db.Uuid
+  installationId       String                          @map("installation_id") @db.Uuid
+  granteeUserId        String                          @map("grantee_user_id") @db.Uuid
+  grantedByUserId      String                          @map("granted_by_user_id") @db.Uuid
+  capability           String                          @default("community_bot.setup")
+  status               SetupGrantStatus                @default(ACTIVE)
+  grantRevision        Int                             @default(1) @map("grant_revision")
+  authorityEvidenceRef String?                         @map("authority_evidence_ref")
+  grantedAt            DateTime                        @default(now()) @map("granted_at") @db.Timestamptz(6)
+  expiresAt            DateTime?                       @map("expires_at") @db.Timestamptz(6)
+  revokedAt            DateTime?                       @map("revoked_at") @db.Timestamptz(6)
+  revokedByUserId      String?                         @map("revoked_by_user_id") @db.Uuid
+  createdAt            DateTime                        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime                        @updatedAt @map("updated_at") @db.Timestamptz(6)
+  bot                  Bot                             @relation(fields: [tenantId, botId], references: [tenantId, id], onDelete: Cascade)
+  tenant               Tenant                          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  installation         PlatformApplicationInstallation @relation(fields: [tenantId, installationId], references: [tenantId, id], onDelete: Cascade)
+  granteeUser          User                            @relation("SetupGrantGrantee", fields: [granteeUserId], references: [id], onDelete: Cascade)
+  grantedByUser        User                            @relation("SetupGrantGrantor", fields: [grantedByUserId], references: [id])
+  revokedByUser        User?                           @relation("SetupGrantRevoker", fields: [revokedByUserId], references: [id])
 
   @@map("bot_setup_grants")
 }
@@ -697,6 +710,7 @@ model ConnectedAccount {
   linkedAccountGrants LinkedAccountGrant[]
 
   @@unique([tenantId, id])
+  @@unique([tenantId, ownerUserId, id])
   @@map("connected_accounts")
 }
 
@@ -717,7 +731,7 @@ model LinkedAccountGrant {
   revision                 Int                             @default(1)
   tenant                   Tenant                          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   installation             PlatformApplicationInstallation @relation(fields: [tenantId, installationId], references: [tenantId, id], onDelete: Cascade)
-  connectedAccount         ConnectedAccount                @relation(fields: [tenantId, connectedAccountId], references: [tenantId, id], onDelete: Cascade)
+  connectedAccount         ConnectedAccount                @relation(fields: [tenantId, linkedAccountOwnerId, connectedAccountId], references: [tenantId, ownerUserId, id], onDelete: Cascade)
   linkedAccountOwner       User                            @relation(fields: [linkedAccountOwnerId], references: [id], onDelete: Cascade)
 
   @@map("linked_account_grants")
@@ -1041,6 +1055,7 @@ model NotificationOutbox {
   originalMessageRef String?                    @map("original_message_ref")
   actionRef          String?                    @map("action_ref") @db.Uuid
   recoveryOfEventId  String?                    @map("recovery_of_event_id") @db.Uuid
+  providerOutcome    ProviderOutcome?           @map("provider_outcome")
   deliveryStatus     NotificationDeliveryStatus @default(PENDING) @map("delivery_status")
   occurredAt         DateTime                   @default(now()) @map("occurred_at") @db.Timestamptz(6)
   tenant             Tenant                     @relation(fields: [tenantId], references: [id], onDelete: Cascade)

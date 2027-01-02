@@ -185,6 +185,12 @@ test('I12-DB01: clean P0 install creates exact 31 control_plane tables, app_data
       'chk_form_sessions_expiry',
       'chk_form_sessions_invitation_action',
       'chk_action_ledger_origin_request',
+      'chk_bot_setup_grants_status_revoked',
+      'chk_linked_account_grants_group_disclosure',
+      'chk_linked_account_grants_expiry',
+      'chk_installations_active_not_revoked',
+      'chk_bots_active_not_removed',
+      'chk_bot_memberships_active_not_left',
     ]) {
       assert.ok(checkNames.has(requiredCheck), `Missing CHECK constraint ${requiredCheck}`);
     }
@@ -311,6 +317,22 @@ test('I12-DB02: upgrade from applied 0001 retains baseline data, fences legacy d
           );
           const rows = await tx.$queryRawUnsafe(`SELECT count(*)::int AS cnt FROM "${appSchemaName}".probe_records`);
           assert.equal(rows[0].cnt, 1);
+        });
+
+        // 5. AUD-B06: cpRole is append-only on security_audit (DELETE & UPDATE denied 42501).
+        await prisma.$transaction(async (tx) => {
+          await tx.$executeRawUnsafe(`SET LOCAL ROLE "${cpRole}"`);
+          await assert.rejects(
+            () => tx.$executeRawUnsafe(`DELETE FROM "${schemaName}".security_audit WHERE false`),
+            (err) => String(err?.meta?.code || '') === '42501' || String(err?.code || '') === '42501' || String(err?.message || '').includes('permission denied'),
+          );
+        });
+        await prisma.$transaction(async (tx) => {
+          await tx.$executeRawUnsafe(`SET LOCAL ROLE "${cpRole}"`);
+          await assert.rejects(
+            () => tx.$executeRawUnsafe(`UPDATE "${schemaName}".security_audit SET outcome = 'DENIED' WHERE false`),
+            (err) => String(err?.meta?.code || '') === '42501' || String(err?.code || '') === '42501' || String(err?.message || '').includes('permission denied'),
+          );
         });
       } else {
         t.diagnostic(`Least-privilege CREATE ROLE skipped (${roleBootstrap.reasonCode}); insufficient DB role privilege.`);
@@ -680,6 +702,243 @@ test('I12-DB03: live PrismaStorageRepository transactional storage/checkpoint, O
           installA.tenant.id,
         ),
       (err) => String(err?.message || '').includes('chk_checkpoint_profiles_p0_state'),
+    );
+
+    // AUD-B01..B08 live PostgreSQL probes.
+    // AUD-B02: installation scope columns populated on install.
+    assert.equal(installA.installation.providerScopeKind, 'GUILD');
+    assert.equal(installA.installation.providerScopeRef, installA.installation.guildId);
+    assert.ok(installA.installation.verifiedAt !== null);
+
+    // AUD-B01: uq_bot_setup_grants_install_active blocks two revoked_at IS NULL rows (even when one is EXPIRED),
+    // chk_bot_setup_grants_status_revoked enforces REVOKED/ACTIVE vs revoked_at, and grantSetupPermissionAtomic
+    // increments grant_revision while revoking active non-HISTORY_CONSENT form_sessions.
+    const memberA = await cpRepo.createUser({ displayName: 'DB Member A' });
+    await cpRepo.upsertMembership({
+      tenantId: installA.tenant.id,
+      botId: installA.bot.id,
+      userId: memberA.id,
+      role: 'MEMBER',
+    });
+    const mg1 = await cpRepo.grantSetupPermissionAtomic({
+      tenantId: installA.tenant.id,
+      botId: installA.bot.id,
+      actorUserId: adminA.id,
+      granteeUserId: memberA.id,
+    });
+    assert.equal(mg1.grantRevision, 1);
+    assert.equal(mg1.installationId, installA.installation.id);
+
+    const memberWebSession = await prisma.webSession.create({
+      data: {
+        id: randomUUID(),
+        tokenHash: crypto.createHash('sha256').update(randomUUID()).digest('hex'),
+        userId: memberA.id,
+        platform: 'DISCORD',
+        expiresAt: new Date(Date.now() + 600_000),
+      },
+    });
+    const staleSetupForm = await storageRepo.createFormSessionAtomic({
+      role: 'CONTROL_PLANE_ROLE',
+      webSessionId: memberWebSession.id,
+      userId: memberA.id,
+      tenantId: installA.tenant.id,
+      installationId: installA.installation.id,
+      botId: installA.bot.id,
+      action: 'STORAGE_CONFIG',
+      expectedConfigRevision: installA.bot.configRevision,
+      idleExpiresAt: new Date(Date.now() + 120_000).toISOString(),
+      absoluteExpiresAt: new Date(Date.now() + 300_000).toISOString(),
+    });
+
+    await assert.rejects(
+      () =>
+        prisma.$executeRawUnsafe(
+          `INSERT INTO bot_setup_grants
+             (id, bot_id, tenant_id, installation_id, grantee_user_id, granted_by_user_id, capability, status, revoked_at)
+           VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::uuid, 'community_bot.setup', 'EXPIRED', NULL)`,
+          randomUUID(),
+          installA.bot.id,
+          installA.tenant.id,
+          installA.installation.id,
+          memberA.id,
+          adminA.id,
+        ),
+      (err) => String(err?.meta?.code || '') === '23505' || String(err?.message || '').includes('23505'),
+    );
+    await assert.rejects(
+      () =>
+        prisma.$executeRawUnsafe(
+          `INSERT INTO bot_setup_grants
+             (id, bot_id, tenant_id, installation_id, grantee_user_id, granted_by_user_id, capability, status, revoked_at)
+           VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::uuid, 'community_bot.setup', 'REVOKED', NULL)`,
+          randomUUID(),
+          installA.bot.id,
+          installA.tenant.id,
+          installA.installation.id,
+          memberA.id,
+          adminA.id,
+        ),
+      (err) => String(err?.message || '').includes('chk_bot_setup_grants_status_revoked'),
+    );
+
+    const mg2 = await cpRepo.grantSetupPermissionAtomic({
+      tenantId: installA.tenant.id,
+      botId: installA.bot.id,
+      actorUserId: adminA.id,
+      granteeUserId: memberA.id,
+    });
+    assert.equal(mg2.grantRevision, 2);
+    const formAfterRegrant = await prisma.formSession.findUniqueOrThrow({
+      where: { formSessionId: staleSetupForm.formSessionId },
+    });
+    assert.equal(formAfterRegrant.status, 'REVOKED');
+
+    // AUD-B03: uq_bots_active_conversation partial unique index on (platform, conversation_kind, conversation_ref).
+    const convRef = `conv-dm-${randomUUID()}`;
+    await prisma.$executeRawUnsafe(
+      `INSERT INTO bots (id, tenant_id, platform_installation_id, platform, guild_id, name, status, conversation_kind, conversation_ref)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, 'DISCORD', $4, 'DM Bot 1', 'UNCONFIGURED', 'DM', $5)`,
+      randomUUID(),
+      installA.tenant.id,
+      installA.installation.id,
+      `guild-dm-1-${randomUUID()}`,
+      convRef,
+    );
+    await assert.rejects(
+      () =>
+        prisma.$executeRawUnsafe(
+          `INSERT INTO bots (id, tenant_id, platform_installation_id, platform, guild_id, name, status, conversation_kind, conversation_ref)
+           VALUES ($1::uuid, $2::uuid, $3::uuid, 'DISCORD', $4, 'DM Bot 2', 'UNCONFIGURED', 'DM', $5)`,
+          randomUUID(),
+          installB.tenant.id,
+          installB.installation.id,
+          `guild-dm-2-${randomUUID()}`,
+          convRef,
+        ),
+      (err) => String(err?.meta?.code || '') === '23505' || String(err?.message || '').includes('23505'),
+    );
+
+    // AUD-B04: linked_account_grants owner-matching composite FK and GROUP disclosure / expiry CHECKs.
+    const connectedAccountId = randomUUID();
+    await prisma.$executeRawUnsafe(
+      `INSERT INTO connected_accounts (id, tenant_id, owner_user_id, provider, provider_account_ref)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, 'DISCORD', $4)`,
+      connectedAccountId,
+      installA.tenant.id,
+      adminA.id,
+      `acct-${randomUUID()}`,
+    );
+    await assert.rejects(
+      () =>
+        prisma.$executeRawUnsafe(
+          `INSERT INTO linked_account_grants
+             (id, tenant_id, installation_id, connected_account_id, linked_account_owner_id, audience, resource_kind)
+           VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, 'PRIVATE', 'CHANNEL_MESSAGES')`,
+          randomUUID(),
+          installA.tenant.id,
+          installA.installation.id,
+          connectedAccountId,
+          memberA.id,
+        ),
+      (err) =>
+        (String(err?.meta?.code || '') === '23503' || String(err?.message || '').includes('23503')) &&
+        String(err?.message || '').includes('fk_linked_account_grants_tenant_owner_account'),
+    );
+    await assert.rejects(
+      () =>
+        prisma.$executeRawUnsafe(
+          `INSERT INTO linked_account_grants
+             (id, tenant_id, installation_id, connected_account_id, linked_account_owner_id, audience, resource_kind, future_member_disclosure_at)
+           VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, 'GROUP', 'CHANNEL_MESSAGES', NULL)`,
+          randomUUID(),
+          installA.tenant.id,
+          installA.installation.id,
+          connectedAccountId,
+          adminA.id,
+        ),
+      (err) => String(err?.message || '').includes('chk_linked_account_grants_group_disclosure'),
+    );
+
+    // AUD-B05: reserveActionLedgerAtomic returns typed 409 ACTION_SLOT_CONFLICT when slot already reserved with another idempotencyKey.
+    const slotOriginRef = `sys-slot-${randomUUID()}`;
+    await storageRepo.reserveActionLedgerAtomic({
+      role: 'CONTROL_PLANE_ROLE',
+      tenantId: installA.tenant.id,
+      botId: installA.bot.id,
+      requestId: null,
+      originType: 'SYSTEM_EVENT',
+      originRef: slotOriginRef,
+      recipientRef: null,
+      authorizationSource: 'SYSTEM_AUTHORIZED',
+      actionType: 'MESSAGE_SEND',
+      eventId: 'evt-slot-pg-1',
+      stepId: 'step-slot-pg',
+      canonicalArgsDigest: 'sha256:slot-pg-1',
+      idempotencyKey: `idem-slot-a-${randomUUID()}`,
+    });
+    await assert.rejects(
+      () =>
+        storageRepo.reserveActionLedgerAtomic({
+          role: 'CONTROL_PLANE_ROLE',
+          tenantId: installA.tenant.id,
+          botId: installA.bot.id,
+          requestId: null,
+          originType: 'SYSTEM_EVENT',
+          originRef: slotOriginRef,
+          recipientRef: null,
+          authorizationSource: 'SYSTEM_AUTHORIZED',
+          actionType: 'MESSAGE_SEND',
+          eventId: 'evt-slot-pg-2',
+          stepId: 'step-slot-pg',
+          canonicalArgsDigest: 'sha256:slot-pg-2',
+          idempotencyKey: `idem-slot-b-${randomUUID()}`,
+        }),
+      (err) => err.statusCode === 409 && err.code === 'ACTION_SLOT_CONFLICT',
+    );
+
+    // AUD-B07: notification_outbox.provider_outcome column works with ProviderOutcome enum.
+    const outboxId = randomUUID();
+    await prisma.notificationOutbox.create({
+      data: {
+        eventId: outboxId,
+        tenantId: installA.tenant.id,
+        botId: installA.bot.id,
+        source: 'WORKER',
+        eventType: 'ACTION_COMPLETED',
+        dedupeKey: `dedupe-${outboxId}`,
+        safeCode: 'OK',
+        providerOutcome: 'ACCEPTED',
+      },
+    });
+    const outboxRow = await prisma.notificationOutbox.findUniqueOrThrow({ where: { eventId: outboxId } });
+    assert.equal(outboxRow.providerOutcome, 'ACCEPTED');
+
+    // AUD-B08: lifecycle CHECKs reject ACTIVE installation with revoked_at, non-REMOVED bot with removed_at, ACTIVE membership with left_at.
+    await assert.rejects(
+      () =>
+        prisma.$executeRawUnsafe(
+          `UPDATE platform_application_installations SET revoked_at = now() WHERE id = $1::uuid`,
+          installA.installation.id,
+        ),
+      (err) => String(err?.message || '').includes('chk_installations_active_not_revoked'),
+    );
+    await assert.rejects(
+      () =>
+        prisma.$executeRawUnsafe(
+          `UPDATE bots SET removed_at = now() WHERE id = $1::uuid`,
+          installA.bot.id,
+        ),
+      (err) => String(err?.message || '').includes('chk_bots_active_not_removed'),
+    );
+    await assert.rejects(
+      () =>
+        prisma.$executeRawUnsafe(
+          `UPDATE bot_memberships SET left_at = now() WHERE bot_id = $1::uuid AND user_id = $2::uuid`,
+          installA.bot.id,
+          memberA.id,
+        ),
+      (err) => String(err?.message || '').includes('chk_bot_memberships_active_not_left'),
     );
 
     t.diagnostic(`Live PostgreSQL repository transactions verified (tenant B=${installB.tenant.id} isolated).`);
